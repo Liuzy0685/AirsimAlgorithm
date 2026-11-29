@@ -67,6 +67,53 @@ def test_replayed_processed_frame_cannot_replace_newer_gateway_scan():
     assert b._gateway_scan_id==2_000_000_000 and b.points_at==previous
 
 
+def test_duplicate_scan_skips_geometry_but_never_renews_age(monkeypatch):
+    from test_swarm_wiring import bridge_fixture
+    from transforms import lidar_to_local_ned
+    from unittest.mock import Mock
+    b,_,_=bridge_fixture()
+    transform=Mock(wraps=lidar_to_local_ned.sensor_to_local_ned)
+    monkeypatch.setattr(lidar_to_local_ned,'sensor_to_local_ned',transform)
+    first=scan(2_000_000_000)
+    b.update_lidar(first,navigation=False)
+    original=b.points_world
+    b.update_lidar(scan(first.raw_timestamp_ns),navigation=False)
+    b.update_lidar(scan(first.raw_timestamp_ns-1),navigation=False)
+    assert transform.call_count==1 and b.points_world is original
+    assert b.points_at==first.request_started_monotonic_seconds
+    b.points_at=time.monotonic()-1.
+    b.raw_lidar_supplier=lambda:scan(first.raw_timestamp_ns)
+    with pytest.raises(VelocityCommandRejected):
+        b.proxy.moveByVelocityAsync(0.,0.,0.,.15,vehicle_name=b.name)
+
+
+def test_gateway_first_scan_still_reaches_navigation_once(monkeypatch):
+    from test_swarm_wiring import bridge_fixture
+    from coordination.navigation import NavigationConfig
+    from transforms import lidar_to_local_ned
+    from unittest.mock import Mock
+    b,_,_=bridge_fixture();b.navigation_cfg=NavigationConfig(enabled=True)
+    b.router.observe=Mock()
+    transform=Mock(wraps=lidar_to_local_ned.sensor_to_local_ned)
+    monkeypatch.setattr(lidar_to_local_ned,'sensor_to_local_ned',transform)
+    frame=scan(2_000_000_000)
+    b.update_lidar(frame,navigation=False)
+    b.update_lidar(frame,navigation=True)
+    b.update_lidar(frame,navigation=True)
+    assert b._last_lidar_id==frame.raw_timestamp_ns
+    assert transform.call_count==2 and b.router.observe.call_count==1
+
+
+def test_duplicate_scan_still_checks_pose():
+    from test_swarm_wiring import bridge_fixture
+    b,_,_=bridge_fixture();frame=scan(2_000_000_000)
+    b.update_lidar(frame,navigation=False)
+    bad=scan(frame.raw_timestamp_ns)
+    bad.sensor_pose['orientation']['w']=float('nan')
+    with pytest.raises(VelocityCommandRejected,match='invalid_lidar_pose'):
+        b.update_lidar(bad,navigation=False)
+
+
 def test_reader_records_rpc_start_instead_of_filter_finish():
     from test_lidar_parsing import _make_reader,_make_mock_lidar_data
     clock=NS(now=10.)

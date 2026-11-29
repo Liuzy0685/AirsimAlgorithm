@@ -179,6 +179,12 @@ class SwarmFlightBridge:
         if (not all(math.isfinite(v) for v in quaternion)
                 or abs(sum(v*v for v in quaternion)-1.)>.01):
             self.fail('invalid_lidar_pose_at_gateway')
+        new_safety_scan = self._gateway_scan_id is None or frame.raw_timestamp_ns > self._gateway_scan_id
+        new_navigation_scan = navigation and self.navigation_cfg.enabled and frame.raw_timestamp_ns > self._last_lidar_id
+        # Repeated raw reads cannot change either consumer's geometry or age.
+        # Still allow navigation to consume a frame first seen by the gateway.
+        if not new_safety_scan and not new_navigation_scan:
+            return
         # The navigation self-exclusion box can also remove nearby obstacles.
         # Final safety must retain those raw returns rather than mistake a
         # disappearing filtered obstacle for newly free space.
@@ -187,7 +193,7 @@ class SwarmFlightBridge:
         world=local+np.asarray(self.mode._swarm_spawn_offsets[self.name])
         # A later processed snapshot must not replace a newer raw safety scan.
         # Re-reading the same simulation scan never renews its wall-clock age.
-        if self._gateway_scan_id is None or frame.raw_timestamp_ns>self._gateway_scan_id:
+        if new_safety_scan:
             received=frame.received_monotonic_seconds
             started=getattr(frame,'request_started_monotonic_seconds',None)
             if started is None:started=received
@@ -204,7 +210,7 @@ class SwarmFlightBridge:
             if writer is not None:
                 origin = np.asarray([pose['position'][k] for k in ('x','y','z')]) + np.asarray(self.mode._swarm_spawn_offsets[self.name])
                 writer.submit(world, origin, frame.raw_timestamp_ns, time.monotonic()-started)
-        if navigation and self.navigation_cfg.enabled and frame.raw_timestamp_ns>self._last_lidar_id:
+        if new_navigation_scan:
             self._last_lidar_id=frame.raw_timestamp_ns
             snap=self.link.snapshot()
             if snap is not None:

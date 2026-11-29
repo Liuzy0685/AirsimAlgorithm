@@ -1,0 +1,34 @@
+{
+  "scope": "duplicate update_lidar geometry microbenchmark only; no RPC, full gateway, simulator or flight",
+  "baseline_commit": "73ba0d2",
+  "points": 8000,
+  "order": "ABBA",
+  "geometry_and_original_age_unchanged": true,
+  "rows": [
+    {
+      "version": "baseline",
+      "calls": 500,
+      "median_ms": 0.13315000069269445,
+      "p95_ms": 0.1975550007045966
+    },
+    {
+      "version": "candidate",
+      "calls": 500,
+      "median_ms": 0.0015000005078036338,
+      "p95_ms": 0.0018999999156221747
+    },
+    {
+      "version": "candidate",
+      "calls": 500,
+      "median_ms": 0.0015000005078036338,
+      "p95_ms": 0.0018999999156221747
+    },
+    {
+      "version": "baseline",
+      "calls": 500,
+      "median_ms": 0.13080000098852906,
+      "p95_ms": 0.19241499903728254
+    }
+  ],
+  "candidate_source_sha256": "60e07280a91235953963be1d48fb822c4727c422ba68eb2190c95aab5085f262"
+}
