@@ -1,0 +1,9 @@
+{
+  "related_tests_passed": 105,
+  "flight_tested_after_fix": false,
+  "source_sha256": {
+    "flight_modes/automatic_mode.py": "462b5fb94924bbd2766dc30c4ddd158c9474057cea07407b3452ecfe1eba0469",
+    "flight_modes/trajectory_flight_metrics.py": "8b16616d606a605f0e62852a92cad32fe269b5b0a782b177bb0d1a3d5d71dae2",
+    "tests/test_flight_trace_isolation.py": "b0ff6970210b57a0dd5db4a2804627f8bfeaad510eea99e10482c820de61c15b"
+  }
+}

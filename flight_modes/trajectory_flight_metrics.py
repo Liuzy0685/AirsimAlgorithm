@@ -567,10 +567,24 @@ class FlightTraceWriter:
         "goal_progress_m", "lateral_deviation_m",
     ]
 
-    def __init__(self, path: str, flush_interval: int = 20) -> None:
+    @classmethod
+    def for_vehicle(cls, directory, vehicle_name: str, flush_interval: int = 20):
+        """Allocate an exclusive per-session file, including simultaneous starts."""
+        from pathlib import Path
+        import uuid
+        if not isinstance(vehicle_name,str) or not vehicle_name.strip():
+            raise ValueError('vehicle_name must be nonempty')
+        slug=''.join(c if c.isascii() and (c.isalnum() or c in '-_') else '_'
+                     for c in vehicle_name)[:48]
+        directory=Path(directory)
+        directory.mkdir(parents=True,exist_ok=True)
+        path=directory/f'trace_{slug}_{uuid.uuid4().hex}.csv'
+        return cls(str(path),flush_interval=flush_interval,exclusive=True)
+
+    def __init__(self, path: str, flush_interval: int = 20, *, exclusive: bool = False) -> None:
         self.path = path
         self.flush_interval = max(1, flush_interval)
-        self._fh = open(path, "w", newline="", encoding="utf-8")
+        self._fh = open(path, "x" if exclusive else "w", newline="", encoding="utf-8")
         self._writer = csv.writer(self._fh)
         self._writer.writerow(self._COLUMNS)
         self._buffered = 0

@@ -4600,9 +4600,8 @@ class AutomaticMode:
                     if not _out_dir.is_absolute():
                         _out_dir = _PROJECT_ROOT / _out_dir
                     _out_dir.mkdir(parents=True, exist_ok=True)
-                    _ts = time.strftime("%Y%m%d_%H%M%S")
-                    self._trace_csv_path = str(_out_dir / f"trace_{_ts}.csv")
-                    self._trace_writer = FlightTraceWriter(self._trace_csv_path)
+                    self._trace_writer = FlightTraceWriter.for_vehicle(_out_dir,self._vn)
+                    self._trace_csv_path = self._trace_writer.path
                     logger.info("trajectory_trace_csv  path=%s", self._trace_csv_path)
 
             # ── control-loop warmup (Phase C1-R sec 13): pull sensors + run the
