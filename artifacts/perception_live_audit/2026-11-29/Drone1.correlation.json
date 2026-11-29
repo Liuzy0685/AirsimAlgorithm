@@ -1,0 +1,246 @@
+{
+  "vehicle": "Drone1",
+  "matched": 2163,
+  "unmatched": 0,
+  "timestamp_observations": {
+    "advanced": 469,
+    "repeated": 609,
+    "regressed": 0,
+    "invalid_or_missing": 0
+  },
+  "observed_raw_publication_gaps_ms": {
+    "count": 468,
+    "maximum": 307.8735000017332
+  },
+  "perception_overwritten": 0,
+  "perception_invalid_contexts": 0,
+  "dispatch_overwritten": 0,
+  "dispatch_invalid_contexts": 0,
+  "scope": "Same-host, same-run monotonic times required. No proof of scan generation time, server ACK or causal root cause.",
+  "tightest_budget_samples": [
+    {
+      "client_call_monotonic_s": 21264.3315177,
+      "scan_timestamp_ns": "1795960572030856448",
+      "request_to_receive_ms": 14.121900003374321,
+      "receive_to_raw_publish_ms": 3.525599997374229,
+      "raw_publish_to_dispatch_ms": 308.9107000014337,
+      "processing_after_raw_publish_ms": 20.283600002585445,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 326.5582000021823,
+      "budget_after_duration_ms": 123.44179999636253
+    },
+    {
+      "client_call_monotonic_s": 21218.1230029,
+      "scan_timestamp_ns": "1795960551324414720",
+      "request_to_receive_ms": 8.834600001137005,
+      "receive_to_raw_publish_ms": 2.1446999999170657,
+      "raw_publish_to_dispatch_ms": 306.41230000037467,
+      "processing_after_raw_publish_ms": 10.965699999360368,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 317.39160000142874,
+      "budget_after_duration_ms": 132.60839999711607
+    },
+    {
+      "client_call_monotonic_s": 21208.072517,
+      "scan_timestamp_ns": "1795960547142325504",
+      "request_to_receive_ms": 11.331100002280436,
+      "receive_to_raw_publish_ms": 2.615399997011991,
+      "raw_publish_to_dispatch_ms": 301.7375000017637,
+      "processing_after_raw_publish_ms": 15.160000002651941,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 315.6840000010561,
+      "budget_after_duration_ms": 134.3159999974887
+    },
+    {
+      "client_call_monotonic_s": 21178.7204907,
+      "scan_timestamp_ns": "1795960534596057856",
+      "request_to_receive_ms": 3.717699997650925,
+      "receive_to_raw_publish_ms": 1.66940000053728,
+      "raw_publish_to_dispatch_ms": 310.1172000024235,
+      "processing_after_raw_publish_ms": 31.648500000301283,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 315.5043000006117,
+      "budget_after_duration_ms": 134.49569999793312
+    },
+    {
+      "client_call_monotonic_s": 21242.3192287,
+      "scan_timestamp_ns": "1795960562136645376",
+      "request_to_receive_ms": 3.2221000001300126,
+      "receive_to_raw_publish_ms": 10.494699999981094,
+      "raw_publish_to_dispatch_ms": 301.65779999879305,
+      "processing_after_raw_publish_ms": 12.300800000957679,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 315.37459999890416,
+      "budget_after_duration_ms": 134.62539999964065
+    },
+    {
+      "client_call_monotonic_s": 21185.966159,
+      "scan_timestamp_ns": "1795960537350116608",
+      "request_to_receive_ms": 10.385999998106854,
+      "receive_to_raw_publish_ms": 1.9957000004069414,
+      "raw_publish_to_dispatch_ms": 297.69730000043637,
+      "processing_after_raw_publish_ms": 12.44080000105896,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 310.07899999895017,
+      "budget_after_duration_ms": 139.92099999959464
+    },
+    {
+      "client_call_monotonic_s": 21209.3809787,
+      "scan_timestamp_ns": "1795960547652336384",
+      "request_to_receive_ms": 6.452099998568883,
+      "receive_to_raw_publish_ms": 2.2596000017074402,
+      "raw_publish_to_dispatch_ms": 301.1172999977134,
+      "processing_after_raw_publish_ms": 12.585299999045674,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 309.82899999798974,
+      "budget_after_duration_ms": 140.17100000055507
+    },
+    {
+      "client_call_monotonic_s": 21179.7280204,
+      "scan_timestamp_ns": "1795960535004066560",
+      "request_to_receive_ms": 3.6159999981464352,
+      "receive_to_raw_publish_ms": 1.78070000038133,
+      "raw_publish_to_dispatch_ms": 304.120700002386,
+      "processing_after_raw_publish_ms": 12.815000001864973,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 309.51740000091377,
+      "budget_after_duration_ms": 140.48259999763104
+    },
+    {
+      "client_call_monotonic_s": 21253.6689886,
+      "scan_timestamp_ns": "1795960567338756352",
+      "request_to_receive_ms": 3.0214999969757628,
+      "receive_to_raw_publish_ms": 2.191400002629962,
+      "raw_publish_to_dispatch_ms": 300.6891999975778,
+      "processing_after_raw_publish_ms": 11.817399998108158,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 305.90209999718354,
+      "budget_after_duration_ms": 144.09790000136127
+    },
+    {
+      "client_call_monotonic_s": 21179.41978,
+      "scan_timestamp_ns": "1795960534902064384",
+      "request_to_receive_ms": 2.680599998711841,
+      "receive_to_raw_publish_ms": 1.6973999991023447,
+      "raw_publish_to_dispatch_ms": 298.3181000017794,
+      "processing_after_raw_publish_ms": 11.257400001341011,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 302.69609999959357,
+      "budget_after_duration_ms": 147.30389999895124
+    },
+    {
+      "client_call_monotonic_s": 21265.0172034,
+      "scan_timestamp_ns": "1795960572336862976",
+      "request_to_receive_ms": 3.3361000023433007,
+      "receive_to_raw_publish_ms": 2.5593999998818617,
+      "raw_publish_to_dispatch_ms": 295.9153999981936,
+      "processing_after_raw_publish_ms": 12.468199998693308,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 301.81090000041877,
+      "budget_after_duration_ms": 148.18909999812604
+    },
+    {
+      "client_call_monotonic_s": 21197.0141148,
+      "scan_timestamp_ns": "1795960542348223232",
+      "request_to_receive_ms": 2.9925999988336116,
+      "receive_to_raw_publish_ms": 2.3457999996026047,
+      "raw_publish_to_dispatch_ms": 296.25640000085696,
+      "processing_after_raw_publish_ms": 12.725600001431303,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 301.5947999992932,
+      "budget_after_duration_ms": 148.40519999925164
+    },
+    {
+      "client_call_monotonic_s": 21230.0654544,
+      "scan_timestamp_ns": "1795960556526525696",
+      "request_to_receive_ms": 3.524499999912223,
+      "receive_to_raw_publish_ms": 4.4643000001087785,
+      "raw_publish_to_dispatch_ms": 293.44859999764594,
+      "processing_after_raw_publish_ms": 13.093099998513935,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 301.43739999766694,
+      "budget_after_duration_ms": 148.56260000087786
+    },
+    {
+      "client_call_monotonic_s": 21219.0180821,
+      "scan_timestamp_ns": "1795960551732423424",
+      "request_to_receive_ms": 3.20080000165035,
+      "receive_to_raw_publish_ms": 2.162299999326933,
+      "raw_publish_to_dispatch_ms": 296.005399999558,
+      "processing_after_raw_publish_ms": 10.956199999782257,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 301.3685000005353,
+      "budget_after_duration_ms": 148.63149999800953
+    },
+    {
+      "client_call_monotonic_s": 21243.2185031,
+      "scan_timestamp_ns": "1795960562544654080",
+      "request_to_receive_ms": 2.8749000011885073,
+      "receive_to_raw_publish_ms": 2.000399999815272,
+      "raw_publish_to_dispatch_ms": 296.3555999995151,
+      "processing_after_raw_publish_ms": 10.051299999759067,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 301.2309000005189,
+      "budget_after_duration_ms": 148.76909999802592
+    },
+    {
+      "client_call_monotonic_s": 21265.5180864,
+      "scan_timestamp_ns": "1795960572540867328",
+      "request_to_receive_ms": 3.8454000023193657,
+      "receive_to_raw_publish_ms": 2.635999997437466,
+      "raw_publish_to_dispatch_ms": 294.6754000004148,
+      "processing_after_raw_publish_ms": 12.033099999825936,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 301.15680000017164,
+      "budget_after_duration_ms": 148.84319999837317
+    },
+    {
+      "client_call_monotonic_s": 21208.566908,
+      "scan_timestamp_ns": "1795960547346329856",
+      "request_to_receive_ms": 4.366599998320453,
+      "receive_to_raw_publish_ms": 2.6555000004009344,
+      "raw_publish_to_dispatch_ms": 293.79310000149417,
+      "processing_after_raw_publish_ms": 13.354800001252443,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 300.81520000021555,
+      "budget_after_duration_ms": 149.18479999832925
+    },
+    {
+      "client_call_monotonic_s": 21275.8655382,
+      "scan_timestamp_ns": "1795960577130965248",
+      "request_to_receive_ms": 4.875099999480881,
+      "receive_to_raw_publish_ms": 4.366400000435533,
+      "raw_publish_to_dispatch_ms": 290.7658000003721,
+      "processing_after_raw_publish_ms": 11.065900001995033,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 300.0073000002885,
+      "budget_after_duration_ms": 149.99269999825628
+    },
+    {
+      "client_call_monotonic_s": 21199.2192203,
+      "scan_timestamp_ns": "1795960543368244992",
+      "request_to_receive_ms": 3.1688000017311424,
+      "receive_to_raw_publish_ms": 2.091499998641666,
+      "raw_publish_to_dispatch_ms": 294.44300000250223,
+      "processing_after_raw_publish_ms": 10.072900000523077,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 299.70330000287504,
+      "budget_after_duration_ms": 150.29669999566977
+    },
+    {
+      "client_call_monotonic_s": 21198.3167499,
+      "scan_timestamp_ns": "1795960542960236288",
+      "request_to_receive_ms": 2.679199998965487,
+      "receive_to_raw_publish_ms": 1.8746000023384113,
+      "raw_publish_to_dispatch_ms": 295.11529999945196,
+      "processing_after_raw_publish_ms": 8.935799996834248,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 299.66910000075586,
+      "budget_after_duration_ms": 150.33089999778895
+    }
+  ],
+  "input_sha256": {
+    "runs\\perception_live_audit_20261129_01\\live_audit\\perception_audit\\Drone1.perception.json": "a02bfb865527120126c07d0f324af7178a829627b9ad313b2326d64e9ba6feff",
+    "runs\\perception_live_audit_20261129_01\\live_audit\\dispatch_audit\\Drone1.dispatch.json": "d01d96498b2127e2e5c9af6bb751215f4964bf65297a8f36dbdf35a7ea363d1c"
+  }
+}

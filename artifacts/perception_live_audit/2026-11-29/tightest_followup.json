@@ -1,0 +1,20 @@
+{
+  "Drone1": {
+    "used_scan_timestamp_ns": "1795960572030856448",
+    "latest_published_before_dispatch_scan_ns": "1795960572132858624",
+    "latest_publication_before_dispatch_ms": 5.398199999035569,
+    "latest_frame_request_age_at_dispatch_ms": 17.901399998663692,
+    "repeat_read_fraction": 0.564935064935065,
+    "repeated_processing_wall_time_ms": 9765.894500040304,
+    "limits": "A new scan can arrive after the safety decision; do not change the original audit context or infer a defect solely from this race. Processing wall time is not CPU time or proven removable cost."
+  },
+  "Drone2": {
+    "used_scan_timestamp_ns": "1795960571316841216",
+    "latest_published_before_dispatch_scan_ns": "1795960571418843392",
+    "latest_publication_before_dispatch_ms": 1.2179000004834961,
+    "latest_frame_request_age_at_dispatch_ms": 8.122600000206148,
+    "repeat_read_fraction": 0.5640074211502782,
+    "repeated_processing_wall_time_ms": 9367.360800031747,
+    "limits": "A new scan can arrive after the safety decision; do not change the original audit context or infer a defect solely from this race. Processing wall time is not CPU time or proven removable cost."
+  }
+}

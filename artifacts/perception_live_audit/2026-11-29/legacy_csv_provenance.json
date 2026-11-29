@@ -1,0 +1,8 @@
+{
+  "paths": {
+    "Drone1": "runs\\trace_20261129_215546.csv",
+    "Drone2": "runs\\trace_20261129_215546.csv"
+  },
+  "shared_path": true,
+  "excluded_from_per_vehicle_analysis": true
+}
