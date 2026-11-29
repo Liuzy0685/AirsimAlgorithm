@@ -254,7 +254,8 @@ python -u scripts\sector_smoke_test.py --settings-json "C:\Users\13520\Documents
 
 操作台新增 Three.js 点云面板，支持合成/历史回放与协同控制器已有 LiDAR 的可选实时导出。
 启动、消息协议、资源限制及验收边界见 [三维地图接入说明](docs/realtime_mapping.md)。
-首版使用仿真位姿，不是自主 SLAM；浏览器视觉验收和真实飞行负载对照尚未完成。
+首版使用仿真位姿，不是自主 SLAM。已追加真实双机浏览器实时渲染与客户端RPC边界对照，
+详见接入说明末节；各条件仅一轮，完整视觉交互与五机/相机矩阵仍未验收。
 
 ## License
 

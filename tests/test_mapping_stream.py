@@ -206,3 +206,29 @@ def test_live_spool_end_to_end_records_real_mode_and_becomes_stale(tmp_path):
         finally:
             writer.close(); await hub.stop(None)
     asyncio.run(scenario())
+
+
+def test_render_reports_require_current_session_same_origin_and_bounded_metrics():
+    async def scenario():
+        hub=MappingHub();client=TestClient(TestServer(create_app(mapping=hub)))
+        await client.start_server()
+        try:
+            origin=str(client.make_url('/')).rstrip('/')
+            data=dict(client_id='browser-123456',session_id=hub.session,mode='disabled',fps=59.,
+                rendered_frames=118,point_count=0,render_calls=1,revision=0,applied_revisions=0,
+                last_packet_age_ms=0,source_age_ms=0,visible=True,in_view=True,paused=False)
+            response=await client.post('/mapping/render-stats',json=data)
+            assert response.status==403
+            response=await client.post('/mapping/render-stats',json={**data,'session_id':'old'},headers={'Origin':origin})
+            assert response.status==409
+            response=await client.post('/mapping/render-stats',json={**data,'fps':float('inf')},headers={'Origin':origin})
+            assert response.status==400
+            response=await client.post('/mapping/render-stats',json=data,headers={'Origin':origin})
+            assert response.status==200
+            saved=await (await client.get('/mapping/render-stats')).json()
+            assert saved['clients']['browser-123456'][0]['fps']==59
+            response=await client.post('/mapping/render-stats',json=data,headers={'Origin':origin})
+            assert response.status==429
+            assert len(hub.render_reports['browser-123456']['samples'])==1
+        finally:await client.close()
+    asyncio.run(scenario())

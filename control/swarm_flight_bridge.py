@@ -98,6 +98,12 @@ class SwarmFlightBridge:
         self._settle_frames = 0
         from mapping.pointcloud_stream import optional_spool_writer
         self.mapping_writer = optional_spool_writer(self.name)
+        from control.dispatch_audit import optional_dispatch_audit
+        self.dispatch_audit = optional_dispatch_audit(self.name)
+        self.proxy.dispatch_audit = self.dispatch_audit
+        self.proxy.motion_audit_context = lambda: (self.points_at, self.points_received_at,
+            self._gate_state_deadline-self.cfg.snapshot_max_age_s, self.cfg.snapshot_max_age_s,
+            self._gateway_scan_id)
 
     @property
     def follower(self):
@@ -159,6 +165,7 @@ class SwarmFlightBridge:
             raise ValueError('navigation clearance cannot be below the final hard clearance')
         self.router.minimum_clearance_m=mode._traj_params.hard_clearance_m
         self.proxy.motion_guard = self.guard_motion
+        self.proxy.final_motion_guard = self.guard_dispatch_boundary
 
     def update_lidar(self, frame, points_sensor=None, *, navigation=True):
         """Use the measured sensor pose, including mounting offset/rotation."""
@@ -651,6 +658,24 @@ class SwarmFlightBridge:
             self._emit_runtime_diagnostics()
             raise
 
+    def guard_dispatch_boundary(self,api,args,kwargs):
+        if api!='moveByVelocityAsync':self.fail(f'unverified_cruise_api:{api}')
+        if not self.session._owns_lock:self.fail('vehicle_lock_lost')
+        if self.link.snapshot() is None:self.fail('authoritative_snapshot_unavailable')
+        now=time.monotonic()
+        remaining=min(self._gate_state_deadline-now,self.points_at+self.cfg.snapshot_max_age_s-now)
+        if self.adopted_command is not None:
+            permit=self.link.permitted_command(self.adopted_command.lifecycle.command_id)
+            if permit is None:raise FormationPermitExpired('formation_expired_before_dispatch')
+            remaining=min(remaining,permit[1])
+        values=list(args);keywords=dict(kwargs)
+        duration=values[3] if len(values)>3 else keywords['duration']
+        duration=min(duration,remaining)
+        if not math.isfinite(duration) or duration<=0:self.fail('dispatch_deadline_elapsed')
+        if len(values)>3:values[3]=duration
+        else:keywords['duration']=duration
+        return tuple(values),keywords
+
     def _emit_runtime_diagnostics(self):
         now=time.monotonic()
         if self.hardening.diagnostics and now-self._diagnostic_at>=1.:
@@ -794,6 +819,7 @@ class SwarmFlightBridge:
         if self.session._owns_lock:
             self.authority.acquire(self.name, self.controller_id, ttl_s=self.cfg.lifecycle_lease_s)
         self.proxy.motion_guard = None
+        self.proxy.final_motion_guard = None
 
     def close(self):
         self.authority.release(self.name, self.controller_id)
@@ -801,5 +827,11 @@ class SwarmFlightBridge:
         writer = getattr(self, 'mapping_writer', None)
         if writer is not None:
             writer.close()
+        audit = getattr(self, 'dispatch_audit', None)
+        if audit is not None:
+            try:
+                audit.save()
+            except Exception as exc:
+                logging.getLogger('dispatch_audit').warning('Dispatch audit save failed: %s',type(exc).__name__)
         if self.trace_recorder is not None and not self.trace_recorder.close():
             logging.getLogger('navigation_trace').warning('diagnostic writer did not finish before timeout')

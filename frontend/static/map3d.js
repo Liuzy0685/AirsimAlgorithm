@@ -49,6 +49,9 @@ function start() {
   let activeMapRevision = null, lastOverlay = 0, frameCount = 0, frameStart = performance.now();
   let telemetryStream = null;
   const trails = new Map();
+  const reportClient = crypto.randomUUID();
+  let serviceSession = null, inView = false, appliedRevisions = 0, lastCloudAt = 0;
+  let reportFrames = 0, reportStarted = performance.now(), reportBusy = false, reportFps = 0;
 
   function disposeGroup(group) {
     while (group.children.length) {
@@ -70,6 +73,7 @@ function start() {
     if (header.session_id === session && header.revision <= revision) return;
     if (header.session_id !== session) { fitted = false; disposeGroup(aircraftGroup); }
     session = header.session_id; revision = header.revision; latest = data; mode = header.mode;
+    appliedRevisions++; lastCloudAt = performance.now();
     for (let i = 0; i < points.length; i += 3) {
       positions[i] = points[i]; positions[i + 1] = -points[i + 2]; positions[i + 2] = points[i + 1];
       const height = Math.min(1, Math.max(0, -points[i + 2] / 8));
@@ -132,6 +136,12 @@ function start() {
   }
 
   function showStatus(value) {
+    serviceSession = value.session_id;
+    if (serviceSession !== session) {
+      session = serviceSession; revision = -1; latest = null; pending = null; fitted = false;
+      geometry.setDrawRange(0, 0); scanner.visible = false; setLine(scanLine, []);
+      $('mapping-empty').hidden = false; $('mapping-count').textContent = '0 个表面点';
+    }
     mode = value.mode;
     $('mapping-status').textContent = `${labels[value.state] || value.state}${paused ? ' · 画面暂停' : ''}`;
     $('mapping-status').className = `status-pill ${value.state === 'LIVE' ? 'online' : 'offline'}`;
@@ -178,13 +188,30 @@ function start() {
   window.addEventListener('pagehide', () => { closed = true; socket?.close(); });
   window.addEventListener('pageshow', (event) => { if (event.persisted) { closed = false; connect(); } });
   new ResizeObserver(() => { camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(stage.clientWidth, stage.clientHeight, false); }).observe(stage);
+  new IntersectionObserver((entries) => { inView = entries[0].intersectionRatio >= .25; }, { threshold: [.25] }).observe(stage);
+  setInterval(async () => {
+    if (reportBusy || !serviceSession || closed) return;
+    const now=performance.now(), elapsed=now-reportStarted;
+    reportFps=reportFrames*1000/Math.max(1,elapsed);
+    const metrics={client_id:reportClient,session_id:serviceSession,mode,
+      fps:reportFps,rendered_frames:reportFrames,point_count:geometry.drawRange.count,
+      render_calls:renderer.info.render.calls,revision:Math.max(0,revision),applied_revisions:appliedRevisions,
+      visible:!document.hidden,in_view:inView,paused,
+      last_packet_age_ms:lastCloudAt ? now-lastCloudAt : 0,
+      source_age_ms:latest ? Math.max(0,Date.now()-latest.header.captured_unix_ms) : 0};
+    reportFrames=0;appliedRevisions=0;reportStarted=now;reportBusy=true;
+    try {
+      await fetch('/mapping/render-stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(metrics),signal:AbortSignal.timeout(1500)});
+    } catch (_) { /* Missing diagnostics never stop mapping or task controls. */ }
+    finally {reportBusy=false;}
+  },2000);
   connect();
   renderer.setAnimationLoop(() => {
-    if (document.hidden) return;
+    if (document.hidden || !inView) return;
     const now = performance.now();
     if (connected && now-lastMessage > 3500) { $('mapping-status').textContent = '地图心跳已过期'; }
     if (now-lastOverlay > 500) { drawOverlays(); lastOverlay = now; }
-    controls.update(); renderer.render(scene, camera); frameCount++;
+    controls.update(); renderer.render(scene, camera); frameCount++; reportFrames++;
     if (now-frameStart >= 1000) { $('mapping-render').textContent = `渲染：${Math.round(frameCount * 1000 / (now-frameStart))} FPS`; frameStart = now; frameCount = 0; }
   });
 }

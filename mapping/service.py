@@ -6,6 +6,9 @@ import json
 from pathlib import Path
 import time
 import uuid
+import math
+import re
+from collections import deque
 
 from aiohttp import web, WSMsgType
 
@@ -41,6 +44,7 @@ class MappingHub:
         self.recording = None
         self.recorded_scans = 0
         self.record_error = ''
+        self.render_reports = {}
 
     def status(self):
         age = None if self.last_update is None else max(0., time.monotonic() - self.last_update)
@@ -208,7 +212,59 @@ def attach_mapping(app, hub):
     async def status(_request):
         return web.json_response(hub.status())
 
+    def expire_reports():
+        now=time.monotonic()
+        hub.render_reports={k:v for k,v in hub.render_reports.items() if now-v['received_at']<=15.}
+
+    async def render_report(request):
+        # Normal application diagnostics, no remote browser control or flight writes.
+        if request.headers.get('Origin') != f'{request.scheme}://{request.host}':
+            raise web.HTTPForbidden(text='render reports require same origin')
+        if request.content_length is None or request.content_length>4096:
+            raise web.HTTPRequestEntityTooLarge(max_size=4096,actual_size=request.content_length or 4097)
+        try:
+            value=await request.json()
+            client_id=value['client_id']
+            if not isinstance(client_id,str) or not re.fullmatch(r'[a-zA-Z0-9-]{8,64}',client_id):
+                raise ValueError('invalid client id')
+            if value.get('session_id')!=hub.session or value.get('mode')!=hub.mode:
+                raise web.HTTPConflict(text='mapping session changed')
+            fields={}
+            for name,maximum in (('fps',360),('rendered_frames',10000),('point_count',24000),
+                                 ('render_calls',1024),('revision',hub.revision),('applied_revisions',1000),
+                                 ('last_packet_age_ms',600000),('source_age_ms',1e13)):
+                v=value[name]
+                if type(v) not in (int,float) or not math.isfinite(v) or not 0<=v<=maximum:
+                    raise ValueError('invalid render metric '+name)
+                fields[name]=v
+            for name in ('visible','in_view','paused'):
+                if type(value.get(name)) is not bool:raise ValueError('invalid '+name)
+                fields[name]=value[name]
+            expire_reports()
+            if client_id not in hub.render_reports and len(hub.render_reports)>=8:
+                raise web.HTTPServiceUnavailable(text='render reporter limit reached')
+            now=time.monotonic()
+            previous=hub.render_reports.get(client_id)
+            if previous and now-previous['received_at']<.75:
+                raise web.HTTPTooManyRequests(text='render report rate limit')
+            item=previous or dict(samples=deque(maxlen=512),received_at=now)
+            row=dict(fields,received_unix_ms=int(time.time()*1000),session_id=hub.session,
+                     mode=hub.mode,source='browser_self_report',server_mapping_state=hub.status()['state'])
+            item['samples'].append(row);item['received_at']=now
+            hub.render_reports[client_id]=item
+            return web.json_response({'accepted':True})
+        except (ValueError,KeyError,TypeError):
+            raise web.HTTPBadRequest(text='invalid render report')
+
+    async def render_status(_request):
+        expire_reports()
+        return web.json_response(dict(session_id=hub.session,mode=hub.mode,
+            scope='application self-reported rendering observations, not independent GPU measurement',
+            clients={k:list(v['samples']) for k,v in hub.render_reports.items()}))
+
     app.router.add_get('/mapping/status', status)
     app.router.add_get('/ws/mapping', hub.websocket)
+    app.router.add_post('/mapping/render-stats',render_report)
+    app.router.add_get('/mapping/render-stats',render_status)
     app.on_startup.append(hub.start)
     app.on_cleanup.append(hub.stop)
