@@ -1,0 +1,1 @@
+{"cases": [{"case": "on", "cleanup_verified": true, "elapsed_s": 145.89037810000082, "minimum_separation_m": 3.0, "passed": true}, {"case": "off", "cleanup_verified": true, "elapsed_s": 142.26021020000007, "minimum_separation_m": 3.0, "passed": true}], "evidence": "serial_live_browser_dual_uav_mapping_export_pilot", "not_statistical_performance_proof": true}
