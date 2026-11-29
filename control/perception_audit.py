@@ -15,7 +15,8 @@ class PerceptionAudit:
         self.total = self.invalid_contexts = 0
 
     def record(self, frame, *, loop_started, reader_returned, raw_published,
-               processing_done, finished, raw_replaced, error):
+               processing_done, finished, raw_replaced, error,
+               processing_reused=False,processed_source_received_s=None):
         try:
             stages = [loop_started, reader_returned, raw_published, processing_done, finished]
             known = [v for v in stages if v is not None]
@@ -31,6 +32,11 @@ class PerceptionAudit:
                 raise ValueError('invalid transport order')
             if received is not None and reader_returned is not None and received > reader_returned:
                 raise ValueError('receive after reader return')
+            if (processed_source_received_s is not None and
+                    (type(processed_source_received_s) not in (int,float)
+                     or not math.isfinite(processed_source_received_s)
+                     or not 0<=processed_source_received_s<=finished)):
+                raise ValueError('invalid processed source age')
             stamp = getattr(frame, 'raw_timestamp_ns', None)
             if stamp is not None and (type(stamp) is not int or stamp < 0):
                 raise ValueError('invalid scan timestamp')
@@ -40,7 +46,8 @@ class PerceptionAudit:
                 reader_returned_s=reader_returned,raw_published_s=raw_published,
                 processing_done_s=processing_done,finished_s=finished,
                 raw_replaced=bool(raw_replaced),frame_valid=getattr(frame,'frame_valid',False) is True,
-                error=error))
+                error=error,processing_reused=bool(processing_reused),
+                processed_source_received_s=processed_source_received_s))
         except Exception:
             self.invalid_contexts += 1
 

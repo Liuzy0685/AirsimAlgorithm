@@ -188,6 +188,7 @@ class PerceptionWorker:
         points_per_second: float = 150000.0,
         horizontal_fov_deg: Tuple[float, float] = (-180.0, 180.0),
         audit=None,
+        scan_reuse=None,
     ) -> None:
         self._lidar = lidar_reader
         self._perceive = perceive_fn
@@ -195,6 +196,9 @@ class PerceptionWorker:
         self._clock = clock
         self._audit = audit
         self._audit_saved = False
+        self._scan_reuse = scan_reuse
+        self.perception_reuse_count = 0
+        self.perception_compute_count = 0
         self._lock = threading.Lock()
         self._latest: Optional[PerceptionSnapshot] = None
         self._thread: Optional[threading.Thread] = None
@@ -311,6 +315,8 @@ class PerceptionWorker:
             _audit_reader = _audit_raw = _audit_processing = None
             _audit_replaced = False
             _audit_error = None
+            _processing_reused = False
+            _processed_source_received = None
             _loop_mono = self._clock()
             if self._last_loop_mono is not None:
                 self.loop_gap_ms = (_loop_mono - self._last_loop_mono) * 1000.0
@@ -365,7 +371,20 @@ class PerceptionWorker:
                         float(_pos.get("x", 0.0)), float(_pos.get("y", 0.0)),
                     )
                 _proc_t0 = time.perf_counter()
-                fr, dd, rays = self._perceive(lf)
+                snapshot_lf=lf
+                snapshot_received=received
+                if self._scan_reuse is None:
+                    self.perception_compute_count+=1
+                    fr, dd, rays = self._perceive(lf)
+                else:
+                    result=self._scan_reuse.process(lf,received,self._perceive)
+                    snapshot_lf=result.frame
+                    snapshot_received=result.received_mono
+                    fr,dd,rays=result.filtered,result.distances,result.rays
+                    _processing_reused=result.reused
+                    self.perception_reuse_count+=int(result.reused)
+                    self.perception_compute_count=self._scan_reuse.computations
+                _processed_source_received=snapshot_received
                 if self._audit is not None:
                     _audit_processing = self._clock()
                 self.processing_ms = (time.perf_counter() - _proc_t0) * 1000.0
@@ -373,7 +392,7 @@ class PerceptionWorker:
                 if not isinstance(_stale, (int, float)):
                     _stale = 0
                 snap = PerceptionSnapshot(
-                    lf=lf, fr=fr, dd=dd, rays=rays, received_mono=received,
+                    lf=snapshot_lf, fr=fr, dd=dd, rays=rays, received_mono=snapshot_received,
                     stale_count=int(_stale),
                 )
                 self.points_raw = getattr(lf, "point_count", 0)
@@ -417,6 +436,9 @@ class PerceptionWorker:
                     self._rpc_window_same_ts += 1
             except Exception as exc:  # noqa: BLE001
                 _audit_error = type(exc).__name__
+                if self._scan_reuse is not None:
+                    self._scan_reuse.invalidate()
+                    self.perception_compute_count=self._scan_reuse.computations
                 self.error_count += 1
                 logger.warning("perception_worker_error: %s", exc)
             if snap is not None:
@@ -428,7 +450,8 @@ class PerceptionWorker:
                 try:
                     self._audit.record(lf,loop_started=_loop_mono,reader_returned=_audit_reader,
                         raw_published=_audit_raw,processing_done=_audit_processing,finished=self._clock(),
-                        raw_replaced=_audit_replaced,error=_audit_error)
+                        raw_replaced=_audit_replaced,error=_audit_error,
+                        processing_reused=_processing_reused,processed_source_received_s=_processed_source_received)
                 except Exception:
                     # Optional diagnostics must not interrupt sensor polling.
                     logger.warning('perception_audit_record_failed')
@@ -4355,9 +4378,15 @@ class AutomaticMode:
             _perc_adapter.connect()
             _perc_lidar = LidarReader(_perc_adapter)
             from control.perception_audit import optional_perception_audit
+            from perception.scan_reuse import optional_scan_reuse
+            from dataclasses import asdict
+            def _perception_parameter_key():
+                return dict(pointcloud=asdict(pc_cfg),sectorization=asdict(sz_cfg),
+                            sectors=[asdict(s) for s in sdefs],fov=fov_obs,incompatible_count=len(incompatible))
             self._perception_worker = PerceptionWorker(
                 _perc_lidar, _perceive, poll_hz=self._perception_poll_hz,
                 audit=optional_perception_audit(self._vn),
+                scan_reuse=optional_scan_reuse(_perception_parameter_key),
             )
             self._perception_worker.start()
             logger.info(
@@ -7217,9 +7246,11 @@ class AutomaticMode:
                     if _cleanup_perception is not None:
                         self._swarm_bridge.cache_cleanup_lidar(_cleanup_perception.lf)
                 logger.info(
-                    "perception_worker  state=stopped  polls=%d  errors=%d",
+                    "perception_worker  state=stopped  polls=%d  errors=%d computed=%s reused=%s",
                     self._perception_worker.poll_count,
                     self._perception_worker.error_count,
+                    getattr(self._perception_worker,'perception_compute_count','unavailable'),
+                    getattr(self._perception_worker,'perception_reuse_count','unavailable'),
                 )
             logger.info("last_velocity_future_wait_started")
             if self._last_velocity_future is not None:
