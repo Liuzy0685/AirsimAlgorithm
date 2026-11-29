@@ -1,0 +1,11 @@
+✔ NED transform preserves handedness and turns down into negative height (0.945ms)
+✔ unaligned JSON header binary points parse little endian (0.2788ms)
+✔ wrong frame, synthetic live, huge count, infinity and truncated packet rejected (0.4028ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.9627

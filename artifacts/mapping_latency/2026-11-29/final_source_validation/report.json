@@ -1,0 +1,1 @@
+{"cases": [{"case": "final_candidate", "cleanup_verified": true, "elapsed_s": 163.7790479999967, "minimum_separation_m": 3.0, "passed": true}], "evidence": "single_final_source_dual_uav_validation_after_timestamp_and_gateway_fixes", "not_statistical_performance_proof": true}

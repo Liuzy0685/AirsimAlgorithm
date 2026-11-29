@@ -1,0 +1,1 @@
+{"cases": [{"case": "candidate", "cleanup_verified": true, "elapsed_s": 151.83635529999992, "minimum_separation_m": 3.0, "passed": true}], "evidence": "serial_live_browser_dual_uav_old_new_mapping_latency_pilot", "failure": "Drone1: capture requires landed, stationary, API-released fleet", "not_statistical_performance_proof": true}
