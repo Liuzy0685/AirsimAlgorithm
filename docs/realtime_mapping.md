@@ -23,6 +23,22 @@ python -m telemetry.server --mapping-replay runs/mapping/synthetic_demo.jsonl --
 
 ## 接已有控制器的实时数据
 
+### 首次联调先做地面真实扫描
+
+已有 AirSim 实例运行并加载所选关卡、全部飞机落地静止且 API 控制关闭时，可使用专用只读采集器。该采集器不会启动仿真、获取 API 控制、解锁、起飞、移动或降落；每帧采集前后检查全部飞机的落地/速度/API 状态。关卡、地图哈希、参考对象、settings 与公共坐标必须通过核对。
+
+```powershell
+python scripts/capture_mapping_ground.py --settings-json configs/acceptance/settings_5.json --map-manifest configs/operator/flying_example.json --blocks-project "D:\blocks\blocks\Blocks.uproject" --engine-log "D:\blocks\blocks\Saved\Logs\Blocks.log" --samples 16 --output runs/mapping/ground_01.jsonl --spool runs/mapping/ground_live/Drone1.scan.json --report runs/mapping/ground_01_report.json
+```
+
+工程与 engine-log 必须改成本机本次实例的实际路径；输出记录和报告必须是新文件。采集器检查 SensorLocalFrame、传感器实测位置与机体位置/安装偏移是否一致，避免对已经位于公共坐标的点云再次叠加出生偏移。当前只支持零出生旋转和单个显式 LiDAR 的共享配置。
+
+可同时运行 `python -m telemetry.server --mapping-spool runs/mapping/ground_live/Drone1.scan.json` 观察实时采集，结束后显示过期。也可在采集结束后用 `python -m telemetry.server --mapping-replay runs/mapping/ground_01.jsonl --mapping-loop` 查看历史回放。地面不移动，因此不能用它验收飞行拼接、控制负载或全场景覆盖。
+
+2026-11-29 本机 FlyingExampleMap 实测16帧通过，使用未修改的五机 settings：每帧10224～10345个原始点、导出3408～3449点；传感器局部位置与机体/安装偏移误差最大约3×10⁻⁹米；公共坐标和地图身份核对通过。五机前后均落地、静止且API关闭，所属仿真实例正常退出。页面基本显示已由用户确认；这不代表所有交互项均验收。
+
+### 飞行时复用已有采集
+
 第一版只导出指定一架飞机，默认 Drone1。实时导出目前接在 `SwarmFlightBridge`，因此适用于现有协同任务控制器，包括只展示 Drone1 的双机/五机任务；独立的旧单机 automatic 控制器尚未接入导出。地图服务与前端不读取 AirSim RPC。
 
 在启动现有控制器或 operator API **之前**，在同一 PowerShell 设置：
@@ -77,6 +93,6 @@ Remove-Item Env:UAV_MAPPING_VEHICLE -ErrorAction SilentlyContinue
 
 自动测试覆盖坐标转换、包长度与非有限数拒绝、体素去重、范围/历史/容量限制、流重置、阻塞磁盘时队列限制、原扫描时间保持、导出到实时服务/录制再回放、损坏记录、同源门控和重连完整快照。
 
-当前浏览器自动化访问本地页面被用户保存的权限设置拒绝，因此**尚未完成浏览器视觉与交互验收**。手动打开页面，检查点云累积、暂停/继续、全景、跟随、网格开关、窗口缩放、回放完成与刷新重连。合成数据不算真实传感器验收；真实 LiDAR 飞行负载对照也尚未进行。
+用户已手动确认回放页面基本显示正常；浏览器自动化访问仍被保存的权限设置拒绝，因此完整交互矩阵未由自动化验收。手动检查暂停/继续、全景、跟随、网格开关、窗口缩放、回放完成与刷新重连。真实 LiDAR 地面采集已完成，飞行负载对照尚未进行。
 
 下一步先做合法任务下的单来源真实采集，比较开启/关闭地图导出和不同相机负载的控制周期、RPC 与网关年龄；然后才扩展 RGB/Depth 同步、内参标定、彩色点云及 TSDF。是否引入 RTAB-Map 自主定位，作为独立研究阶段决定。
