@@ -62,7 +62,8 @@ def provider(count=2, *, clock=None, readers=None, rotations=None, max_age_s=0.5
         validated=True, vehicles={name: VehicleTransformCheck(name, ok=True) for name in offsets}
     )
     readers = readers or {name: Reader(state(timestamp=i)) for i, name in enumerate(offsets, 1)}
-    return StateProvider(readers, tf, clock=clock, max_age_s=max_age_s, max_skew_s=max_skew_s), clock
+    return StateProvider(readers, tf, clock=clock, max_age_s=max_age_s, max_skew_s=max_skew_s,
+                         sleep=lambda seconds: setattr(clock, 'now', clock.now + seconds)), clock
 
 
 class StateProviderTests(unittest.TestCase):
@@ -113,13 +114,13 @@ class StateProviderTests(unittest.TestCase):
         self.assertEqual(reader.calls, 3)
         self.assertEqual(result.states["Drone1"].timestamp, 2)
         self.assertEqual(result.states["Drone1"].position_ned_m, [17., 2., -3.])
-        self.assertAlmostEqual(result.read_duration_s["Drone1"], .1)
+        self.assertAlmostEqual(result.read_duration_s["Drone1"], .105)
         self.assertEqual(result.acquired_at["Drone1"], clock.now)
         clock.now += .501
         self.assertIsNone(p.get_vehicle_state("Drone1"))
 
     def test_frozen_and_regressed_samples_fail_closed(self):
-        for samples, calls in (([state(2), state(2), state(2)], 3),
+        for samples, calls in (([state(2)] * 6, 6),
                                ([state(2), state(1)], 2),
                                ([state(2), state(2), state(1)], 3)):
             with self.subTest(samples=samples):
@@ -175,6 +176,40 @@ class StateProviderTests(unittest.TestCase):
         self.assertFalse(result.collection_complete)
         self.assertFalse(result.states)
         self.assertIn("time skew", result.errors["Drone1"])
+
+    def test_same_simulator_tick_can_advance_on_a_later_paced_real_read(self):
+        clock = Clock()
+        reader = SequenceReader([state(1), state(1), state(1), state(2)], clock=clock)
+        p, _ = provider(1, readers={"Drone1": reader}, clock=clock)
+        p.get_snapshot()
+        result = p.get_snapshot()
+        self.assertTrue(result.collection_complete)
+        self.assertEqual(reader.calls, 4)
+        self.assertEqual(result.states['Drone1'].timestamp, 2)
+        self.assertAlmostEqual(result.collection_duration, .015)
+
+    def test_frozen_reads_are_paced_and_bounded(self):
+        clock = Clock()
+        reader = SequenceReader([state(1)] * 6, clock=clock)
+        p, _ = provider(1, readers={"Drone1": reader}, clock=clock)
+        p.get_snapshot()
+        result = p.get_snapshot()
+        self.assertFalse(result.collection_complete)
+        self.assertEqual(reader.calls, 6)
+        self.assertAlmostEqual(result.collection_duration, .075)
+        self.assertEqual(p._last_raw_timestamp['Drone1'], 1)
+        self.assertIsNone(p.get_vehicle_state('Drone1'))
+
+    def test_sleep_overshoot_cannot_start_a_read_after_deadline(self):
+        clock = Clock()
+        reader = SequenceReader([state(1), state(1)], clock=clock)
+        p, _ = provider(1, readers={"Drone1": reader}, clock=clock)
+        p.get_snapshot()
+        p._sleep = lambda seconds: setattr(clock, 'now', clock.now + .6)
+        result = p.get_snapshot()
+        self.assertFalse(result.collection_complete)
+        self.assertEqual(reader.calls, 2)
+        self.assertIn('did not advance', result.errors['Drone1'])
 
     def test_existing_state_reader_adapter(self):
         def vec(values):

@@ -82,6 +82,7 @@ class StateProvider:
         max_age_s: float = 0.5,
         max_skew_s: float = 0.5,
         clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
         allow_legacy_readiness: bool = False,
     ) -> None:
         names = tuple(readers)
@@ -102,6 +103,7 @@ class StateProvider:
         self._max_age_s = max_age_s
         self._max_skew_s = max_skew_s
         self._clock = clock
+        self._sleep = sleep
         if type(allow_legacy_readiness) is not bool:
             raise ValueError("allow_legacy_readiness must be boolean")
         self._allow_legacy_readiness = allow_legacy_readiness
@@ -144,10 +146,19 @@ class StateProvider:
                 durations[name] = read_at - read_started
                 self._validate_local(local)
                 previous = self._last_raw_timestamp.get(name, -1)
-                if local.timestamp == previous and read_at - started < self._max_age_s:
-                    # A repeated SDK sample is not a new observation. Permit one
-                    # additional real read, without caching, rewriting timestamps,
-                    # sleeping, or extending the collection/freshness limits.
+                # Immediate re-reads can hit the same simulator tick. Allow at
+                # most four paced real reads (75 ms total scheduled waiting),
+                # always inside the original collection deadline. Cached samples
+                # and repeated timestamps never acquire a new receipt time.
+                for delay_s in (.005, .01, .02, .04):
+                    if local.timestamp != previous:
+                        break
+                    remaining = self._max_age_s - (self._clock() - started)
+                    if remaining <= delay_s:
+                        break
+                    self._sleep(delay_s)
+                    if self._clock() - started >= self._max_age_s:
+                        break
                     local = reader.read()
                     read_at = self._clock()
                     durations[name] = read_at - read_started
