@@ -96,6 +96,8 @@ class SwarmFlightBridge:
         self._gateway_refined = False
         self._settle_since = self._settle_last = self._settle_identity = None
         self._settle_frames = 0
+        from mapping.pointcloud_stream import optional_spool_writer
+        self.mapping_writer = optional_spool_writer(self.name)
 
     @property
     def follower(self):
@@ -191,6 +193,10 @@ class SwarmFlightBridge:
             self.points_received_at=received
             self.points_at=started
             self._gateway_scan_id=frame.raw_timestamp_ns
+            writer = getattr(self, 'mapping_writer', None)
+            if writer is not None:
+                origin = np.asarray([pose['position'][k] for k in ('x','y','z')]) + np.asarray(self.mode._swarm_spawn_offsets[self.name])
+                writer.submit(world, origin, frame.raw_timestamp_ns, time.monotonic()-started)
         if navigation and self.navigation_cfg.enabled and frame.raw_timestamp_ns>self._last_lidar_id:
             self._last_lidar_id=frame.raw_timestamp_ns
             snap=self.link.snapshot()
@@ -792,5 +798,8 @@ class SwarmFlightBridge:
     def close(self):
         self.authority.release(self.name, self.controller_id)
         self.link.close()
+        writer = getattr(self, 'mapping_writer', None)
+        if writer is not None:
+            writer.close()
         if self.trace_recorder is not None and not self.trace_recorder.close():
             logging.getLogger('navigation_trace').warning('diagnostic writer did not finish before timeout')

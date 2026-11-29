@@ -1,0 +1,190 @@
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { decodeSnapshot, nedToView, MAX_POINTS } from './map3d_protocol.mjs';
+
+const $ = (id) => document.getElementById(id);
+const stage = $('mapping-stage');
+const labels = { DISABLED: '未启用建图', WAITING: '等待点云', LIVE: '实时扫描', STALE: '扫描已过期',
+  REPLAY: '离线回放', REPLAY_COMPLETE: '回放完成', ERROR: '地图数据异常' };
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+} catch (_) {
+  $('mapping-empty').textContent = '浏览器未能启动 WebGL2；任务控制和二维地图仍可使用。';
+  $('mapping-status').textContent = '三维渲染不可用';
+}
+
+if (renderer) start();
+
+function start() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  stage.appendChild(renderer.domElement);
+  renderer.domElement.setAttribute('aria-label', '实时三维点云，可拖动旋转与缩放');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#101e32');
+  const camera = new THREE.PerspectiveCamera(48, 1, .1, 500);
+  camera.position.set(24, 22, 30);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.maxDistance = 160;
+  controls.minDistance = 2;
+  const grid = new THREE.GridHelper(80, 40, '#355270', '#233b56'); scene.add(grid);
+  const geometry = new THREE.BufferGeometry();
+  const positions = new Float32Array(MAX_POINTS * 3), colors = new Float32Array(MAX_POINTS * 3);
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3).setUsage(THREE.DynamicDrawUsage));
+  geometry.setDrawRange(0, 0);
+  const cloud = new THREE.Points(geometry, new THREE.PointsMaterial({ size: .08, vertexColors: true }));
+  cloud.frustumCulled = false; scene.add(cloud);
+  const scanner = new THREE.Mesh(new THREE.SphereGeometry(.18, 12, 8), new THREE.MeshBasicMaterial({ color: '#4de0d2' }));
+  scanner.visible = false; scene.add(scanner);
+  const scanLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#4de0d2' })); scene.add(scanLine);
+  const overlays = new THREE.Group(); scene.add(overlays);
+  const staticGroup = new THREE.Group(); overlays.add(staticGroup);
+  const aircraftGroup = new THREE.Group(); overlays.add(aircraftGroup);
+  const taskGroup = new THREE.Group(); overlays.add(taskGroup);
+  const palette = ['#62a8ff', '#e2a7ff', '#ffd078', '#8de0ae', '#ff9fba'];
+  let mode = 'disabled', session = null, revision = -1, latest = null, pending = null, paused = false;
+  let overlayData = null, telemetry = null, lastMessage = 0, connected = false, socket, closed = false, fitted = false;
+  let activeMapRevision = null, lastOverlay = 0, frameCount = 0, frameStart = performance.now();
+  let telemetryStream = null;
+  const trails = new Map();
+
+  function disposeGroup(group) {
+    while (group.children.length) {
+      const child = group.children[0]; group.remove(child);
+      child.traverse((object) => { object.geometry?.dispose(); if (Array.isArray(object.material)) object.material.forEach((m) => m.dispose()); else object.material?.dispose(); });
+    }
+  }
+  function setLine(line, points) {
+    line.geometry.dispose();
+    line.geometry = new THREE.BufferGeometry().setFromPoints(points.map((p) => new THREE.Vector3(...nedToView(p))));
+  }
+  function fit() {
+    if (!latest) return;
+    const center = new THREE.Vector3(...nedToView(latest.header.origin_ned_m));
+    controls.target.copy(center); camera.position.copy(center).add(new THREE.Vector3(23, 20, 27)); controls.update();
+  }
+  function apply(data) {
+    const { header, points } = data;
+    if (header.session_id === session && header.revision <= revision) return;
+    if (header.session_id !== session) { fitted = false; disposeGroup(aircraftGroup); }
+    session = header.session_id; revision = header.revision; latest = data; mode = header.mode;
+    for (let i = 0; i < points.length; i += 3) {
+      positions[i] = points[i]; positions[i + 1] = -points[i + 2]; positions[i + 2] = points[i + 1];
+      const height = Math.min(1, Math.max(0, -points[i + 2] / 8));
+      colors[i] = .24 + height * .45; colors[i + 1] = .72 + height * .12; colors[i + 2] = .65 + height * .35;
+    }
+    geometry.attributes.position.needsUpdate = true; geometry.attributes.color.needsUpdate = true;
+    geometry.setDrawRange(0, header.point_count);
+    scanner.position.set(...nedToView(header.origin_ned_m)); scanner.visible = true;
+    setLine(scanLine, header.scan_trail_ned_m);
+    $('mapping-empty').hidden = header.point_count > 0;
+    $('mapping-count').textContent = `${header.point_count.toLocaleString()} 个表面点`;
+    $('mapping-age').textContent = `原始扫描：${new Date(header.captured_unix_ms).toLocaleString()}`;
+    $('mapping-detail').textContent = `${header.vehicle_name} · 局部半径 ${header.radius_m} m · 体素 ${header.voxel_m.toFixed(2)} m`;
+    $('mapping-source-badge').classList.toggle('replay', mode === 'replay');
+    $('mapping-source-badge').textContent = mode === 'replay'
+      ? (header.source_kind === 'synthetic' ? '合成数据回放 · 非实测' : '历史扫描回放 · 非实时') : '实时 LiDAR · 仿真位姿建图';
+    if (!fitted) { fit(); fitted = true; }
+    if ($('mapping-follow').checked) { const delta = scanner.position.clone().sub(controls.target); controls.target.add(delta); camera.position.add(delta); }
+  }
+
+  function addMarker(group, point, color, size=.3) {
+    if (!Array.isArray(point) || point.length !== 3 || !point.every(Number.isFinite)) return;
+    const marker = new THREE.Mesh(new THREE.OctahedronGeometry(size), new THREE.MeshBasicMaterial({ color, wireframe: true }));
+    marker.position.set(...nedToView(point)); group.add(marker);
+  }
+  function drawOverlays() {
+    overlays.visible = mode === 'live';
+    if (!overlays.visible) { $('mapping-overlays').textContent = '青色为传感器扫描位置与轨迹；回放不叠加当前真实任务，避免混淆场景。'; return; }
+    const map = overlayData?.map;
+    const mapKey = map ? JSON.stringify(map) : '';
+    staticGroup.visible = $('mapping-reference').checked;
+    if (mapKey !== activeMapRevision) {
+      disposeGroup(staticGroup); activeMapRevision = mapKey;
+      for (const box of map?.obstacles || []) {
+        try {
+          const lo = nedToView(box.min_ned_m), hi = nedToView(box.max_ned_m);
+          const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(Math.abs(hi[0]-lo[0]), Math.abs(hi[1]-lo[1]), Math.abs(hi[2]-lo[2]))), new THREE.LineBasicMaterial({ color: '#64768b', transparent: true, opacity: .55 }));
+          wire.position.set((lo[0]+hi[0])/2, (lo[1]+hi[1])/2, (lo[2]+hi[2])/2); staticGroup.add(wire);
+        } catch (_) { /* A malformed optional reference must not hide scanned geometry. */ }
+      }
+    }
+    disposeGroup(taskGroup);
+    addMarker(taskGroup, overlayData?.missionGoal, '#ffb45c', .45);
+    addMarker(taskGroup, overlayData?.draftGoal, '#e2a7ff', .4);
+    for (const point of Object.values(overlayData?.slots || {})) addMarker(taskGroup, point, '#ffdf80', .22);
+    disposeGroup(aircraftGroup);
+    const fresh = telemetry && telemetry.status !== 'OFFLINE' && Date.now()-Number(telemetry.timestamp) <= 2000;
+    const names = [];
+    if (fresh) for (const [name, drone] of Object.entries(telemetry.drones || {})) {
+      if (!drone.valid || !Array.isArray(drone.position_ned_m)) continue;
+      const color = palette[names.length % palette.length];
+      addMarker(aircraftGroup, drone.position_ned_m, color, .35); names.push(name);
+      const trail = trails.get(name);
+      if (trail?.length > 1) {
+        const line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color }));
+        setLine(line, trail); aircraftGroup.add(line);
+      }
+    }
+    $('mapping-overlays').textContent = `青色：扫描位置/轨迹；橙色：任务终点；紫色：待创建终点；黄色：槽位。实时机群：${names.join('、') || '等待有效遥测'}。参考图层需与扫描来自同一仿真实例。`;
+  }
+
+  function showStatus(value) {
+    mode = value.mode;
+    $('mapping-status').textContent = `${labels[value.state] || value.state}${paused ? ' · 画面暂停' : ''}`;
+    $('mapping-status').className = `status-pill ${value.state === 'LIVE' ? 'online' : 'offline'}`;
+    const note = value.state === 'DISABLED' ? '地图服务未启用：启动遥测服务时选择点云回放文件或实时数据源。'
+      : value.error ? `地图数据异常：${value.error}；保留最后一帧供查看。`
+      : value.state === 'STALE' ? '点云已过期，当前保留的是历史表面，不能据此判断安全。'
+      : value.state === 'REPLAY_COMPLETE' ? '离线回放已结束；可以继续旋转查看。重播需重启回放或使用循环模式。'
+      : '拖动旋转，滚轮缩放，右键平移。点云为已观测表面；参考网格不是扫描结果，空白不代表无障碍。';
+    $('mapping-message').textContent = note + (value.recording_error ? ` 录制异常：${value.recording_error}` : '');
+    if (!latest) $('mapping-empty').textContent = note;
+  }
+  function connect() {
+    if (closed) return;
+    socket = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws/mapping`);
+    socket.binaryType = 'arraybuffer';
+    socket.onopen = () => { connected = true; lastMessage = performance.now(); };
+    socket.onmessage = (event) => {
+      lastMessage = performance.now();
+      try {
+        if (typeof event.data === 'string') { const status = JSON.parse(event.data); if (status.type === 'mapping.status') showStatus(status); }
+        else { const data = decodeSnapshot(event.data); if (paused) pending = data; else apply(data); }
+      } catch (error) { $('mapping-status').textContent = '点云解析失败'; $('mapping-message').textContent = error.message; }
+    };
+    socket.onclose = () => { connected = false; $('mapping-status').textContent = '地图断流 · 正在重连'; if (!closed) setTimeout(connect, 1500); };
+    socket.onerror = () => socket.close();
+  }
+  $('mapping-pause').addEventListener('click', () => { paused = !paused; $('mapping-pause').textContent = paused ? '继续画面' : '暂停画面'; if (!paused && pending) { apply(pending); pending = null; } });
+  $('mapping-fit').addEventListener('click', fit);
+  $('mapping-grid').addEventListener('change', () => { grid.visible = $('mapping-grid').checked; });
+  $('mapping-point-size').addEventListener('input', () => { cloud.material.size = Number($('mapping-point-size').value) / 100; });
+  window.addEventListener('uav:telemetry', (event) => {
+    telemetry = event.detail;
+    if (telemetryStream !== telemetry.stream_id) { trails.clear(); telemetryStream = telemetry.stream_id; }
+    if (telemetry.status === 'OFFLINE') return;
+    for (const [name, drone] of Object.entries(telemetry.drones || {})) {
+      const p = drone.position_ned_m;
+      if (!drone.valid || !Array.isArray(p) || p.length !== 3 || !p.every(Number.isFinite)) continue;
+      const path = trails.get(name) || [];
+      if (!path.length || p.some((v, i) => Math.abs(v-path.at(-1)[i]) > .03)) path.push([...p]);
+      trails.set(name, path.slice(-256));
+    }
+  });
+  window.addEventListener('uav:map-overlays', (event) => { overlayData = event.detail; });
+  window.addEventListener('pagehide', () => { closed = true; socket?.close(); });
+  window.addEventListener('pageshow', (event) => { if (event.persisted) { closed = false; connect(); } });
+  new ResizeObserver(() => { camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(stage.clientWidth, stage.clientHeight, false); }).observe(stage);
+  connect();
+  renderer.setAnimationLoop(() => {
+    if (document.hidden) return;
+    const now = performance.now();
+    if (connected && now-lastMessage > 3500) { $('mapping-status').textContent = '地图心跳已过期'; }
+    if (now-lastOverlay > 500) { drawOverlays(); lastOverlay = now; }
+    controls.update(); renderer.render(scene, camera); frameCount++;
+    if (now-frameStart >= 1000) { $('mapping-render').textContent = `渲染：${Math.round(frameCount * 1000 / (now-frameStart))} FPS`; frameStart = now; frameCount = 0; }
+  });
+}

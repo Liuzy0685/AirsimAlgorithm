@@ -250,6 +250,12 @@ python -u scripts\sector_smoke_test.py --settings-json "C:\Users\13520\Documents
 
 看到 `Connected!` 和 `FOV FULLY COMPATIBLE` 后，再运行自动飞行命令。详细日志保存在 `runs\flight.log`，该目录已被 `.gitignore` 忽略，不会上传到仓库。
 
+## 实时三维局部地图
+
+操作台新增 Three.js 点云面板，支持合成/历史回放与协同控制器已有 LiDAR 的可选实时导出。
+启动、消息协议、资源限制及验收边界见 [三维地图接入说明](docs/realtime_mapping.md)。
+首版使用仿真位姿，不是自主 SLAM；浏览器视觉验收和真实飞行负载对照尚未完成。
+
 ## License
 
 MIT（与 AirSim PythonClient 保持一致）。

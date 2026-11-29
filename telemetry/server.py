@@ -248,7 +248,7 @@ class TelemetryGateway:
         await asyncio.gather(*getattr(self, "tasks", []), return_exceptions=True)
 
 
-def create_app(config: TelemetryConfig | None = None) -> web.Application:
+def create_app(config: TelemetryConfig | None = None, *, mapping=None) -> web.Application:
     gateway = TelemetryGateway(config or load_config())
     app = web.Application(client_max_size=MAX_FRAME_BYTES)
     app[GATEWAY_KEY] = gateway
@@ -261,16 +261,29 @@ def create_app(config: TelemetryConfig | None = None) -> web.Application:
     app.router.add_get(gateway.config.telemetry_path, gateway.websocket_handler)
     app.on_startup.append(gateway.start)
     app.on_cleanup.append(gateway.stop)
+    from mapping.service import MappingHub, attach_mapping
+    attach_mapping(app, mapping if mapping is not None else MappingHub())
     return app
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="C read-only telemetry gateway")
     parser.add_argument("--config", default=str(ROOT / "configs" / "telemetry.yaml"))
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument('--mapping-replay', help='Replay a mapping.scan JSONL recording; never connects to AirSim')
+    source.add_argument('--mapping-spool', help='Observe the opt-in controller display spool, e.g. runs/mapping/Drone1.scan.json')
+    parser.add_argument('--mapping-loop', action='store_true', help='Loop replay with a new map session each pass')
+    parser.add_argument('--mapping-record', help='Create a new JSONL recording from the live spool (no overwrite)')
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     config = load_config(args.config)
-    web.run_app(create_app(config), host=config.frontend_host, port=config.frontend_port)
+    from mapping.service import MappingHub
+    try:
+        hub = MappingHub(replay=args.mapping_replay, spool=args.mapping_spool,
+                         loop=args.mapping_loop, record=args.mapping_record)
+    except ValueError as exc:
+        parser.error(str(exc))
+    web.run_app(create_app(config, mapping=hub), host=config.frontend_host, port=config.frontend_port)
 
 
 if __name__ == "__main__":

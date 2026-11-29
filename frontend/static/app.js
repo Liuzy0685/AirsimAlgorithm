@@ -309,6 +309,11 @@
   }
 
   function renderMap() {
+    window.dispatchEvent(new CustomEvent('uav:map-overlays', { detail: {
+      map: state.map, missionGoal: state.mission?.config?.leader_goal_ned_m || null,
+      draftGoal: state.selectedGoal || state.validation?.config?.leader_goal_ned_m || null,
+      slots: state.validation?.terminal_slots_preview || state.mission?.terminal_slots_preview || {},
+    } }));
     const mapNode = $("map");
     mapNode.querySelectorAll(".map-marker, .trail-line, .map-empty").forEach((node) => node.remove());
     if (!state.map) {
@@ -520,6 +525,7 @@
 
   function renderTelemetry(frame, fromRuntime = false) {
     if (!frame) return;
+    window.dispatchEvent(new CustomEvent('uav:telemetry', { detail: frame }));
     if (!fromRuntime) state.telemetryFrame = frame;
     if (frame.status === "OFFLINE") {
       $("data-status").textContent = "遥测离线";
