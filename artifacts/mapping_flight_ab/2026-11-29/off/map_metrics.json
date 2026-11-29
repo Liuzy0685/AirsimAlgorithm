@@ -1,0 +1,25 @@
+{
+  "frames": 0,
+  "bytes": 0,
+  "statuses": {
+    "WAITING": 271
+  },
+  "point_counts": [],
+  "source_ages_ms": [],
+  "final_status": {
+    "type": "mapping.status",
+    "version": 1,
+    "mode": "live",
+    "state": "WAITING",
+    "session_id": "aa741ae1d29f47d0b40764c39a2f668e",
+    "revision": 0,
+    "source_kind": null,
+    "age_s": null,
+    "capture_unix_ms": null,
+    "point_count": 0,
+    "error": "FileNotFoundError: [WinError 3] \u7cfb\u7edf\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u8def\u5f84\u3002: 'D:\\\\30817\\\\Adrone\\\\AirsimAlgorithm-git\\\\runs\\\\mapping_flight_ab_20261129_02\\\\off\\\\spool\\\\Drone1.scan.json'",
+    "recording_scans": 0,
+    "recording_error": "",
+    "flight_authorized": false
+  }
+}
