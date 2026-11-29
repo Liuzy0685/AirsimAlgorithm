@@ -70,3 +70,21 @@ def test_invalid_endpoint_stops_launcher_before_any_aircraft_rpc(tmp_path,monkey
     assert launch_swarm.main()==2
     report=json.loads((directory/'endpoint_preflight.json').read_text(encoding='utf-8'))
     assert not report['valid'] and 'TemplateCube_Rounded_75' in report['message']
+
+
+def test_acceptance_observer_rejects_invalid_endpoint_before_any_aircraft_rpc(monkeypatch):
+    import asyncio
+    from scripts import run_swarm_acceptance as observer
+    args=NS(settings_json='configs/acceptance/settings_5.json',
+        swarm_config='configs/acceptance/swarm_5_navigation.yaml',
+        formation_config='configs/acceptance/formation_5.yaml',map_manifest='configs/operator/flying_example.json')
+    monkeypatch.setattr(observer.AirSimClientAdapter,'connect',lambda *_:pytest.fail('Must reject before aircraft RPC'))
+    with pytest.raises(RuntimeError,match='goal_near_known_obstacle'):
+        asyncio.run(observer.run(args))
+
+
+def test_acceptance_source_manifest_includes_new_mapping_and_telemetry_sources():
+    from scripts.run_swarm_acceptance import source_manifest
+    value=source_manifest()
+    assert 'mapping/pointcloud_stream.py' in value['files']
+    assert 'telemetry/server.py' in value['files']

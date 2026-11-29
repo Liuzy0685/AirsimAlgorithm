@@ -24,7 +24,7 @@ def source_manifest():
     """Hash the actual Python sources, including uncommitted development changes."""
     files={}
     for directory in ('adapters','common','control','coordination','flight_modes','formation',
-                      'models','planners','perception','sensors','transforms','utils','scripts'):
+                      'models','planners','perception','sensors','transforms','utils','scripts','mapping','telemetry'):
         for path in sorted((ROOT/directory).rglob('*.py')):
             files[path.relative_to(ROOT).as_posix()]=hashlib.sha256(path.read_bytes()).hexdigest()
     digest=hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()
@@ -32,6 +32,12 @@ def source_manifest():
 
 
 async def run(args):
+    manifest = getattr(args, 'map_manifest', None)
+    if manifest:
+        from scripts.check_mission_endpoints import check
+        endpoint = check(args.settings_json, args.swarm_config, args.formation_config, manifest)
+        if not endpoint['valid']:
+            raise RuntimeError(f"Endpoint preflight rejected: {endpoint.get('reason')}: {endpoint.get('message', '')}")
     config,cfg=load_config(args.swarm_config)
     names=[m['vehicle_name'] for m in config['drones']]
     independent = config.get('navigation', {}).get('independent_goals', False)
@@ -117,6 +123,8 @@ async def run(args):
         '--stop-file',str(output/'stop.requested')]
     if not independent:
         command.append('--with-formation')
+    if manifest:
+        command.extend(['--map-manifest', str(Path(manifest).resolve())])
     metrics=AcceptanceMetrics(names,safety_distance_m=config['coordination']['safety_distance_m'],
         formation_tolerance_m=formation_config.recovery_tolerance_m)
     collisions=[]
@@ -267,6 +275,7 @@ async def run(args):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--settings-json',required=True)
+    p.add_argument('--map-manifest',help='Additional known-map endpoint rejection before aircraft RPC and at launch')
     p.add_argument('--swarm-config',required=True)
     p.add_argument('--formation-config',required=True)
     p.add_argument('--map-label',required=True)
