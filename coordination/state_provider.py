@@ -143,6 +143,17 @@ class StateProvider:
                 read_at = self._clock()
                 durations[name] = read_at - read_started
                 self._validate_local(local)
+                previous = self._last_raw_timestamp.get(name, -1)
+                if local.timestamp == previous and read_at - started < self._max_age_s:
+                    # A repeated SDK sample is not a new observation. Permit one
+                    # additional real read, without caching, rewriting timestamps,
+                    # sleeping, or extending the collection/freshness limits.
+                    local = reader.read()
+                    read_at = self._clock()
+                    durations[name] = read_at - read_started
+                    self._validate_local(local)
+                    if read_at - started >= self._max_age_s:
+                        raise ValueError("state retry exceeded collection budget")
                 if local.timestamp <= self._last_raw_timestamp.get(name, -1):
                     raise ValueError("AirSim timestamp did not advance")
                 world = copy.deepcopy(local)

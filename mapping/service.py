@@ -45,6 +45,10 @@ class MappingHub:
         self.recorded_scans = 0
         self.record_error = ''
         self.render_reports = {}
+        self._wakes = set()
+        self._sockets = set()
+        self.processing = {}
+        self.spool_reads = 0
 
     def status(self):
         age = None if self.last_update is None else max(0., time.monotonic() - self.last_update)
@@ -58,14 +62,15 @@ class MappingHub:
                     age_s=age, capture_unix_ms=self.last_capture_ms,
                     point_count=len(self.map.voxels), error=self.error,
                     recording_scans=self.recorded_scans, recording_error=self.record_error,
+                    processing=self.processing,spool_reads=self.spool_reads,
                     flight_authorized=False)
 
     def _accept(self, scan):
+        processing_started=time.perf_counter()
         validate_scan(scan)
-        self.last_capture_ms = scan['captured_unix_ms']
         # Replay age is explicitly source time, never presented as fresh live data.
         if self.mode == 'live':
-            age_ms = time.time() * 1000 - self.last_capture_ms
+            age_ms = time.time() * 1000 - scan['captured_unix_ms']
             if not 0 <= age_ms <= 2000:
                 self.state = 'STALE'
                 return
@@ -74,6 +79,8 @@ class MappingHub:
         source_time = int(scan['sim_timestamp_ns']) / 1e9
         if not self.map.accept(scan, source_time):
             return
+        self.last_capture_ms = scan['captured_unix_ms']
+        map_ms=(time.perf_counter()-processing_started)*1000
         self.revision += 1
         self.source_kind = scan['source_kind']
         self.last_update = time.monotonic()
@@ -85,7 +92,12 @@ class MappingHub:
             sim_timestamp_ns=scan['sim_timestamp_ns'], captured_unix_ms=self.last_capture_ms,
             origin_ned_m=scan['origin_ned_m'], scan_trail_ned_m=self.map.trail,
             voxel_m=self.map.voxel_m, radius_m=self.map.radius_m,
+            map_ready_unix_ms=int(time.time()*1000),
+            timing=dict(map_process_ms=map_ms,**scan.get('_display_read_timing',{})),
             coverage='partial_observed_surface_not_occupancy', flight_authorized=False), self.map.points())
+        self.processing=dict(map_process_ms=map_ms,
+            prepare_total_ms=(time.perf_counter()-processing_started)*1000,
+            **scan.get('_display_read_timing',{}))
         if self.recording:
             try:
                 self.recording.write(json.dumps(scan, separators=(',', ':'), allow_nan=False) + '\n')
@@ -97,23 +109,38 @@ class MappingHub:
                 self.recording = None
 
     def _read_spool(self):
+        started=time.perf_counter();read_started_ms=time.time()*1000
         if self.spool.stat().st_size > MAX_LINE_BYTES:
             raise ValueError('spool exceeds scan size limit')
         with self.spool.open('rb') as stream:
             raw = stream.read(MAX_LINE_BYTES + 1)
         if len(raw) > MAX_LINE_BYTES:
             raise ValueError('spool exceeds scan size limit')
-        return json.loads(raw)
+        value=json.loads(raw)
+        self.spool_reads+=1
+        value['_display_read_timing']=dict(spool_read_ms=(time.perf_counter()-started)*1000,
+            source_to_read_ms=max(0,read_started_ms-value['captured_unix_ms']))
+        enqueued=value.get('export_enqueued_unix_ms')
+        published=value.get('spool_publish_started_unix_ms')
+        if type(enqueued) in (int,float) and type(published) in (int,float):
+            value['_display_read_timing'].update(export_queue_ms=max(0,published-enqueued),
+                publish_to_read_ms=max(0,read_started_ms-published))
+        return value
 
     async def _live_loop(self):
+        previous=None
         while True:
             try:
-                scan = await asyncio.to_thread(self._read_spool)
-                await self._apply_scan(scan)
+                stat=await asyncio.to_thread(self.spool.stat)
+                fingerprint=(stat.st_mtime_ns,stat.st_size,stat.st_ino)
+                if fingerprint!=previous:
+                    previous=fingerprint
+                    scan = await asyncio.to_thread(self._read_spool)
+                    await self._apply_scan(scan)
             except (OSError, ValueError, TypeError, OverflowError) as exc:
                 self.error = f'{type(exc).__name__}: {str(exc)[:140]}'
                 self.state = 'ERROR' if self.spool.exists() else 'WAITING'
-            await asyncio.sleep(.5)
+            await asyncio.sleep(.05)
 
     async def _replay_loop(self):
         try:
@@ -146,12 +173,15 @@ class MappingHub:
 
     async def _apply_scan(self, scan):
         # Finish bounded in-flight work before closing the recording on shutdown.
+        before=self.packet
         job = asyncio.create_task(asyncio.to_thread(self._accept, scan))
         try:
             await asyncio.shield(job)
         except asyncio.CancelledError:
             await job
             raise
+        if self.packet is not before:
+            for event in tuple(self._wakes):event.set()
 
     async def start(self, _app):
         self.tasks = []
@@ -173,6 +203,14 @@ class MappingHub:
             self.recording.close()
             self.recording = None
 
+    async def shutdown_sockets(self,_app):
+        if self._sockets:
+            try:
+                await asyncio.wait_for(asyncio.gather(*(socket.close(code=1001) for socket in tuple(self._sockets)),
+                    return_exceptions=True),timeout=2.)
+            except asyncio.TimeoutError:
+                pass
+
     async def websocket(self, request):
         origin = request.headers.get('Origin')
         if origin and origin != f'{request.scheme}://{request.host}':
@@ -182,26 +220,39 @@ class MappingHub:
         socket = web.WebSocketResponse(heartbeat=15, max_msg_size=1024)
         await socket.prepare(request)
         self.clients += 1
+        self._sockets.add(socket)
+        wake=asyncio.Event();self._wakes.add(wake)
+        async def receive():
+            try:
+                async for _ in socket:
+                    pass
+            finally:wake.set()
+        receiver=asyncio.create_task(receive())
         last = None
+        status_at=-math.inf
         try:
-            while not socket.closed:
+            while not socket.closed and not receiver.done():
                 # Each subscriber has its own bounded send wait. Slow subscribers
                 # cannot block ingestion or build an application-level frame queue.
-                await asyncio.wait_for(socket.send_json(self.status()), timeout=1.)
+                now=time.monotonic()
+                if now-status_at>=1.:
+                    await asyncio.wait_for(socket.send_json(self.status()), timeout=1.)
+                    status_at=now
                 packet = self.packet
                 if packet is not None and packet is not last:
                     await asyncio.wait_for(socket.send_bytes(packet), timeout=1.)
                     last = packet
-                try:
-                    message = await socket.receive(timeout=.5)
-                    if message.type in (WSMsgType.CLOSE, WSMsgType.CLOSED, WSMsgType.ERROR):
-                        break
-                except asyncio.TimeoutError:
-                    pass
+                wake.clear()
+                if self.packet is not last and self.packet is not None:continue
+                try:await asyncio.wait_for(wake.wait(),timeout=1.)
+                except asyncio.TimeoutError:pass
         except (ConnectionError, asyncio.TimeoutError):
             pass
         finally:
             self.clients -= 1
+            self._wakes.discard(wake);self._sockets.discard(socket)
+            receiver.cancel()
+            await asyncio.gather(receiver,return_exceptions=True)
             await socket.close()
         return socket
 
@@ -240,6 +291,15 @@ def attach_mapping(app, hub):
             for name in ('visible','in_view','paused'):
                 if type(value.get(name)) is not bool:raise ValueError('invalid '+name)
                 fields[name]=value[name]
+            latency=value.get('latency',{})
+            if not isinstance(latency,dict):raise ValueError('invalid latency')
+            allowed={'decode_ms','apply_ms','server_ready_to_receive_ms','receive_to_first_render_ms',
+                     'source_to_receive_ms','source_to_first_render_ms'}
+            if not set(latency)<=allowed:raise ValueError('unknown latency field')
+            for metric,v in latency.items():
+                if type(v) not in (int,float) or not math.isfinite(v) or not 0<=v<=1e13:
+                    raise ValueError('invalid latency metric')
+            fields['latency']=latency
             expire_reports()
             if client_id not in hub.render_reports and len(hub.render_reports)>=8:
                 raise web.HTTPServiceUnavailable(text='render reporter limit reached')
@@ -268,3 +328,4 @@ def attach_mapping(app, hub):
     app.router.add_get('/mapping/render-stats',render_status)
     app.on_startup.append(hub.start)
     app.on_cleanup.append(hub.stop)
+    app.on_shutdown.append(hub.shutdown_sockets)

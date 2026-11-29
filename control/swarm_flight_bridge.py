@@ -662,6 +662,8 @@ class SwarmFlightBridge:
         if api!='moveByVelocityAsync':self.fail(f'unverified_cruise_api:{api}')
         if not self.session._owns_lock:self.fail('vehicle_lock_lost')
         if self.link.snapshot() is None:self.fail('authoritative_snapshot_unavailable')
+        if not math.isfinite(getattr(self,'_gate_state_deadline',float('nan'))):
+            self.fail('dispatch_safety_context_unavailable')
         now=time.monotonic()
         remaining=min(self._gate_state_deadline-now,self.points_at+self.cfg.snapshot_max_age_s-now)
         if self.adopted_command is not None:

@@ -43,6 +43,16 @@ def test_rolling_map_dedup_bounded_range_age_and_stream_reset():
     assert grid.points()[0, 0] == 3
 
 
+def test_rolling_capacity_evicts_oldest_observation_and_keeps_range_boundary():
+    grid=LocalPointMap(max_points=2,retention_s=2,radius_m=20)
+    grid.accept(scan(points=[1,0,0,2,0,0],origin=[0,0,0]),0)
+    grid.accept(scan(1,points=[1.02,0,0],origin=[0,0,0]),1)
+    grid.accept(scan(2,points=[20,0,0,20.1,0,0],origin=[0,0,0]),2)
+    np.testing.assert_allclose(grid.points(),[[1.02,0,0],[20,0,0]],atol=1e-6)
+    grid.accept(scan(3,points=[20,0,0],origin=[0,0,0]),3.1)
+    np.testing.assert_allclose(grid.points(),[[20,0,0]])
+
+
 def test_binary_protocol_is_explicit_little_endian_and_roundtrips():
     raw = encode_snapshot({'session_id':'test'}, [[1, 2, -3]])
     length = struct.unpack('<I', raw[:4])[0]
@@ -62,6 +72,18 @@ def test_live_mode_rejects_synthetic_and_stale_without_flight_calls():
     hub._accept(value)
     assert hub.packet and hub.status()['state'] == 'LIVE'
     assert not hub.status()['flight_authorized']
+
+
+def test_duplicate_scan_cannot_refresh_capture_metadata_or_mask_expiry(monkeypatch):
+    now=[100.]
+    monkeypatch.setattr('mapping.service.time.time',lambda:now[0])
+    hub=MappingHub(spool='unused')
+    value=scan(source='live');value['captured_unix_ms']=99500
+    hub._accept(value);packet=hub.packet
+    now[0]=101.6
+    hub._accept({**value,'captured_unix_ms':101600})
+    assert hub.last_capture_ms==99500 and hub.packet is packet
+    assert hub.status()['state']=='STALE'
 
 
 def test_writer_blocked_disk_does_not_block_submit_or_change_input(tmp_path, monkeypatch):
@@ -123,6 +145,44 @@ def test_mapping_websocket_snapshot_reconnect_and_origin_gate(tmp_path):
             assert (await (await client.get('/mapping/status')).json())['flight_authorized'] is False
             assert (await client.get('/static/vendor/three.module.js')).status == 200
         finally: await client.close()
+    asyncio.run(scenario())
+
+
+def test_new_snapshot_notifies_subscriber_without_waiting_for_receive_poll():
+    async def scenario():
+        hub=MappingHub(replay='unused')
+        client=TestClient(TestServer(create_app(mapping=hub)))
+        await client.start_server()
+        try:
+            ws=await client.ws_connect('/ws/mapping');await ws.receive_json()
+            await hub._apply_scan(scan())
+            assert await asyncio.wait_for(ws.receive_bytes(),.3)==hub.packet
+            await hub._apply_scan(scan(1,points=[2,0,-2]))
+            assert await asyncio.wait_for(ws.receive_bytes(),.3)==hub.packet
+            await ws.close()
+        finally:await client.close()
+    asyncio.run(scenario())
+
+
+def test_unchanged_spool_is_not_reparsed_and_invalid_file_waits_for_replacement(tmp_path):
+    async def scenario():
+        file=tmp_path/'scan.json';file.write_text('{bad',encoding='utf-8')
+        hub=MappingHub(spool=file)
+        original=hub._read_spool;calls=[]
+        def counted():calls.append(1);return original()
+        hub._read_spool=counted
+        await hub.start(None)
+        try:
+            await asyncio.sleep(.25)
+            assert len(calls)==1 and hub.state=='ERROR'
+            file.write_text(json.dumps(scan(source='live')),encoding='utf-8')
+            for _ in range(30):
+                if hub.packet:break
+                await asyncio.sleep(.02)
+            assert hub.packet and hub.spool_reads==1
+            await asyncio.sleep(.2)
+            assert len(calls)==2 and hub.spool_reads==1
+        finally:await hub.stop(None)
     asyncio.run(scenario())
 
 
@@ -223,10 +283,14 @@ def test_render_reports_require_current_session_same_origin_and_bounded_metrics(
             assert response.status==409
             response=await client.post('/mapping/render-stats',json={**data,'fps':float('inf')},headers={'Origin':origin})
             assert response.status==400
+            response=await client.post('/mapping/render-stats',json={**data,'latency':{'decode_ms':-1}},headers={'Origin':origin})
+            assert response.status==400
+            data['latency']={'decode_ms':.3,'source_to_first_render_ms':250.}
             response=await client.post('/mapping/render-stats',json=data,headers={'Origin':origin})
             assert response.status==200
             saved=await (await client.get('/mapping/render-stats')).json()
             assert saved['clients']['browser-123456'][0]['fps']==59
+            assert saved['clients']['browser-123456'][0]['latency']['source_to_first_render_ms']==250
             response=await client.post('/mapping/render-stats',json=data,headers={'Origin':origin})
             assert response.status==429
             assert len(hub.render_reports['browser-123456']['samples'])==1

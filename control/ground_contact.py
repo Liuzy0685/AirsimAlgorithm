@@ -3,7 +3,7 @@ import math
 from models.collision_state import CollisionState
 from models.vehicle_state import VehicleState
 
-GROUND_OBJECT_NAMES = frozenset({"Floor", "Floor_3", "Ground_5", "Ground_6", "(null)", ""})
+GROUND_OBJECT_NAMES = frozenset({"Floor", "Floor_3", "Ground", "Ground_5", "Ground_6", "(null)", ""})
 
 
 def is_stationary_ground_contact(collision, state):

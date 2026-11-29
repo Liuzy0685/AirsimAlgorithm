@@ -78,3 +78,13 @@ def test_audit_callback_cannot_bypass_final_authority_recheck(tmp_path):
     bridge.proxy.motion_audit_context=revoked
     with pytest.raises(PermissionError):bridge.proxy.moveByVelocityAsync(0.,0.,0.,.15,vehicle_name='Drone2')
     assert not raw.calls
+
+
+def test_final_boundary_without_safety_context_rejects_before_rpc():
+    from test_swarm_wiring import bridge_fixture
+    from control.velocity_controller import VelocityCommandRejected
+    bridge,raw,_=bridge_fixture()
+    bridge.proxy.motion_guard=lambda api,args,kwargs:(args,kwargs)
+    with pytest.raises(VelocityCommandRejected,match='dispatch_safety_context_unavailable'):
+        bridge.proxy.moveByVelocityAsync(0.,0.,0.,.15,vehicle_name=bridge.name)
+    assert not raw.calls

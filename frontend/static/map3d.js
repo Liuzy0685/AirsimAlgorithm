@@ -69,6 +69,7 @@ function start() {
     controls.target.copy(center); camera.position.copy(center).add(new THREE.Vector3(23, 20, 27)); controls.update();
   }
   function apply(data) {
+    const applyStarted=performance.now();
     const { header, points } = data;
     if (header.session_id === session && header.revision <= revision) return;
     if (header.session_id !== session) { fitted = false; disposeGroup(aircraftGroup); }
@@ -92,6 +93,12 @@ function start() {
       ? (header.source_kind === 'synthetic' ? '合成数据回放 · 非实测' : '历史扫描回放 · 非实时') : '实时 LiDAR · 仿真位姿建图';
     if (!fitted) { fit(); fitted = true; }
     if ($('mapping-follow').checked) { const delta = scanner.position.clone().sub(controls.target); controls.target.add(delta); camera.position.add(delta); }
+    if (data.observed) {
+      data.latency={decode_ms:data.observed.decode_ms,apply_ms:performance.now()-applyStarted,
+        source_to_receive_ms:Math.max(0,data.observed.receivedUnix-header.captured_unix_ms)};
+      if (Number.isFinite(header.map_ready_unix_ms)) data.latency.server_ready_to_receive_ms=Math.max(0,data.observed.receivedUnix-header.map_ready_unix_ms);
+      data.needsFirstRender=true;
+    }
   }
 
   function addMarker(group, point, color, size=.3) {
@@ -162,7 +169,12 @@ function start() {
       lastMessage = performance.now();
       try {
         if (typeof event.data === 'string') { const status = JSON.parse(event.data); if (status.type === 'mapping.status') showStatus(status); }
-        else { const data = decodeSnapshot(event.data); if (paused) pending = data; else apply(data); }
+        else {
+          const received=performance.now(), receivedUnix=Date.now();
+          const data = decodeSnapshot(event.data);
+          data.observed={received,receivedUnix,decode_ms:performance.now()-received};
+          if (paused) pending = data; else apply(data);
+        }
       } catch (error) { $('mapping-status').textContent = '点云解析失败'; $('mapping-message').textContent = error.message; }
     };
     socket.onclose = () => { connected = false; $('mapping-status').textContent = '地图断流 · 正在重连'; if (!closed) setTimeout(connect, 1500); };
@@ -198,7 +210,8 @@ function start() {
       render_calls:renderer.info.render.calls,revision:Math.max(0,revision),applied_revisions:appliedRevisions,
       visible:!document.hidden,in_view:inView,paused,
       last_packet_age_ms:lastCloudAt ? now-lastCloudAt : 0,
-      source_age_ms:latest ? Math.max(0,Date.now()-latest.header.captured_unix_ms) : 0};
+      source_age_ms:latest ? Math.max(0,Date.now()-latest.header.captured_unix_ms) : 0,
+      latency:latest?.latency || {}};
     reportFrames=0;appliedRevisions=0;reportStarted=now;reportBusy=true;
     try {
       await fetch('/mapping/render-stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(metrics),signal:AbortSignal.timeout(1500)});
@@ -212,6 +225,11 @@ function start() {
     if (connected && now-lastMessage > 3500) { $('mapping-status').textContent = '地图心跳已过期'; }
     if (now-lastOverlay > 500) { drawOverlays(); lastOverlay = now; }
     controls.update(); renderer.render(scene, camera); frameCount++; reportFrames++;
+    if (latest?.needsFirstRender) {
+      latest.latency.receive_to_first_render_ms=performance.now()-latest.observed.received;
+      latest.latency.source_to_first_render_ms=Math.max(0,Date.now()-latest.header.captured_unix_ms);
+      latest.needsFirstRender=false;
+    }
     if (now-frameStart >= 1000) { $('mapping-render').textContent = `渲染：${Math.round(frameCount * 1000 / (now-frameStart))} FPS`; frameStart = now; frameCount = 0; }
   });
 }

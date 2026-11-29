@@ -32,6 +32,22 @@ class Reader:
         return self.state
 
 
+class SequenceReader:
+    def __init__(self, samples, *, clock=None, delay=0):
+        self.samples = iter(samples)
+        self.calls = 0
+        self.clock, self.delay = clock, delay
+
+    def read(self):
+        self.calls += 1
+        if self.clock:
+            self.clock.now += self.delay
+        sample = next(self.samples)
+        if isinstance(sample, Exception):
+            raise sample
+        return sample
+
+
 def state(timestamp=1, position=(1, 2, -3), velocity=(1, 0, 0), ready=True):
     return VehicleState(position_ned_m=list(position), linear_velocity_ned_mps=list(velocity),
                         timestamp=timestamp, ready=ready)
@@ -85,6 +101,80 @@ class StateProviderTests(unittest.TestCase):
         self.assertAlmostEqual(result.position_ned_m[1], 1.0)
         self.assertAlmostEqual(result.linear_velocity_ned_mps[1], 1.0)
         self.assertAlmostEqual(result.yaw_rad, math.pi/2)
+
+    def test_duplicate_uses_one_new_read_without_rewriting_observation(self):
+        clock = Clock()
+        reader = SequenceReader([state(1), state(1), state(2, position=(7, 2, -3))],
+                                clock=clock, delay=.05)
+        p, _ = provider(1, readers={"Drone1": reader}, clock=clock)
+        p.get_snapshot()
+        result = p.get_snapshot()
+        self.assertTrue(result.collection_complete)
+        self.assertEqual(reader.calls, 3)
+        self.assertEqual(result.states["Drone1"].timestamp, 2)
+        self.assertEqual(result.states["Drone1"].position_ned_m, [17., 2., -3.])
+        self.assertAlmostEqual(result.read_duration_s["Drone1"], .1)
+        self.assertEqual(result.acquired_at["Drone1"], clock.now)
+        clock.now += .501
+        self.assertIsNone(p.get_vehicle_state("Drone1"))
+
+    def test_frozen_and_regressed_samples_fail_closed(self):
+        for samples, calls in (([state(2), state(2), state(2)], 3),
+                               ([state(2), state(1)], 2),
+                               ([state(2), state(2), state(1)], 3)):
+            with self.subTest(samples=samples):
+                reader = SequenceReader(samples)
+                p, _ = provider(1, readers={"Drone1": reader})
+                p.get_snapshot()
+                result = p.get_snapshot()
+                self.assertFalse(result.collection_complete)
+                self.assertNotIn("Drone1", result.states)
+                self.assertIn("did not advance", result.errors["Drone1"])
+                self.assertEqual(reader.calls, calls)
+                self.assertEqual(p._last_raw_timestamp["Drone1"], 2)
+
+    def test_no_retry_when_collection_budget_is_consumed(self):
+        clock = Clock()
+        reader = SequenceReader([state(1), state(1)], clock=clock, delay=.51)
+        p, _ = provider(1, readers={"Drone1": reader}, clock=clock)
+        p.get_snapshot()
+        result = p.get_snapshot()
+        self.assertEqual(reader.calls, 2)
+        self.assertIn("did not advance", result.errors["Drone1"])
+
+    def test_slow_retry_does_not_extend_collection_budget(self):
+        clock = Clock()
+        reader = SequenceReader([state(1), state(1), state(2)], clock=clock, delay=.26)
+        p, _ = provider(1, readers={"Drone1": reader}, clock=clock)
+        p.get_snapshot()
+        result = p.get_snapshot()
+        self.assertEqual(reader.calls, 3)
+        self.assertIn("retry exceeded collection budget", result.errors["Drone1"])
+        self.assertNotIn("Drone1", result.states)
+        self.assertEqual(p._last_raw_timestamp["Drone1"], 1)
+
+    def test_invalid_retry_and_rpc_failure_are_not_published(self):
+        for sample, error in ((state(2, ready=False), "not ready"),
+                              (state(2, velocity=(math.nan, 0, 0)), "finite"),
+                              (OSError("retry rpc failed"), "retry rpc failed")):
+            with self.subTest(error=error):
+                reader = SequenceReader([state(1), state(1), sample])
+                p, _ = provider(1, readers={"Drone1": reader})
+                p.get_snapshot()
+                result = p.get_snapshot()
+                self.assertIn(error, result.errors["Drone1"])
+                self.assertNotIn("Drone1", result.states)
+                self.assertEqual(p._last_raw_timestamp["Drone1"], 1)
+
+    def test_retry_does_not_bypass_simulation_skew_check(self):
+        readers = {"Drone1": SequenceReader([state(1), state(1), state(2_000_000_001)]),
+                   "Drone2": SequenceReader([state(1), state(2)])}
+        p, _ = provider(readers=readers)
+        p.get_snapshot()
+        result = p.get_snapshot()
+        self.assertFalse(result.collection_complete)
+        self.assertFalse(result.states)
+        self.assertIn("time skew", result.errors["Drone1"])
 
     def test_existing_state_reader_adapter(self):
         def vec(values):

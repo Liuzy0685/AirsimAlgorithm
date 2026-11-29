@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from collections import OrderedDict
 import json
 import logging
 import math
@@ -56,7 +57,7 @@ class LocalPointMap:
         self.reset()
 
     def reset(self):
-        self.voxels = {}
+        self.voxels = OrderedDict()
         self.stream_id = None
         self.sequence = -1
         self.sim_timestamp = -1
@@ -73,9 +74,12 @@ class LocalPointMap:
         self.sequence, self.sim_timestamp = scan['sequence'], stamp
         # Ground surfaces stay visible. Nearby moving returns expire; there is no claim
         # that an unobserved voxel is free or that all dynamic objects are classified.
-        self.voxels = {key: item for key, item in self.voxels.items()
-                       if now - item[1] <= self.retention_s
-                       and np.linalg.norm(item[0] - origin) <= self.radius_m}
+        if self.voxels:
+            items=list(self.voxels.items())
+            positions=np.asarray([item[0] for _,item in items])
+            ages=now-np.asarray([item[1] for _,item in items])
+            keep=(ages<=self.retention_s)&(np.linalg.norm(positions-origin,axis=1)<=self.radius_m)
+            self.voxels=OrderedDict(item for item,valid in zip(items,keep) if valid)
         points = points[np.linalg.norm(points - origin, axis=1) <= self.radius_m]
         keys = np.floor(points / self.voxel_m).astype(np.int64)
         _, unique = np.unique(keys, axis=0, return_index=True)
@@ -84,7 +88,7 @@ class LocalPointMap:
             self.voxels.pop(key, None)
             self.voxels[key] = (points[index], now)
         while len(self.voxels) > self.max_points:
-            self.voxels.pop(next(iter(self.voxels)))
+            self.voxels.popitem(last=False)
         if not self.trail or np.linalg.norm(origin - self.trail[-1]) > .1:
             self.trail.append(origin.tolist())
             self.trail = self.trail[-256:]
@@ -140,6 +144,7 @@ class ScanSpoolWriter:
                         stream_id=self.stream_id, vehicle_name=self.vehicle, sequence=self.sequence,
                         sim_timestamp_ns=str(sim_timestamp_ns), origin_ned_m=list(origin),
                         captured_unix_ms=int((time.time() - request_age_s) * 1000),
+                        export_enqueued_unix_ms=int(time.time()*1000),
                         points_ned_m=copied)
             self.sequence += 1
             if not self.lock.acquire(blocking=False):
@@ -168,6 +173,7 @@ class ScanSpoolWriter:
             try:
                 item['points_ned_m'] = item['points_ned_m'].ravel().tolist()
                 validate_scan(item)
+                item['spool_publish_started_unix_ms']=int(time.time()*1000)
                 raw = json.dumps(item, separators=(',', ':'), allow_nan=False).encode('utf-8')
                 if len(raw) > MAX_LINE_BYTES:
                     raise ValueError('scan exceeds spool limit')

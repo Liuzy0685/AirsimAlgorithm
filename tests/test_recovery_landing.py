@@ -126,6 +126,14 @@ def test_known_ground_at_rest_can_be_cleaned_without_land_command(recovery):
     assert not any(c[0]=='land' for c in e.c.calls)
 
 
+def test_verified_exact_ground_name_does_not_allow_ground_prefixed_walls(recovery):
+    e=recovery;e.c.collision='Ground'
+    assert e.make().run()['cleanup_verified']
+    e.c.calls.clear();e.c.collision='GroundWall';e.c.api={n:True for n in e.p.names}
+    assert not e.make().run()['cleanup_verified']
+    assert not e.c.calls
+
+
 def test_lost_os_lock_or_revoked_lease_rejects_next_write(recovery):
     e=recovery;worker=e.make()
     original=e.c.landAsync

@@ -223,6 +223,11 @@ class GatewayFlightClient:
                         context = self.motion_audit_context()
                     except Exception:
                         audit.invalid_contexts += 1
+                # A callback may revoke the lease before a final motion check.
+                # Reject that revocation before using its safety context.
+                denied = self.gateway._authorized(self.vehicle_name, self.controller_id)
+                if denied:
+                    raise PermissionError(denied.reason)
                 if self.final_motion_guard is not None and name.startswith('move'):
                     args,kwargs=self.final_motion_guard(name,args,kwargs)
                 # Every callback, including optional diagnostics, precedes the
