@@ -1,0 +1,82 @@
+# 实时三维局部地图接入与验证
+
+本版本在现有操作台增加 Three.js 三维点云面板，支持离线回放、协同控制器已有 LiDAR 的只读导出、局部表面累积与实时展示。保留任务控制、二维选点、相机和编队接口。它使用 AirSim 提供的传感器位姿，不是自主定位 SLAM；不提供 RGB-D 彩色表面重建，也不把展示地图送入规划或安全网关。
+
+## 拉取与依赖
+
+开发分支为 `feature/adaptive-local-trajectories`，已合入 `origin/main` 的 `686cd94` 和 C 的 `feature/frontend-operator-console` 的 `1f9a9ea`。共享 settings、导航和编队 YAML 未改动。已有 Python 环境安装项目 requirements 即可，不需要 Open3D、ROS 或新的相机配置。
+
+Three.js 0.180.0、OrbitControls 及 MIT 许可证随仓库固定提供，浏览器不从 CDN 下载脚本。来源与文件哈希见 `frontend/static/vendor/three-provenance.json`。运行时需要支持 WebGL2 与 import map 的浏览器；不支持时三维面板提示失败，原操作台仍可使用。
+
+## 先运行离线回放
+
+在仓库根目录、已激活项目 Python 环境的 PowerShell 中运行：
+
+```powershell
+python scripts/generate_mapping_demo.py --output runs/mapping/synthetic_demo.jsonl
+python -m telemetry.server --mapping-replay runs/mapping/synthetic_demo.jsonl --mapping-loop
+```
+
+打开 `http://127.0.0.1:8000`。生成器拒绝覆盖已有文件；再次生成时用新的输出文件名。合成场景包含地面、三根柱体和墙面，界面持续显示“合成数据回放 · 非实测”。它仅用于坐标、累积、协议和交互调试，不是 AirSim 实测，合成采样也不模拟遮挡射线。
+
+不带 `--mapping-loop` 时播完保留最后一帧并显示“回放完成”。循环播放会重置地图会话。回放不叠加当前真实任务、静态地图与实时机群，避免将不同场景混在一起。原遥测连接失败不影响点云回放；服务可能报告未连接 A 状态服务，这是没有启动飞行服务时的正常状态。
+
+## 接已有控制器的实时数据
+
+第一版只导出指定一架飞机，默认 Drone1。实时导出目前接在 `SwarmFlightBridge`，因此适用于现有协同任务控制器，包括只展示 Drone1 的双机/五机任务；独立的旧单机 automatic 控制器尚未接入导出。地图服务与前端不读取 AirSim RPC。
+
+在启动现有控制器或 operator API **之前**，在同一 PowerShell 设置：
+
+```powershell
+$env:UAV_MAPPING_SPOOL = Join-Path $PWD 'runs/mapping/live'
+$env:UAV_MAPPING_VEHICLE = 'Drone1'
+# 在此终端按原联调文档启动现有 API/协同任务，让子进程继承这两个变量。
+# 地图服务只观察数据，不能启动或批准飞行。
+```
+
+另开已激活环境的 PowerShell，进入同一仓库：
+
+```powershell
+python -m telemetry.server --mapping-spool runs/mapping/live/Drone1.scan.json --mapping-record runs/mapping/flight_01.jsonl
+```
+
+`--mapping-record` 可省略。记录文件只允许新建，不覆盖旧记录。完成采集后可用 `--mapping-replay runs/mapping/flight_01.jsonl` 回放实际历史数据，界面显示“历史扫描回放 · 非实时”。控制器仍必须按原有安全流程停止/落地/释放；关闭地图网页不改变飞行状态。
+
+移除环境变量后，之后启动的控制器不再导出：
+
+```powershell
+Remove-Item Env:UAV_MAPPING_SPOOL -ErrorAction SilentlyContinue
+Remove-Item Env:UAV_MAPPING_VEHICLE -ErrorAction SilentlyContinue
+```
+
+这不会改变已经运行的进程。首次连接实时地图之前，仍需先解决当前任务目标有效性和飞行预检问题；尤其不能直接重飞 FlyingExampleMap 中已判定落入方块的旧目标。参见 `flying_example_five_no_motion_20261124.md`。
+
+## 数据链路与资源限制
+
+控制器已有有效点云 → SensorLocalFrame 到局部 NED → 已有公共 World NED 转换 → 有界展示副本 → 后台原子替换 spool → 独立地图服务 → 同源 WebSocket → Three.js。
+
+- 默认导出关闭。启用后最多 2 Hz，每扫描最多 4000 点；控制线程只做有上限的抽样/复制和非等待提交。后台队列只保留一个待写扫描，新数据覆盖旧数据。IO 失败不会向飞控调用者抛出，后台记录告警。
+- 读取已有扫描，不增加 LiDAR RPC。导出仍有复制与 GIL 开销，必须进行开启/关闭对照，不能声称零开销。网关继续用原始请求时间判断时效，导出不会刷新扫描年龄。
+- 独立地图服务按 0.20 m 体素去重，保留扫描位置周围 20 m、最近 20 秒（源仿真时间）内的表面点，最大 24000 点。参考地面网格不是扫描结果。此缓存不是空闲/占据/未知概率地图，不把无点区域认作可通行。
+- 暂未做动态物体分类，队友等移动物体可能留下短时残影，最长受保留窗口限制。不能把该展示缓存当作安全障碍记忆。
+- 实时数据超过 2 秒显示过期；这仅是展示提示，未改变飞行的既有时效限制。旧数据保留供查看。文件损坏、时间异常和断线分别提示，不生成假扫描。
+- 每个浏览器客户端只读，慢客户端发送等待有上限，不建立无界推送队列；最大 8 个订阅。每次发送完整的**有界局部快照**，没有重发全局历史地图。后续如需更大规模再引入块增量和 LOD。
+- 暂停按钮只暂停画面，服务继续接收，浏览器只保留最新待显示帧。继续时追到最新帧；重连自动取得完整局部快照。页面隐藏时停止渲染，点云几何缓冲复用。
+
+## 协议
+
+`GET /mapping/status` 返回模式、会话、版本、点数、源时间、处理状态和录制结果。`WS /ws/mapping` 仅同源订阅，不接受任务命令。沿用遥测服务的本机绑定，不开放远程访问。
+
+状态消息为 JSON `mapping.status`。几何消息为二进制：4 字节小端无符号 JSON 头长度、UTF-8 JSON 头、连续小端 float32 XYZ。JSON 头包括 `type=mapping.snapshot`、`version=1`、`frame=world_ned`、`encoding=float32-le-xyz`、`session_id`、`revision`、来源车辆/流/序号、`mode`、`source_kind`、原始采集时间、十进制字符串仿真纳秒、扫描位置/轨迹及点数。
+
+控制器 spool/录制采用逐行 `mapping.scan` JSON，字段验证定义在 `mapping/pointcloud_stream.py`。一个 JSON 行不超过 512000 字节，快照最多 24000 点。大纳秒时间戳使用字符串，避免 JavaScript 丢失整数精度。服务状态与地图快照明确 `flight_authorized=false`。
+
+坐标均以米为单位。Three.js 仅在显示边界执行 `(x,y,z)_NED → (x,-z,y)`，保持右手系。传感器安装偏移已参与转换，不可再次叠加。无人机图标来自已有有效遥测，青色扫描位置来自传感器，二者不混称。实时叠加层需人工确认来自同一仿真实例；本版没有跨源场景身份认证，也未实现三维选点/飞行中修改终点。
+
+## 验证与后续
+
+自动测试覆盖坐标转换、包长度与非有限数拒绝、体素去重、范围/历史/容量限制、流重置、阻塞磁盘时队列限制、原扫描时间保持、导出到实时服务/录制再回放、损坏记录、同源门控和重连完整快照。
+
+当前浏览器自动化访问本地页面被用户保存的权限设置拒绝，因此**尚未完成浏览器视觉与交互验收**。手动打开页面，检查点云累积、暂停/继续、全景、跟随、网格开关、窗口缩放、回放完成与刷新重连。合成数据不算真实传感器验收；真实 LiDAR 飞行负载对照也尚未进行。
+
+下一步先做合法任务下的单来源真实采集，比较开启/关闭地图导出和不同相机负载的控制周期、RPC 与网关年龄；然后才扩展 RGB/Depth 同步、内参标定、彩色点云及 TSDF。是否引入 RTAB-Map 自主定位，作为独立研究阶段决定。

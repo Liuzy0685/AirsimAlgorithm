@@ -1,0 +1,57 @@
+{
+  "http_resources": {
+    "/": {
+      "http": 200,
+      "content_type": "text/html"
+    },
+    "/static/app.js": {
+      "http": 200,
+      "content_type": "text/javascript"
+    },
+    "/static/map3d.js": {
+      "http": 200,
+      "content_type": "text/javascript"
+    },
+    "/static/map3d_protocol.mjs": {
+      "http": 200,
+      "content_type": "text/javascript"
+    },
+    "/static/vendor/three.module.js": {
+      "http": 200,
+      "content_type": "text/javascript"
+    },
+    "/static/vendor/three.core.js": {
+      "http": 200,
+      "content_type": "text/javascript"
+    },
+    "/static/vendor/OrbitControls.js": {
+      "http": 200,
+      "content_type": "text/javascript"
+    }
+  },
+  "synthetic_websocket_frames": [
+    {
+      "revision": 76,
+      "points": 2531,
+      "bytes": 32145
+    },
+    {
+      "revision": 77,
+      "points": 2623,
+      "bytes": 33291
+    },
+    {
+      "revision": 78,
+      "points": 2772,
+      "bytes": 35124
+    },
+    {
+      "revision": 79,
+      "points": 2910,
+      "bytes": 36822
+    }
+  ],
+  "browser_visual_validation": "blocked_by_saved_permission",
+  "real_airsim_validation": false,
+  "source_commit": "1fdd31929beae0a1cff0b6f5f2fa719cd940b614"
+}
