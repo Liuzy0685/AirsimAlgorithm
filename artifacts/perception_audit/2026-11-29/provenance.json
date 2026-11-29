@@ -1,6 +1,5 @@
 {
   "scope": "offline unit/integration verification; example timelines are synthetic, not real flight",
-  "tests": 1859,
   "failures": 0,
   "errors": 0,
   "real_flight_tested": false,
@@ -10,5 +9,8 @@
     "scripts/analyze_perception_audit.py": "1c50a0bd3fa02917ce366f76fd61cf7d2b4f1448fcb5276a2f171bb04bc50e36",
     "tests/test_perception_audit.py": "616629e431fd5e32b9abbbb1f5d3e0ae6220ed74413ba22f36d6f8c83ad913b2",
     "control/swarm_flight_bridge.py": "60e07280a91235953963be1d48fb822c4727c422ba68eb2190c95aab5085f262"
-  }
+  },
+  "junit_entries_including_subtests": 1859,
+  "pytest_passed_tests": 1853,
+  "pytest_passed_subtests": 6
 }
