@@ -1,0 +1,21 @@
+{
+  "checked_at_utc": "2026-11-29T14:34:06.4253643+00:00",
+  "owned_ue_checks": [
+    {
+      "pid": 32592,
+      "observed_exited": true
+    },
+    {
+      "pid": 18184,
+      "observed_exited": true
+    }
+  ],
+  "remaining_listeners": [
+    {
+      "LocalPort": 8000,
+      "OwningProcess": 33492
+    }
+  ],
+  "existing_preview_pid": 33492,
+  "existing_preview_running": true
+}

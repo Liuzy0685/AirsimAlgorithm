@@ -1,0 +1,624 @@
+{
+  "scope": "one serial off/on dual-UAV pair; not statistical or causal performance proof",
+  "cases": {
+    "reuse_off": {
+      "passed": true,
+      "elapsed_s": 130.05689630000052,
+      "cleanup_verified": true,
+      "ue_exited": true,
+      "minimum_separation_m": 3.0,
+      "incomplete_frames": 0,
+      "collisions": 0,
+      "config_hashes": {
+        "configs\\acceptance\\formation_2.yaml": "71ad34628eb3e911c5134ac45538f2c0b8baebf7c792e8de742194231239f64e",
+        "configs\\acceptance\\settings_2.json": "6ee01f2043017a18bb7f39beac0b17d88c94aabaa6062439b67d4e1288b4c2e7",
+        "configs\\acceptance\\swarm_2_navigation.yaml": "8891b293d2e6e078b584ab353688410bacfbb9f1634d6401043284f62e76531f",
+        "configs\\operator\\flying_example.json": "467ad51ae69bb90fb1e00fa667029d240d5e603d34bc27150d0a00b86f85d00d"
+      },
+      "source_manifest_sha256": "f3349769c567da54ad999058d9331a3ab9e32494e5e56214bacb11bcbd1ae4e2",
+      "backend_sha256": {
+        "pointcloud_stream.py": "240bec7e6346a85cd70f0314e37c0763b3c9a508f8bede5115c1345fa03c8d12",
+        "service.py": "1a9b9356585c72992f60abab8b6b0c3cbf7365871cf910427f88222e2e1efe54"
+      },
+      "reuse_enabled": false,
+      "vehicles": {
+        "Drone1": {
+          "perception_rows": 889,
+          "processing_reused": 0,
+          "processing_reuse_fraction": 0.0,
+          "processing_ms": {
+            "count": 889,
+            "median": 15.041099999507423,
+            "p95": 32.18244000090631,
+            "maximum": 39.79089999847929,
+            "sum": 16076.893900004507
+          },
+          "reuse_ms": null,
+          "compute_ms": {
+            "count": 889,
+            "median": 15.041099999507423,
+            "p95": 32.18244000090631,
+            "maximum": 39.79089999847929,
+            "sum": 16076.893900004507
+          },
+          "processed_source_age_ms_at_publication": {
+            "count": 889,
+            "median": 15.060800000355812,
+            "p95": 32.205800000519915,
+            "maximum": 39.816199998313095,
+            "sum": 16097.376599966083
+          },
+          "timestamp_observations": {
+            "advanced": 474,
+            "repeated": 415,
+            "regressed": 0,
+            "invalid_or_missing": 0
+          },
+          "matched": 1782,
+          "unmatched": 0,
+          "perception_errors": 0,
+          "audit_integrity_ok": true,
+          "negative_budget_samples": 0,
+          "dispatch_summary": {
+            "rpc_submit_ms": {
+              "count": 1782,
+              "median": 0.2484500000718981,
+              "p95": 0.6707550008286484,
+              "minimum": 0.08159999924828298,
+              "maximum": 2.3189999992609955
+            },
+            "lidar_request_age_ms": {
+              "count": 1782,
+              "median": 97.93114999956742,
+              "p95": 194.68805000014981,
+              "minimum": 14.82170000235783,
+              "maximum": 268.2400999983656
+            },
+            "lidar_receive_age_ms": {
+              "count": 1782,
+              "median": 94.25935000035679,
+              "p95": 191.2459800007127,
+              "minimum": 6.86630000200239,
+              "maximum": 264.5972999998776
+            },
+            "state_age_ms": {
+              "count": 1782,
+              "median": 112.09094999867375,
+              "p95": 202.81214000169706,
+              "minimum": 5.255899999610847,
+              "maximum": 230.1103999998304
+            },
+            "command_duration_ms": {
+              "count": 1782,
+              "median": 150.0,
+              "p95": 150.0,
+              "minimum": 50.0,
+              "maximum": 150.0
+            },
+            "budget_after_duration_ms": {
+              "count": 1782,
+              "median": 308.6145499997656,
+              "p95": 413.0497949993514,
+              "minimum": 181.7599000001792,
+              "maximum": 508.3709999955317
+            }
+          },
+          "architecture": {
+            "duration_s": 89.3,
+            "control_frames": 1783.0,
+            "control_hz_mean": 19.97,
+            "dt_median_ms": 50.01,
+            "dt_p95_ms": 51.3,
+            "dt_max_ms": 94.86,
+            "control_overrun_warn_count": 0.0,
+            "control_overrun_stop_count": 0.0,
+            "cbmba_completed": 0.0,
+            "cbmba_mean_ms": 0.0,
+            "cbmba_max_ms": 0.0,
+            "trajectory_plans_completed": 0.0,
+            "trajectory_mean_ms": 0.0,
+            "trajectory_max_ms": 0.0,
+            "perception_snapshot_age_mean_ms": 64.02,
+            "perception_snapshot_age_p95_ms": 110.95,
+            "perception_stale_count": 0.0,
+            "trajectory_dispatch_count": 0.0,
+            "hover_dispatch_count": 1782.0,
+            "hover_dispatch_total": 1782.0,
+            "hover_due_perception_stale": 0.0,
+            "hover_due_control_overrun": 0.0,
+            "hover_due_trajectory_stale": 0.0,
+            "hover_due_no_feasible": 0.0,
+            "hover_due_other": 1782.0,
+            "map_updates_completed": 0.0,
+            "map_mean_ms": 0.0,
+            "map_p95_ms": 0.0,
+            "map_max_ms": 0.0,
+            "map_requests_submitted": 0.0,
+            "map_requests_coalesced": 0.0,
+            "map_ipc_put_mean_ms": 0.0,
+            "map_ipc_poll_mean_ms": 0.0,
+            "loop_start_interval_median_ms": 50.01,
+            "loop_start_interval_p95_ms": 51.3,
+            "tight_loop_lt25ms_count": 0.0,
+            "tight_loop_lt40ms_count": 0.0,
+            "deadline_resync_count": 1.0,
+            "post_resync_tight_loop_count": 0.0,
+            "max_altitude_error_m": 0.301
+          },
+          "tightest_budget": {
+            "client_call_monotonic_s": 23182.5206448,
+            "scan_timestamp_ns": "1795962519100046848",
+            "request_to_receive_ms": 3.6427999984880444,
+            "receive_to_raw_publish_ms": 2.590500000223983,
+            "raw_publish_to_dispatch_ms": 262.0067999996536,
+            "processing_after_raw_publish_ms": 26.85639999981504,
+            "processing_completed_before_dispatch": true,
+            "lidar_request_age_ms": 268.2400999983656,
+            "budget_after_duration_ms": 181.7599000001792
+          }
+        },
+        "Drone2": {
+          "perception_rows": 886,
+          "processing_reused": 0,
+          "processing_reuse_fraction": 0.0,
+          "processing_ms": {
+            "count": 886,
+            "median": 14.749500000107219,
+            "p95": 27.355725001143583,
+            "maximum": 32.43799999836483,
+            "sum": 15314.112000043679
+          },
+          "reuse_ms": null,
+          "compute_ms": {
+            "count": 886,
+            "median": 14.749500000107219,
+            "p95": 27.355725001143583,
+            "maximum": 32.43799999836483,
+            "sum": 15314.112000043679
+          },
+          "processed_source_age_ms_at_publication": {
+            "count": 886,
+            "median": 14.77100000010978,
+            "p95": 27.380650001759932,
+            "maximum": 32.46220000073663,
+            "sum": 15336.020600072516
+          },
+          "timestamp_observations": {
+            "advanced": 473,
+            "repeated": 413,
+            "regressed": 0,
+            "invalid_or_missing": 0
+          },
+          "matched": 1779,
+          "unmatched": 0,
+          "perception_errors": 0,
+          "audit_integrity_ok": true,
+          "negative_budget_samples": 0,
+          "dispatch_summary": {
+            "rpc_submit_ms": {
+              "count": 1779,
+              "median": 0.24769999799900688,
+              "p95": 0.6700499983708137,
+              "minimum": 0.09630000204197131,
+              "maximum": 3.5671000005095266
+            },
+            "lidar_request_age_ms": {
+              "count": 1779,
+              "median": 98.84550000060699,
+              "p95": 195.78901000131737,
+              "minimum": 12.204800001200056,
+              "maximum": 294.53769999963697
+            },
+            "lidar_receive_age_ms": {
+              "count": 1779,
+              "median": 95.25500000017928,
+              "p95": 192.4570699993637,
+              "minimum": 8.3279999998922,
+              "maximum": 291.01190000073984
+            },
+            "state_age_ms": {
+              "count": 1779,
+              "median": 110.64720000285888,
+              "p95": 200.67398000101093,
+              "minimum": 5.200400002649985,
+              "maximum": 230.68500000226777
+            },
+            "command_duration_ms": {
+              "count": 1779,
+              "median": 150.0,
+              "p95": 150.0,
+              "minimum": 50.0,
+              "maximum": 150.0
+            },
+            "budget_after_duration_ms": {
+              "count": 1779,
+              "median": 310.0594000003184,
+              "p95": 404.47025999565085,
+              "minimum": 157.92179999843938,
+              "maximum": 475.4220999995596
+            }
+          },
+          "architecture": {
+            "duration_s": 89.0,
+            "control_frames": 1780.0,
+            "control_hz_mean": 20.0,
+            "dt_median_ms": 50.01,
+            "dt_p95_ms": 51.2,
+            "dt_max_ms": 56.36,
+            "control_overrun_warn_count": 0.0,
+            "control_overrun_stop_count": 0.0,
+            "cbmba_completed": 0.0,
+            "cbmba_mean_ms": 0.0,
+            "cbmba_max_ms": 0.0,
+            "trajectory_plans_completed": 0.0,
+            "trajectory_mean_ms": 0.0,
+            "trajectory_max_ms": 0.0,
+            "perception_snapshot_age_mean_ms": 64.09,
+            "perception_snapshot_age_p95_ms": 110.71,
+            "perception_stale_count": 0.0,
+            "trajectory_dispatch_count": 0.0,
+            "hover_dispatch_count": 1779.0,
+            "hover_dispatch_total": 1779.0,
+            "hover_due_perception_stale": 0.0,
+            "hover_due_control_overrun": 0.0,
+            "hover_due_trajectory_stale": 0.0,
+            "hover_due_no_feasible": 0.0,
+            "hover_due_other": 1779.0,
+            "map_updates_completed": 0.0,
+            "map_mean_ms": 0.0,
+            "map_p95_ms": 0.0,
+            "map_max_ms": 0.0,
+            "map_requests_submitted": 0.0,
+            "map_requests_coalesced": 0.0,
+            "map_ipc_put_mean_ms": 0.0,
+            "map_ipc_poll_mean_ms": 0.0,
+            "loop_start_interval_median_ms": 50.01,
+            "loop_start_interval_p95_ms": 51.2,
+            "tight_loop_lt25ms_count": 0.0,
+            "tight_loop_lt40ms_count": 0.0,
+            "deadline_resync_count": 0.0,
+            "post_resync_tight_loop_count": 0.0,
+            "max_altitude_error_m": 0.341
+          },
+          "tightest_budget": {
+            "client_call_monotonic_s": 23143.9559409,
+            "scan_timestamp_ns": "1795962499005618176",
+            "request_to_receive_ms": 3.286400002252776,
+            "receive_to_raw_publish_ms": 2.513100000214763,
+            "raw_publish_to_dispatch_ms": 286.2786999976379,
+            "processing_after_raw_publish_ms": 12.33699999647797,
+            "processing_completed_before_dispatch": true,
+            "lidar_request_age_ms": 292.0782000001054,
+            "budget_after_duration_ms": 157.92179999843938
+          }
+        }
+      },
+      "csv_paths": {
+        "Drone1": "runs\\trace_Drone1_364609ee2ad54e19b7cd5e4444abb1ad.csv",
+        "Drone2": "runs\\trace_Drone2_a4f52458bd544ea7a6faf4e1b47240bd.csv"
+      },
+      "csv_paths_distinct": true,
+      "current_source_verified_files": 144
+    },
+    "reuse_on": {
+      "passed": true,
+      "elapsed_s": 132.9923278999995,
+      "cleanup_verified": true,
+      "ue_exited": true,
+      "minimum_separation_m": 3.0,
+      "incomplete_frames": 0,
+      "collisions": 0,
+      "config_hashes": {
+        "configs\\acceptance\\formation_2.yaml": "71ad34628eb3e911c5134ac45538f2c0b8baebf7c792e8de742194231239f64e",
+        "configs\\acceptance\\settings_2.json": "6ee01f2043017a18bb7f39beac0b17d88c94aabaa6062439b67d4e1288b4c2e7",
+        "configs\\acceptance\\swarm_2_navigation.yaml": "8891b293d2e6e078b584ab353688410bacfbb9f1634d6401043284f62e76531f",
+        "configs\\operator\\flying_example.json": "467ad51ae69bb90fb1e00fa667029d240d5e603d34bc27150d0a00b86f85d00d"
+      },
+      "source_manifest_sha256": "f3349769c567da54ad999058d9331a3ab9e32494e5e56214bacb11bcbd1ae4e2",
+      "backend_sha256": {
+        "pointcloud_stream.py": "240bec7e6346a85cd70f0314e37c0763b3c9a508f8bede5115c1345fa03c8d12",
+        "service.py": "1a9b9356585c72992f60abab8b6b0c3cbf7365871cf910427f88222e2e1efe54"
+      },
+      "reuse_enabled": true,
+      "vehicles": {
+        "Drone1": {
+          "perception_rows": 902,
+          "processing_reused": 429,
+          "processing_reuse_fraction": 0.47560975609756095,
+          "processing_ms": {
+            "count": 902,
+            "median": 9.886350000670063,
+            "p95": 31.978070000513974,
+            "maximum": 64.94360000215238,
+            "sum": 9971.820899991144
+          },
+          "reuse_ms": {
+            "count": 429,
+            "median": 0.9661000003688969,
+            "p95": 2.341279999382094,
+            "maximum": 11.485999999422347,
+            "sum": 504.52859994766186
+          },
+          "compute_ms": {
+            "count": 473,
+            "median": 16.848499999468913,
+            "p95": 34.812579999561414,
+            "maximum": 64.94360000215238,
+            "sum": 9467.292300043482
+          },
+          "processed_source_age_ms_at_publication": {
+            "count": 902,
+            "median": 35.07830000125978,
+            "p95": 103.59203000061825,
+            "maximum": 201.50670000293758,
+            "sum": 53289.718200067
+          },
+          "timestamp_observations": {
+            "advanced": 473,
+            "repeated": 429,
+            "regressed": 0,
+            "invalid_or_missing": 0
+          },
+          "matched": 1809,
+          "unmatched": 0,
+          "perception_errors": 0,
+          "audit_integrity_ok": true,
+          "negative_budget_samples": 0,
+          "dispatch_summary": {
+            "rpc_submit_ms": {
+              "count": 1809,
+              "median": 0.22399999943445437,
+              "p95": 0.49715999994077653,
+              "minimum": 0.11250000170548446,
+              "maximum": 8.691300001373747
+            },
+            "lidar_request_age_ms": {
+              "count": 1809,
+              "median": 99.927100000059,
+              "p95": 194.965719999891,
+              "minimum": 13.985500001581386,
+              "maximum": 272.18360000188113
+            },
+            "lidar_receive_age_ms": {
+              "count": 1809,
+              "median": 96.38079999785987,
+              "p95": 191.60160000028554,
+              "minimum": 11.242500000662403,
+              "maximum": 268.7985000011395
+            },
+            "state_age_ms": {
+              "count": 1809,
+              "median": 112.20909999974538,
+              "p95": 202.42707999932463,
+              "minimum": 10.525300000153948,
+              "maximum": 254.2049000003317
+            },
+            "command_duration_ms": {
+              "count": 1809,
+              "median": 150.0,
+              "p95": 150.0,
+              "minimum": 50.0,
+              "maximum": 150.0
+            },
+            "budget_after_duration_ms": {
+              "count": 1809,
+              "median": 305.88239999779034,
+              "p95": 409.7509800005355,
+              "minimum": 177.81639999666368,
+              "maximum": 510.60409999918187
+            }
+          },
+          "architecture": {
+            "duration_s": 90.7,
+            "control_frames": 1810.0,
+            "control_hz_mean": 19.96,
+            "dt_median_ms": 50.02,
+            "dt_p95_ms": 51.47,
+            "dt_max_ms": 111.21,
+            "control_overrun_warn_count": 0.0,
+            "control_overrun_stop_count": 0.0,
+            "cbmba_completed": 0.0,
+            "cbmba_mean_ms": 0.0,
+            "cbmba_max_ms": 0.0,
+            "trajectory_plans_completed": 0.0,
+            "trajectory_mean_ms": 0.0,
+            "trajectory_max_ms": 0.0,
+            "perception_snapshot_age_mean_ms": 113.83,
+            "perception_snapshot_age_p95_ms": 207.99,
+            "perception_stale_count": 0.0,
+            "trajectory_dispatch_count": 0.0,
+            "hover_dispatch_count": 1809.0,
+            "hover_dispatch_total": 1809.0,
+            "hover_due_perception_stale": 0.0,
+            "hover_due_control_overrun": 0.0,
+            "hover_due_trajectory_stale": 0.0,
+            "hover_due_no_feasible": 0.0,
+            "hover_due_other": 1809.0,
+            "map_updates_completed": 0.0,
+            "map_mean_ms": 0.0,
+            "map_p95_ms": 0.0,
+            "map_max_ms": 0.0,
+            "map_requests_submitted": 0.0,
+            "map_requests_coalesced": 0.0,
+            "map_ipc_put_mean_ms": 0.0,
+            "map_ipc_poll_mean_ms": 0.0,
+            "loop_start_interval_median_ms": 50.02,
+            "loop_start_interval_p95_ms": 51.47,
+            "tight_loop_lt25ms_count": 0.0,
+            "tight_loop_lt40ms_count": 0.0,
+            "deadline_resync_count": 2.0,
+            "post_resync_tight_loop_count": 0.0,
+            "max_altitude_error_m": 0.256
+          },
+          "tightest_budget": {
+            "client_call_monotonic_s": 23275.1756085,
+            "scan_timestamp_ns": "1795962634573075968",
+            "request_to_receive_ms": 3.3851000007416587,
+            "receive_to_raw_publish_ms": 1.9150999978592154,
+            "raw_publish_to_dispatch_ms": 266.88340000328026,
+            "processing_after_raw_publish_ms": 35.37010000218288,
+            "processing_completed_before_dispatch": true,
+            "lidar_request_age_ms": 272.18360000188113,
+            "budget_after_duration_ms": 177.81639999666368
+          }
+        },
+        "Drone2": {
+          "perception_rows": 900,
+          "processing_reused": 427,
+          "processing_reuse_fraction": 0.47444444444444445,
+          "processing_ms": {
+            "count": 900,
+            "median": 10.92285000049742,
+            "p95": 26.37515000114945,
+            "maximum": 32.55949999947916,
+            "sum": 9030.211100052838
+          },
+          "reuse_ms": {
+            "count": 427,
+            "median": 0.9393000000272878,
+            "p95": 2.4212999986048085,
+            "maximum": 12.238299997989088,
+            "sum": 516.9144999708806
+          },
+          "compute_ms": {
+            "count": 473,
+            "median": 15.615700001944788,
+            "p95": 27.624820001074113,
+            "maximum": 32.55949999947916,
+            "sum": 8513.296600081958
+          },
+          "processed_source_age_ms_at_publication": {
+            "count": 900,
+            "median": 27.729350000299746,
+            "p95": 102.87764000149764,
+            "maximum": 201.4792000009038,
+            "sum": 51946.572100070625
+          },
+          "timestamp_observations": {
+            "advanced": 472,
+            "repeated": 428,
+            "regressed": 0,
+            "invalid_or_missing": 0
+          },
+          "matched": 1810,
+          "unmatched": 0,
+          "perception_errors": 0,
+          "audit_integrity_ok": true,
+          "negative_budget_samples": 0,
+          "dispatch_summary": {
+            "rpc_submit_ms": {
+              "count": 1810,
+              "median": 0.2179000002797693,
+              "p95": 0.4680999991251156,
+              "minimum": 0.1112000027205795,
+              "maximum": 2.9800999982398935
+            },
+            "lidar_request_age_ms": {
+              "count": 1810,
+              "median": 100.78984999927343,
+              "p95": 196.3295699993978,
+              "minimum": 13.896799999201903,
+              "maximum": 299.89260000002105
+            },
+            "lidar_receive_age_ms": {
+              "count": 1810,
+              "median": 96.90279999995255,
+              "p95": 192.78584999938175,
+              "minimum": 11.385699999664212,
+              "maximum": 296.8417000010959
+            },
+            "state_age_ms": {
+              "count": 1810,
+              "median": 109.43810000026133,
+              "p95": 201.56856000230619,
+              "minimum": 6.339099996694131,
+              "maximum": 225.4228999991028
+            },
+            "command_duration_ms": {
+              "count": 1810,
+              "median": 150.0,
+              "p95": 150.0,
+              "minimum": 50.0,
+              "maximum": 150.0
+            },
+            "budget_after_duration_ms": {
+              "count": 1810,
+              "median": 308.842399997593,
+              "p95": 406.0322149991407,
+              "minimum": 150.10739999852376,
+              "maximum": 504.29429999639973
+            }
+          },
+          "architecture": {
+            "duration_s": 90.6,
+            "control_frames": 1811.0,
+            "control_hz_mean": 19.99,
+            "dt_median_ms": 50.01,
+            "dt_p95_ms": 51.43,
+            "dt_max_ms": 62.36,
+            "control_overrun_warn_count": 0.0,
+            "control_overrun_stop_count": 0.0,
+            "cbmba_completed": 0.0,
+            "cbmba_mean_ms": 0.0,
+            "cbmba_max_ms": 0.0,
+            "trajectory_plans_completed": 0.0,
+            "trajectory_mean_ms": 0.0,
+            "trajectory_max_ms": 0.0,
+            "perception_snapshot_age_mean_ms": 112.34,
+            "perception_snapshot_age_p95_ms": 207.43,
+            "perception_stale_count": 0.0,
+            "trajectory_dispatch_count": 0.0,
+            "hover_dispatch_count": 1810.0,
+            "hover_dispatch_total": 1810.0,
+            "hover_due_perception_stale": 0.0,
+            "hover_due_control_overrun": 0.0,
+            "hover_due_trajectory_stale": 0.0,
+            "hover_due_no_feasible": 0.0,
+            "hover_due_other": 1810.0,
+            "map_updates_completed": 0.0,
+            "map_mean_ms": 0.0,
+            "map_p95_ms": 0.0,
+            "map_max_ms": 0.0,
+            "map_requests_submitted": 0.0,
+            "map_requests_coalesced": 0.0,
+            "map_ipc_put_mean_ms": 0.0,
+            "map_ipc_poll_mean_ms": 0.0,
+            "loop_start_interval_median_ms": 50.01,
+            "loop_start_interval_p95_ms": 51.43,
+            "tight_loop_lt25ms_count": 0.0,
+            "tight_loop_lt40ms_count": 1.0,
+            "deadline_resync_count": 0.0,
+            "post_resync_tight_loop_count": 0.0,
+            "max_altitude_error_m": 0.315
+          },
+          "tightest_budget": {
+            "client_call_monotonic_s": 23274.1154474,
+            "scan_timestamp_ns": "1795962634063065088",
+            "request_to_receive_ms": 3.0508999989251606,
+            "receive_to_raw_publish_ms": 1.7683000005490612,
+            "raw_publish_to_dispatch_ms": 295.0734000005468,
+            "processing_after_raw_publish_ms": 14.030900001671398,
+            "processing_completed_before_dispatch": true,
+            "lidar_request_age_ms": 299.89260000002105,
+            "budget_after_duration_ms": 150.10739999852376
+          }
+        }
+      },
+      "csv_paths": {
+        "Drone1": "runs\\trace_Drone1_09f6fde8bca849d8922d04cfda0b639e.csv",
+        "Drone2": "runs\\trace_Drone2_db58db12b6e24e1d91dfc4ef880d4fe7.csv"
+      },
+      "csv_paths_distinct": true,
+      "current_source_verified_files": 144
+    }
+  },
+  "source_equal": true,
+  "configs_equal": true,
+  "mapping_backend_equal": true,
+  "limits": [
+    "single pair, fixed off/on order; user replay workload was retained but not independently controlled",
+    "processed snapshot age intentionally retains original observation on reuse; do not compare it as identical freshness semantics",
+    "RPC ages are client invocation observations, not server ACK or physical execution",
+    "not five-UAV, camera, maze or conflict-encounter acceptance"
+  ]
+}

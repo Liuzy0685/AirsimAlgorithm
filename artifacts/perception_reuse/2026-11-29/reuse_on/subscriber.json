@@ -1,0 +1,1830 @@
+{
+  "source": "independent_websocket_consumer_not_browser",
+  "snapshots": 152,
+  "rows": [
+    {
+      "revision": 1,
+      "points": 1871,
+      "receive_source_age_ms": 149.345458984375,
+      "timing": {
+        "map_process_ms": 5.793100001028506,
+        "spool_read_ms": 13.737499997660052,
+        "source_to_read_ms": 121.80224609375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 65.80224609375
+      }
+    },
+    {
+      "revision": 2,
+      "points": 3617,
+      "receive_source_age_ms": 88.83935546875,
+      "timing": {
+        "map_process_ms": 9.37309999790159,
+        "spool_read_ms": 16.33609999771579,
+        "source_to_read_ms": 52.291748046875,
+        "export_queue_ms": 2,
+        "publish_to_read_ms": 36.291748046875
+      }
+    },
+    {
+      "revision": 3,
+      "points": 4783,
+      "receive_source_age_ms": 128.66162109375,
+      "timing": {
+        "map_process_ms": 15.54509999914444,
+        "spool_read_ms": 16.102300000056857,
+        "source_to_read_ms": 85.593994140625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 58.593994140625
+      }
+    },
+    {
+      "revision": 4,
+      "points": 5849,
+      "receive_source_age_ms": 119.658447265625,
+      "timing": {
+        "map_process_ms": 14.57250000021304,
+        "spool_read_ms": 16.94870000210358,
+        "source_to_read_ms": 74.771484375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 50.771484375
+      }
+    },
+    {
+      "revision": 5,
+      "points": 6712,
+      "receive_source_age_ms": 119.8017578125,
+      "timing": {
+        "map_process_ms": 15.381799999886425,
+        "spool_read_ms": 15.531599998212187,
+        "source_to_read_ms": 75.0615234375,
+        "export_queue_ms": 2,
+        "publish_to_read_ms": 53.0615234375
+      }
+    },
+    {
+      "revision": 6,
+      "points": 7565,
+      "receive_source_age_ms": 90.35400390625,
+      "timing": {
+        "map_process_ms": 17.286700000113342,
+        "spool_read_ms": 15.654899998480687,
+        "source_to_read_ms": 44.153076171875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 24.153076171875
+      }
+    },
+    {
+      "revision": 7,
+      "points": 8366,
+      "receive_source_age_ms": 99.7119140625,
+      "timing": {
+        "map_process_ms": 18.660800000361633,
+        "spool_read_ms": 16.027800000301795,
+        "source_to_read_ms": 49.43408203125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 27.43408203125
+      }
+    },
+    {
+      "revision": 8,
+      "points": 9168,
+      "receive_source_age_ms": 138.4638671875,
+      "timing": {
+        "map_process_ms": 21.62260000113747,
+        "spool_read_ms": 14.469300000200747,
+        "source_to_read_ms": 88.125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 35.125
+      }
+    },
+    {
+      "revision": 9,
+      "points": 9896,
+      "receive_source_age_ms": 127.90771484375,
+      "timing": {
+        "map_process_ms": 21.871199998713564,
+        "spool_read_ms": 16.698700001143152,
+        "source_to_read_ms": 74.99365234375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 32.99365234375
+      }
+    },
+    {
+      "revision": 10,
+      "points": 10601,
+      "receive_source_age_ms": 178.802978515625,
+      "timing": {
+        "map_process_ms": 25.746899998921435,
+        "spool_read_ms": 17.44939999844064,
+        "source_to_read_ms": 120.7529296875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 79.7529296875
+      }
+    },
+    {
+      "revision": 11,
+      "points": 11196,
+      "receive_source_age_ms": 162.81884765625,
+      "timing": {
+        "map_process_ms": 23.74710000003688,
+        "spool_read_ms": 15.2840999980981,
+        "source_to_read_ms": 108.7041015625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 70.7041015625
+      }
+    },
+    {
+      "revision": 12,
+      "points": 11767,
+      "receive_source_age_ms": 167.880126953125,
+      "timing": {
+        "map_process_ms": 24.132800001098076,
+        "spool_read_ms": 16.724599998269696,
+        "source_to_read_ms": 112.3603515625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 76.3603515625
+      }
+    },
+    {
+      "revision": 13,
+      "points": 12339,
+      "receive_source_age_ms": 167.94921875,
+      "timing": {
+        "map_process_ms": 28.188500000396743,
+        "spool_read_ms": 14.399300001969095,
+        "source_to_read_ms": 111.316162109375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 79.316162109375
+      }
+    },
+    {
+      "revision": 14,
+      "points": 12827,
+      "receive_source_age_ms": 161.838134765625,
+      "timing": {
+        "map_process_ms": 27.070199997979216,
+        "spool_read_ms": 14.009799997438677,
+        "source_to_read_ms": 102.42578125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 72.42578125
+      }
+    },
+    {
+      "revision": 15,
+      "points": 13289,
+      "receive_source_age_ms": 167.26318359375,
+      "timing": {
+        "map_process_ms": 28.173700000479585,
+        "spool_read_ms": 14.691700002003927,
+        "source_to_read_ms": 107.772216796875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 79.772216796875
+      }
+    },
+    {
+      "revision": 16,
+      "points": 13762,
+      "receive_source_age_ms": 143.62890625,
+      "timing": {
+        "map_process_ms": 27.49279999989085,
+        "spool_read_ms": 14.421299998502946,
+        "source_to_read_ms": 85.30224609375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 60.30224609375
+      }
+    },
+    {
+      "revision": 17,
+      "points": 14075,
+      "receive_source_age_ms": 134.21826171875,
+      "timing": {
+        "map_process_ms": 29.097499998897547,
+        "spool_read_ms": 14.552600001479732,
+        "source_to_read_ms": 71.02099609375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 49.02099609375
+      }
+    },
+    {
+      "revision": 18,
+      "points": 14395,
+      "receive_source_age_ms": 142.493896484375,
+      "timing": {
+        "map_process_ms": 35.51950000110082,
+        "spool_read_ms": 17.590899999049725,
+        "source_to_read_ms": 70.914306640625,
+        "export_queue_ms": 2,
+        "publish_to_read_ms": 39.914306640625
+      }
+    },
+    {
+      "revision": 19,
+      "points": 14796,
+      "receive_source_age_ms": 163.545654296875,
+      "timing": {
+        "map_process_ms": 30.813599998509744,
+        "spool_read_ms": 15.372199999546865,
+        "source_to_read_ms": 95.15283203125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 61.15283203125
+      }
+    },
+    {
+      "revision": 20,
+      "points": 15170,
+      "receive_source_age_ms": 121.95263671875,
+      "timing": {
+        "map_process_ms": 34.181099999841535,
+        "spool_read_ms": 15.446800000063377,
+        "source_to_read_ms": 54.846435546875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 22.846435546875
+      }
+    },
+    {
+      "revision": 21,
+      "points": 15514,
+      "receive_source_age_ms": 127.980712890625,
+      "timing": {
+        "map_process_ms": 32.29359999750159,
+        "spool_read_ms": 14.918000000761822,
+        "source_to_read_ms": 61.4208984375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 32.4208984375
+      }
+    },
+    {
+      "revision": 22,
+      "points": 15780,
+      "receive_source_age_ms": 143.12646484375,
+      "timing": {
+        "map_process_ms": 39.48050000326475,
+        "spool_read_ms": 17.412199998943834,
+        "source_to_read_ms": 67.444091796875,
+        "export_queue_ms": 2,
+        "publish_to_read_ms": 36.444091796875
+      }
+    },
+    {
+      "revision": 23,
+      "points": 16131,
+      "receive_source_age_ms": 121.11181640625,
+      "timing": {
+        "map_process_ms": 33.378000000084285,
+        "spool_read_ms": 15.30099999945378,
+        "source_to_read_ms": 53.283935546875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 27.283935546875
+      }
+    },
+    {
+      "revision": 24,
+      "points": 16403,
+      "receive_source_age_ms": 128.412353515625,
+      "timing": {
+        "map_process_ms": 32.11820000069565,
+        "spool_read_ms": 15.246099999785656,
+        "source_to_read_ms": 59.80322265625,
+        "export_queue_ms": 0,
+        "publish_to_read_ms": 37.80322265625
+      }
+    },
+    {
+      "revision": 25,
+      "points": 16714,
+      "receive_source_age_ms": 161.473388671875,
+      "timing": {
+        "map_process_ms": 34.37049999774899,
+        "spool_read_ms": 14.996600002632476,
+        "source_to_read_ms": 91.771484375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 72.771484375
+      }
+    },
+    {
+      "revision": 26,
+      "points": 17080,
+      "receive_source_age_ms": 156.84619140625,
+      "timing": {
+        "map_process_ms": 38.4578999983205,
+        "spool_read_ms": 14.627999997173902,
+        "source_to_read_ms": 84.268310546875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 65.268310546875
+      }
+    },
+    {
+      "revision": 27,
+      "points": 17382,
+      "receive_source_age_ms": 166.658203125,
+      "timing": {
+        "map_process_ms": 42.17419999986305,
+        "spool_read_ms": 15.126199999940582,
+        "source_to_read_ms": 89.82177734375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 71.82177734375
+      }
+    },
+    {
+      "revision": 28,
+      "points": 17691,
+      "receive_source_age_ms": 163.373291015625,
+      "timing": {
+        "map_process_ms": 38.55950000070152,
+        "spool_read_ms": 15.701299998909235,
+        "source_to_read_ms": 89.0625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 73.0625
+      }
+    },
+    {
+      "revision": 29,
+      "points": 18043,
+      "receive_source_age_ms": 168.197998046875,
+      "timing": {
+        "map_process_ms": 40.387299999565585,
+        "spool_read_ms": 15.116599999601021,
+        "source_to_read_ms": 87.8076171875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 45.8076171875
+      }
+    },
+    {
+      "revision": 30,
+      "points": 18360,
+      "receive_source_age_ms": 166.76611328125,
+      "timing": {
+        "map_process_ms": 48.92340000151307,
+        "spool_read_ms": 17.19710000179475,
+        "source_to_read_ms": 79.78955078125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 40.78955078125
+      }
+    },
+    {
+      "revision": 31,
+      "points": 18707,
+      "receive_source_age_ms": 180.989990234375,
+      "timing": {
+        "map_process_ms": 42.724099999759346,
+        "spool_read_ms": 14.735299999301787,
+        "source_to_read_ms": 101.612548828125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 66.612548828125
+      }
+    },
+    {
+      "revision": 32,
+      "points": 19047,
+      "receive_source_age_ms": 150.593505859375,
+      "timing": {
+        "map_process_ms": 44.14309999992838,
+        "spool_read_ms": 15.705200003139907,
+        "source_to_read_ms": 68.828857421875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 37.828857421875
+      }
+    },
+    {
+      "revision": 33,
+      "points": 19305,
+      "receive_source_age_ms": 176.687255859375,
+      "timing": {
+        "map_process_ms": 50.66550000265124,
+        "spool_read_ms": 15.965499998856103,
+        "source_to_read_ms": 88.643310546875,
+        "export_queue_ms": 2,
+        "publish_to_read_ms": 57.643310546875
+      }
+    },
+    {
+      "revision": 34,
+      "points": 19613,
+      "receive_source_age_ms": 154.9765625,
+      "timing": {
+        "map_process_ms": 54.299499999615364,
+        "spool_read_ms": 14.952800000173738,
+        "source_to_read_ms": 61.64892578125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 37.64892578125
+      }
+    },
+    {
+      "revision": 35,
+      "points": 19909,
+      "receive_source_age_ms": 159.92529296875,
+      "timing": {
+        "map_process_ms": 43.484000001626555,
+        "spool_read_ms": 15.116799997485941,
+        "source_to_read_ms": 76.319580078125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 41.319580078125
+      }
+    },
+    {
+      "revision": 36,
+      "points": 20241,
+      "receive_source_age_ms": 172.869140625,
+      "timing": {
+        "map_process_ms": 51.824199999828124,
+        "spool_read_ms": 14.866499997879146,
+        "source_to_read_ms": 83.138916015625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 54.138916015625
+      }
+    },
+    {
+      "revision": 37,
+      "points": 20548,
+      "receive_source_age_ms": 138.385498046875,
+      "timing": {
+        "map_process_ms": 47.19150000164518,
+        "spool_read_ms": 15.534900001512142,
+        "source_to_read_ms": 52.810791015625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 26.810791015625
+      }
+    },
+    {
+      "revision": 38,
+      "points": 20851,
+      "receive_source_age_ms": 159.766845703125,
+      "timing": {
+        "map_process_ms": 59.39429999853019,
+        "spool_read_ms": 14.67670000056387,
+        "source_to_read_ms": 61.45703125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 39.45703125
+      }
+    },
+    {
+      "revision": 39,
+      "points": 21130,
+      "receive_source_age_ms": 156.083251953125,
+      "timing": {
+        "map_process_ms": 49.300700000458164,
+        "spool_read_ms": 15.380200002255151,
+        "source_to_read_ms": 62.8173828125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 43.8173828125
+      }
+    },
+    {
+      "revision": 40,
+      "points": 21346,
+      "receive_source_age_ms": 144.018310546875,
+      "timing": {
+        "map_process_ms": 49.38150000089081,
+        "spool_read_ms": 15.205200001219055,
+        "source_to_read_ms": 54.333984375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 35.333984375
+      }
+    },
+    {
+      "revision": 41,
+      "points": 21566,
+      "receive_source_age_ms": 178.960693359375,
+      "timing": {
+        "map_process_ms": 58.73549999887473,
+        "spool_read_ms": 15.21869999851333,
+        "source_to_read_ms": 77.603515625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 59.603515625
+      }
+    },
+    {
+      "revision": 42,
+      "points": 21918,
+      "receive_source_age_ms": 182.388916015625,
+      "timing": {
+        "map_process_ms": 49.63019999922835,
+        "spool_read_ms": 15.342999999120366,
+        "source_to_read_ms": 89.646484375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 72.646484375
+      }
+    },
+    {
+      "revision": 43,
+      "points": 22257,
+      "receive_source_age_ms": 221.333740234375,
+      "timing": {
+        "map_process_ms": 59.83570000171312,
+        "spool_read_ms": 15.135499997995794,
+        "source_to_read_ms": 118.79248046875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 74.79248046875
+      }
+    },
+    {
+      "revision": 44,
+      "points": 22620,
+      "receive_source_age_ms": 202.93115234375,
+      "timing": {
+        "map_process_ms": 52.298200000223005,
+        "spool_read_ms": 16.790099998615915,
+        "source_to_read_ms": 106.728515625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 65.728515625
+      }
+    },
+    {
+      "revision": 45,
+      "points": 22833,
+      "receive_source_age_ms": 225.347412109375,
+      "timing": {
+        "map_process_ms": 61.73370000033174,
+        "spool_read_ms": 15.339800000219839,
+        "source_to_read_ms": 116.603759765625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 77.603759765625
+      }
+    },
+    {
+      "revision": 46,
+      "points": 23039,
+      "receive_source_age_ms": 238.6767578125,
+      "timing": {
+        "map_process_ms": 91.96179999707965,
+        "spool_read_ms": 16.352599999663653,
+        "source_to_read_ms": 103.168212890625,
+        "export_queue_ms": 0,
+        "publish_to_read_ms": 69.168212890625
+      }
+    },
+    {
+      "revision": 47,
+      "points": 23341,
+      "receive_source_age_ms": 211.8701171875,
+      "timing": {
+        "map_process_ms": 59.70529999831342,
+        "spool_read_ms": 17.716400001518195,
+        "source_to_read_ms": 107.3212890625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 75.3212890625
+      }
+    },
+    {
+      "revision": 48,
+      "points": 23681,
+      "receive_source_age_ms": 200.216552734375,
+      "timing": {
+        "map_process_ms": 62.05520000003162,
+        "spool_read_ms": 16.862899999978254,
+        "source_to_read_ms": 95.505615234375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 66.505615234375
+      }
+    },
+    {
+      "revision": 49,
+      "points": 23954,
+      "receive_source_age_ms": 210.76806640625,
+      "timing": {
+        "map_process_ms": 76.50670000293758,
+        "spool_read_ms": 15.431100000569131,
+        "source_to_read_ms": 92.09521484375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 67.09521484375
+      }
+    },
+    {
+      "revision": 50,
+      "points": 24000,
+      "receive_source_age_ms": 194.44384765625,
+      "timing": {
+        "map_process_ms": 69.31629999962752,
+        "spool_read_ms": 15.863299999182345,
+        "source_to_read_ms": 82.62548828125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 58.62548828125
+      }
+    },
+    {
+      "revision": 51,
+      "points": 24000,
+      "receive_source_age_ms": 148.767333984375,
+      "timing": {
+        "map_process_ms": 60.50599999798578,
+        "spool_read_ms": 14.888199999404605,
+        "source_to_read_ms": 47.5283203125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 17.5283203125
+      }
+    },
+    {
+      "revision": 52,
+      "points": 24000,
+      "receive_source_age_ms": 199.33056640625,
+      "timing": {
+        "map_process_ms": 68.74670000252081,
+        "spool_read_ms": 14.435400000365917,
+        "source_to_read_ms": 86.724365234375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 62.724365234375
+      }
+    },
+    {
+      "revision": 53,
+      "points": 24000,
+      "receive_source_age_ms": 186.637939453125,
+      "timing": {
+        "map_process_ms": 56.334799999604,
+        "spool_read_ms": 14.205999999830965,
+        "source_to_read_ms": 89.013427734375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 69.013427734375
+      }
+    },
+    {
+      "revision": 54,
+      "points": 24000,
+      "receive_source_age_ms": 170.05908203125,
+      "timing": {
+        "map_process_ms": 61.777599999913946,
+        "spool_read_ms": 14.145500001177425,
+        "source_to_read_ms": 60.568359375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 41.568359375
+      }
+    },
+    {
+      "revision": 55,
+      "points": 24000,
+      "receive_source_age_ms": 179.57958984375,
+      "timing": {
+        "map_process_ms": 56.23660000128439,
+        "spool_read_ms": 14.591300001484342,
+        "source_to_read_ms": 80.718505859375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 61.718505859375
+      }
+    },
+    {
+      "revision": 56,
+      "points": 24000,
+      "receive_source_age_ms": 206.368408203125,
+      "timing": {
+        "map_process_ms": 69.13350000104401,
+        "spool_read_ms": 18.030300001555588,
+        "source_to_read_ms": 63.84765625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 46.84765625
+      }
+    },
+    {
+      "revision": 57,
+      "points": 24000,
+      "receive_source_age_ms": 140.859375,
+      "timing": {
+        "map_process_ms": 67.0864999992773,
+        "spool_read_ms": 13.73049999892828,
+        "source_to_read_ms": 32.133056640625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 16.133056640625
+      }
+    },
+    {
+      "revision": 58,
+      "points": 24000,
+      "receive_source_age_ms": 182.588134765625,
+      "timing": {
+        "map_process_ms": 61.28610000087065,
+        "spool_read_ms": 15.575400000670925,
+        "source_to_read_ms": 77.75,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 24.75
+      }
+    },
+    {
+      "revision": 59,
+      "points": 24000,
+      "receive_source_age_ms": 182.791015625,
+      "timing": {
+        "map_process_ms": 64.75990000035381,
+        "spool_read_ms": 15.339199999289121,
+        "source_to_read_ms": 75.962646484375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 34.962646484375
+      }
+    },
+    {
+      "revision": 60,
+      "points": 24000,
+      "receive_source_age_ms": 190.861083984375,
+      "timing": {
+        "map_process_ms": 79.08329999918351,
+        "spool_read_ms": 15.141599997150479,
+        "source_to_read_ms": 66.373291015625,
+        "export_queue_ms": 0,
+        "publish_to_read_ms": 29.373291015625
+      }
+    },
+    {
+      "revision": 61,
+      "points": 24000,
+      "receive_source_age_ms": 224.156494140625,
+      "timing": {
+        "map_process_ms": 68.50349999876926,
+        "spool_read_ms": 15.76550000027055,
+        "source_to_read_ms": 110.1806640625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 74.1806640625
+      }
+    },
+    {
+      "revision": 62,
+      "points": 24000,
+      "receive_source_age_ms": 164.818115234375,
+      "timing": {
+        "map_process_ms": 59.52099999922211,
+        "spool_read_ms": 15.81380000061472,
+        "source_to_read_ms": 54.34228515625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 22.34228515625
+      }
+    },
+    {
+      "revision": 63,
+      "points": 24000,
+      "receive_source_age_ms": 201.3916015625,
+      "timing": {
+        "map_process_ms": 69.89039999825764,
+        "spool_read_ms": 15.284100001736078,
+        "source_to_read_ms": 89.407470703125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 57.407470703125
+      }
+    },
+    {
+      "revision": 64,
+      "points": 24000,
+      "receive_source_age_ms": 204.511474609375,
+      "timing": {
+        "map_process_ms": 77.78550000148243,
+        "spool_read_ms": 15.444399999978486,
+        "source_to_read_ms": 81.154052734375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 54.154052734375
+      }
+    },
+    {
+      "revision": 65,
+      "points": 24000,
+      "receive_source_age_ms": 197.344482421875,
+      "timing": {
+        "map_process_ms": 75.72910000089905,
+        "spool_read_ms": 16.06080000055954,
+        "source_to_read_ms": 73.424560546875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 38.424560546875
+      }
+    },
+    {
+      "revision": 66,
+      "points": 24000,
+      "receive_source_age_ms": 220.882080078125,
+      "timing": {
+        "map_process_ms": 83.30249999926309,
+        "spool_read_ms": 17.039800000929972,
+        "source_to_read_ms": 81.5126953125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 50.5126953125
+      }
+    },
+    {
+      "revision": 67,
+      "points": 24000,
+      "receive_source_age_ms": 187.7060546875,
+      "timing": {
+        "map_process_ms": 72.84129999970901,
+        "spool_read_ms": 15.735199998744065,
+        "source_to_read_ms": 66.364990234375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 39.364990234375
+      }
+    },
+    {
+      "revision": 68,
+      "points": 24000,
+      "receive_source_age_ms": 163.895751953125,
+      "timing": {
+        "map_process_ms": 76.32359999843175,
+        "spool_read_ms": 15.529799999058014,
+        "source_to_read_ms": 40.974609375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 15.974609375
+      }
+    },
+    {
+      "revision": 69,
+      "points": 24000,
+      "receive_source_age_ms": 173.50146484375,
+      "timing": {
+        "map_process_ms": 83.54730000064592,
+        "spool_read_ms": 15.53290000083507,
+        "source_to_read_ms": 45.44970703125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 25.44970703125
+      }
+    },
+    {
+      "revision": 70,
+      "points": 24000,
+      "receive_source_age_ms": 184.4208984375,
+      "timing": {
+        "map_process_ms": 81.90319999994244,
+        "spool_read_ms": 19.112800000584684,
+        "source_to_read_ms": 51.247314453125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 32.247314453125
+      }
+    },
+    {
+      "revision": 71,
+      "points": 24000,
+      "receive_source_age_ms": 163.925537109375,
+      "timing": {
+        "map_process_ms": 74.51829999990878,
+        "spool_read_ms": 14.415600002394058,
+        "source_to_read_ms": 46.055908203125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 24.055908203125
+      }
+    },
+    {
+      "revision": 72,
+      "points": 24000,
+      "receive_source_age_ms": 202.72705078125,
+      "timing": {
+        "map_process_ms": 75.57679999808897,
+        "spool_read_ms": 14.594000000215601,
+        "source_to_read_ms": 81.684326171875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 65.684326171875
+      }
+    },
+    {
+      "revision": 73,
+      "points": 24000,
+      "receive_source_age_ms": 182.6904296875,
+      "timing": {
+        "map_process_ms": 51.63890000039828,
+        "spool_read_ms": 10.83189999917522,
+        "source_to_read_ms": 77.899658203125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 31.899658203125
+      }
+    },
+    {
+      "revision": 74,
+      "points": 24000,
+      "receive_source_age_ms": 122.9384765625,
+      "timing": {
+        "map_process_ms": 36.76130000167177,
+        "spool_read_ms": 11.785899998358218,
+        "source_to_read_ms": 58.732666015625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 18.732666015625
+      }
+    },
+    {
+      "revision": 75,
+      "points": 24000,
+      "receive_source_age_ms": 193.080078125,
+      "timing": {
+        "map_process_ms": 49.888699999428354,
+        "spool_read_ms": 11.702400002832292,
+        "source_to_read_ms": 99.85009765625,
+        "export_queue_ms": 0,
+        "publish_to_read_ms": 59.85009765625
+      }
+    },
+    {
+      "revision": 76,
+      "points": 24000,
+      "receive_source_age_ms": 181.42919921875,
+      "timing": {
+        "map_process_ms": 53.196099997876445,
+        "spool_read_ms": 12.165699998149648,
+        "source_to_read_ms": 96.72119140625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 59.72119140625
+      }
+    },
+    {
+      "revision": 77,
+      "points": 24000,
+      "receive_source_age_ms": 130.8310546875,
+      "timing": {
+        "map_process_ms": 44.97640000045067,
+        "spool_read_ms": 12.576600001921179,
+        "source_to_read_ms": 57.20458984375,
+        "export_queue_ms": 0,
+        "publish_to_read_ms": 23.20458984375
+      }
+    },
+    {
+      "revision": 78,
+      "points": 24000,
+      "receive_source_age_ms": 130.955322265625,
+      "timing": {
+        "map_process_ms": 36.51239999817335,
+        "spool_read_ms": 12.30070000019623,
+        "source_to_read_ms": 62.536376953125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 29.536376953125
+      }
+    },
+    {
+      "revision": 79,
+      "points": 24000,
+      "receive_source_age_ms": 144.3466796875,
+      "timing": {
+        "map_process_ms": 51.88830000042799,
+        "spool_read_ms": 12.609199999133125,
+        "source_to_read_ms": 58.946044921875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 25.946044921875
+      }
+    },
+    {
+      "revision": 80,
+      "points": 24000,
+      "receive_source_age_ms": 173.505859375,
+      "timing": {
+        "map_process_ms": 52.03789999723085,
+        "spool_read_ms": 15.001899999333546,
+        "source_to_read_ms": 77.815185546875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 47.815185546875
+      }
+    },
+    {
+      "revision": 81,
+      "points": 24000,
+      "receive_source_age_ms": 168.574951171875,
+      "timing": {
+        "map_process_ms": 75.57319999978063,
+        "spool_read_ms": 14.23110000177985,
+        "source_to_read_ms": 48.256591796875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 22.256591796875
+      }
+    },
+    {
+      "revision": 82,
+      "points": 24000,
+      "receive_source_age_ms": 213.11572265625,
+      "timing": {
+        "map_process_ms": 76.00790000287816,
+        "spool_read_ms": 14.767600001505343,
+        "source_to_read_ms": 92.897705078125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 67.897705078125
+      }
+    },
+    {
+      "revision": 83,
+      "points": 24000,
+      "receive_source_age_ms": 173.2578125,
+      "timing": {
+        "map_process_ms": 64.01680000271881,
+        "spool_read_ms": 13.73569999850588,
+        "source_to_read_ms": 70.8349609375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 41.8349609375
+      }
+    },
+    {
+      "revision": 84,
+      "points": 24000,
+      "receive_source_age_ms": 197.940673828125,
+      "timing": {
+        "map_process_ms": 64.03709999722196,
+        "spool_read_ms": 13.535800000681775,
+        "source_to_read_ms": 89.798583984375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 63.798583984375
+      }
+    },
+    {
+      "revision": 85,
+      "points": 24000,
+      "receive_source_age_ms": 175.670166015625,
+      "timing": {
+        "map_process_ms": 75.06830000056652,
+        "spool_read_ms": 16.36080000025686,
+        "source_to_read_ms": 50.841796875,
+        "export_queue_ms": 2,
+        "publish_to_read_ms": 23.841796875
+      }
+    },
+    {
+      "revision": 86,
+      "points": 24000,
+      "receive_source_age_ms": 152.969970703125,
+      "timing": {
+        "map_process_ms": 63.594600000214996,
+        "spool_read_ms": 14.131600000837352,
+        "source_to_read_ms": 44.6591796875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 21.6591796875
+      }
+    },
+    {
+      "revision": 87,
+      "points": 24000,
+      "receive_source_age_ms": 188.467529296875,
+      "timing": {
+        "map_process_ms": 73.77849999829778,
+        "spool_read_ms": 14.885000000504078,
+        "source_to_read_ms": 67.626220703125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 47.626220703125
+      }
+    },
+    {
+      "revision": 88,
+      "points": 24000,
+      "receive_source_age_ms": 198.111572265625,
+      "timing": {
+        "map_process_ms": 68.17100000262144,
+        "spool_read_ms": 13.95330000013928,
+        "source_to_read_ms": 84.94970703125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 66.94970703125
+      }
+    },
+    {
+      "revision": 89,
+      "points": 24000,
+      "receive_source_age_ms": 210.453125,
+      "timing": {
+        "map_process_ms": 72.18420000208425,
+        "spool_read_ms": 14.931099998648278,
+        "source_to_read_ms": 91.96484375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 73.96484375
+      }
+    },
+    {
+      "revision": 90,
+      "points": 24000,
+      "receive_source_age_ms": 192.468505859375,
+      "timing": {
+        "map_process_ms": 74.67689999975846,
+        "spool_read_ms": 14.374999998835847,
+        "source_to_read_ms": 71.872314453125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 53.872314453125
+      }
+    },
+    {
+      "revision": 91,
+      "points": 24000,
+      "receive_source_age_ms": 158.141357421875,
+      "timing": {
+        "map_process_ms": 66.7524999989837,
+        "spool_read_ms": 14.750900001672562,
+        "source_to_read_ms": 46.141845703125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 30.141845703125
+      }
+    },
+    {
+      "revision": 92,
+      "points": 24000,
+      "receive_source_age_ms": 209.713623046875,
+      "timing": {
+        "map_process_ms": 70.80049999785842,
+        "spool_read_ms": 15.220699999190401,
+        "source_to_read_ms": 88.127197265625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 48.127197265625
+      }
+    },
+    {
+      "revision": 93,
+      "points": 24000,
+      "receive_source_age_ms": 236.872802734375,
+      "timing": {
+        "map_process_ms": 74.30509999903734,
+        "spool_read_ms": 14.370900000358233,
+        "source_to_read_ms": 117.142822265625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 78.142822265625
+      }
+    },
+    {
+      "revision": 94,
+      "points": 24000,
+      "receive_source_age_ms": 155.02783203125,
+      "timing": {
+        "map_process_ms": 56.99339999773656,
+        "spool_read_ms": 11.661199998343363,
+        "source_to_read_ms": 63.165283203125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 29.165283203125
+      }
+    },
+    {
+      "revision": 95,
+      "points": 24000,
+      "receive_source_age_ms": 179.012939453125,
+      "timing": {
+        "map_process_ms": 52.68380000052275,
+        "spool_read_ms": 14.667899999039946,
+        "source_to_read_ms": 87.493408203125,
+        "export_queue_ms": 0,
+        "publish_to_read_ms": 55.493408203125
+      }
+    },
+    {
+      "revision": 96,
+      "points": 24000,
+      "receive_source_age_ms": 162.138427734375,
+      "timing": {
+        "map_process_ms": 64.15460000062012,
+        "spool_read_ms": 16.235700000834186,
+        "source_to_read_ms": 58.667724609375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 30.667724609375
+      }
+    },
+    {
+      "revision": 97,
+      "points": 24000,
+      "receive_source_age_ms": 174.875732421875,
+      "timing": {
+        "map_process_ms": 47.94369999945047,
+        "spool_read_ms": 14.237100000173086,
+        "source_to_read_ms": 93.877685546875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 68.877685546875
+      }
+    },
+    {
+      "revision": 98,
+      "points": 24000,
+      "receive_source_age_ms": 190.531494140625,
+      "timing": {
+        "map_process_ms": 51.40659999960917,
+        "spool_read_ms": 15.046100001200102,
+        "source_to_read_ms": 100.1416015625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 78.1416015625
+      }
+    },
+    {
+      "revision": 99,
+      "points": 24000,
+      "receive_source_age_ms": 165.56982421875,
+      "timing": {
+        "map_process_ms": 57.661800001369556,
+        "spool_read_ms": 13.575100001617102,
+        "source_to_read_ms": 74.173095703125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 55.173095703125
+      }
+    },
+    {
+      "revision": 100,
+      "points": 24000,
+      "receive_source_age_ms": 152.25048828125,
+      "timing": {
+        "map_process_ms": 63.711200000398094,
+        "spool_read_ms": 16.65369999682298,
+        "source_to_read_ms": 44.20263671875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 28.20263671875
+      }
+    },
+    {
+      "revision": 101,
+      "points": 24000,
+      "receive_source_age_ms": 133.992431640625,
+      "timing": {
+        "map_process_ms": 52.83609999969485,
+        "spool_read_ms": 12.68559999880381,
+        "source_to_read_ms": 48.03271484375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 27.03271484375
+      }
+    },
+    {
+      "revision": 102,
+      "points": 24000,
+      "receive_source_age_ms": 146.763671875,
+      "timing": {
+        "map_process_ms": 40.15869999784627,
+        "spool_read_ms": 14.07390000167652,
+        "source_to_read_ms": 71.595458984375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 51.595458984375
+      }
+    },
+    {
+      "revision": 103,
+      "points": 24000,
+      "receive_source_age_ms": 136.7607421875,
+      "timing": {
+        "map_process_ms": 39.21669999908772,
+        "spool_read_ms": 13.277399997605244,
+        "source_to_read_ms": 63.37841796875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 47.37841796875
+      }
+    },
+    {
+      "revision": 104,
+      "points": 24000,
+      "receive_source_age_ms": 132.0576171875,
+      "timing": {
+        "map_process_ms": 53.41150000094785,
+        "spool_read_ms": 12.133399999584071,
+        "source_to_read_ms": 43.0302734375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 27.0302734375
+      }
+    },
+    {
+      "revision": 105,
+      "points": 24000,
+      "receive_source_age_ms": 158.43994140625,
+      "timing": {
+        "map_process_ms": 46.90869999831193,
+        "spool_read_ms": 16.474800002470147,
+        "source_to_read_ms": 77.890869140625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 61.890869140625
+      }
+    },
+    {
+      "revision": 106,
+      "points": 24000,
+      "receive_source_age_ms": 166.6923828125,
+      "timing": {
+        "map_process_ms": 46.222900000429945,
+        "spool_read_ms": 14.64250000208267,
+        "source_to_read_ms": 81.55126953125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 66.55126953125
+      }
+    },
+    {
+      "revision": 107,
+      "points": 24000,
+      "receive_source_age_ms": 211.924072265625,
+      "timing": {
+        "map_process_ms": 50.457399996957975,
+        "spool_read_ms": 16.160899998794775,
+        "source_to_read_ms": 107.269775390625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 69.269775390625
+      }
+    },
+    {
+      "revision": 108,
+      "points": 24000,
+      "receive_source_age_ms": 209.47265625,
+      "timing": {
+        "map_process_ms": 63.46479999774601,
+        "spool_read_ms": 12.689899998804322,
+        "source_to_read_ms": 99.363525390625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 65.363525390625
+      }
+    },
+    {
+      "revision": 109,
+      "points": 24000,
+      "receive_source_age_ms": 227.58056640625,
+      "timing": {
+        "map_process_ms": 88.30400000078953,
+        "spool_read_ms": 17.73010000033537,
+        "source_to_read_ms": 89.125732421875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 56.125732421875
+      }
+    },
+    {
+      "revision": 110,
+      "points": 24000,
+      "receive_source_age_ms": 235.462890625,
+      "timing": {
+        "map_process_ms": 73.83970000228146,
+        "spool_read_ms": 14.936600000510225,
+        "source_to_read_ms": 110.610595703125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 80.610595703125
+      }
+    },
+    {
+      "revision": 111,
+      "points": 24000,
+      "receive_source_age_ms": 204.178466796875,
+      "timing": {
+        "map_process_ms": 87.21969999896828,
+        "spool_read_ms": 15.325700001994846,
+        "source_to_read_ms": 62.87841796875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 36.87841796875
+      }
+    },
+    {
+      "revision": 112,
+      "points": 24000,
+      "receive_source_age_ms": 219.51220703125,
+      "timing": {
+        "map_process_ms": 82.47649999975692,
+        "spool_read_ms": 14.80739999897196,
+        "source_to_read_ms": 83.1025390625,
+        "export_queue_ms": 0,
+        "publish_to_read_ms": 60.1025390625
+      }
+    },
+    {
+      "revision": 113,
+      "points": 24000,
+      "receive_source_age_ms": 207.17724609375,
+      "timing": {
+        "map_process_ms": 81.49760000014794,
+        "spool_read_ms": 15.879300000960939,
+        "source_to_read_ms": 75.79052734375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 45.79052734375
+      }
+    },
+    {
+      "revision": 114,
+      "points": 24000,
+      "receive_source_age_ms": 208.46728515625,
+      "timing": {
+        "map_process_ms": 80.01590000276337,
+        "spool_read_ms": 16.073900002083974,
+        "source_to_read_ms": 78.190673828125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 49.190673828125
+      }
+    },
+    {
+      "revision": 115,
+      "points": 24000,
+      "receive_source_age_ms": 193.532958984375,
+      "timing": {
+        "map_process_ms": 84.1989000000467,
+        "spool_read_ms": 16.668699998263037,
+        "source_to_read_ms": 60.367919921875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 35.367919921875
+      }
+    },
+    {
+      "revision": 116,
+      "points": 24000,
+      "receive_source_age_ms": 182.09375,
+      "timing": {
+        "map_process_ms": 82.17929999955231,
+        "spool_read_ms": 15.613699997629737,
+        "source_to_read_ms": 52.416259765625,
+        "export_queue_ms": 2,
+        "publish_to_read_ms": 30.416259765625
+      }
+    },
+    {
+      "revision": 117,
+      "points": 24000,
+      "receive_source_age_ms": 201.806640625,
+      "timing": {
+        "map_process_ms": 93.0631999981415,
+        "spool_read_ms": 16.077899999800138,
+        "source_to_read_ms": 56.3994140625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 36.3994140625
+      }
+    },
+    {
+      "revision": 118,
+      "points": 24000,
+      "receive_source_age_ms": 177.998046875,
+      "timing": {
+        "map_process_ms": 76.51439999972354,
+        "spool_read_ms": 15.026999997644452,
+        "source_to_read_ms": 53.714111328125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 34.714111328125
+      }
+    },
+    {
+      "revision": 119,
+      "points": 24000,
+      "receive_source_age_ms": 182.989501953125,
+      "timing": {
+        "map_process_ms": 76.73650000288035,
+        "spool_read_ms": 15.452100000402424,
+        "source_to_read_ms": 56.20849609375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 36.20849609375
+      }
+    },
+    {
+      "revision": 120,
+      "points": 24000,
+      "receive_source_age_ms": 239.56787109375,
+      "timing": {
+        "map_process_ms": 85.06150000175694,
+        "spool_read_ms": 15.14339999994263,
+        "source_to_read_ms": 103.81396484375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 59.81396484375
+      }
+    },
+    {
+      "revision": 121,
+      "points": 24000,
+      "receive_source_age_ms": 235.136474609375,
+      "timing": {
+        "map_process_ms": 77.24840000082622,
+        "spool_read_ms": 17.290599997068057,
+        "source_to_read_ms": 105.326904296875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 64.326904296875
+      }
+    },
+    {
+      "revision": 122,
+      "points": 24000,
+      "receive_source_age_ms": 199.301513671875,
+      "timing": {
+        "map_process_ms": 76.91160000103991,
+        "spool_read_ms": 15.078899999934947,
+        "source_to_read_ms": 68.439208984375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 31.439208984375
+      }
+    },
+    {
+      "revision": 123,
+      "points": 24000,
+      "receive_source_age_ms": 198.796142578125,
+      "timing": {
+        "map_process_ms": 77.72579999800655,
+        "spool_read_ms": 14.696400001412258,
+        "source_to_read_ms": 74.115966796875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 40.115966796875
+      }
+    },
+    {
+      "revision": 124,
+      "points": 24000,
+      "receive_source_age_ms": 209.286376953125,
+      "timing": {
+        "map_process_ms": 69.58720000329777,
+        "spool_read_ms": 14.489699999103323,
+        "source_to_read_ms": 96.897216796875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 65.897216796875
+      }
+    },
+    {
+      "revision": 125,
+      "points": 24000,
+      "receive_source_age_ms": 197.645751953125,
+      "timing": {
+        "map_process_ms": 69.47519999812357,
+        "spool_read_ms": 13.67489999756799,
+        "source_to_read_ms": 88.545654296875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 59.545654296875
+      }
+    },
+    {
+      "revision": 126,
+      "points": 24000,
+      "receive_source_age_ms": 218.409423828125,
+      "timing": {
+        "map_process_ms": 74.31210000140709,
+        "spool_read_ms": 14.430299997911789,
+        "source_to_read_ms": 100.118408203125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 76.118408203125
+      }
+    },
+    {
+      "revision": 127,
+      "points": 24000,
+      "receive_source_age_ms": 204.3310546875,
+      "timing": {
+        "map_process_ms": 70.3880000000936,
+        "spool_read_ms": 16.391599998314632,
+        "source_to_read_ms": 87.894287109375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 66.894287109375
+      }
+    },
+    {
+      "revision": 128,
+      "points": 24000,
+      "receive_source_age_ms": 165.584716796875,
+      "timing": {
+        "map_process_ms": 71.07629999882192,
+        "spool_read_ms": 15.45099999930244,
+        "source_to_read_ms": 46.724365234375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 17.724365234375
+      }
+    },
+    {
+      "revision": 129,
+      "points": 24000,
+      "receive_source_age_ms": 183.393798828125,
+      "timing": {
+        "map_process_ms": 84.0366999982507,
+        "spool_read_ms": 15.845900001295377,
+        "source_to_read_ms": 52.08642578125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 25.08642578125
+      }
+    },
+    {
+      "revision": 130,
+      "points": 24000,
+      "receive_source_age_ms": 223.147216796875,
+      "timing": {
+        "map_process_ms": 75.66949999818462,
+        "spool_read_ms": 15.659499997127568,
+        "source_to_read_ms": 95.26025390625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 69.26025390625
+      }
+    },
+    {
+      "revision": 131,
+      "points": 24000,
+      "receive_source_age_ms": 206.261962890625,
+      "timing": {
+        "map_process_ms": 82.27030000125524,
+        "spool_read_ms": 15.735699998913333,
+        "source_to_read_ms": 74.2822265625,
+        "export_queue_ms": 0,
+        "publish_to_read_ms": 52.2822265625
+      }
+    },
+    {
+      "revision": 132,
+      "points": 24000,
+      "receive_source_age_ms": 206.41650390625,
+      "timing": {
+        "map_process_ms": 79.59819999814499,
+        "spool_read_ms": 15.775500000017928,
+        "source_to_read_ms": 79.52001953125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 58.52001953125
+      }
+    },
+    {
+      "revision": 133,
+      "points": 24000,
+      "receive_source_age_ms": 189.859375,
+      "timing": {
+        "map_process_ms": 74.26940000004834,
+        "spool_read_ms": 15.91990000088117,
+        "source_to_read_ms": 70.7216796875,
+        "export_queue_ms": 2,
+        "publish_to_read_ms": 50.7216796875
+      }
+    },
+    {
+      "revision": 134,
+      "points": 24000,
+      "receive_source_age_ms": 198.14111328125,
+      "timing": {
+        "map_process_ms": 75.37550000051851,
+        "spool_read_ms": 15.73179999832064,
+        "source_to_read_ms": 75.1181640625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 55.1181640625
+      }
+    },
+    {
+      "revision": 135,
+      "points": 24000,
+      "receive_source_age_ms": 218.41015625,
+      "timing": {
+        "map_process_ms": 72.06560000122408,
+        "spool_read_ms": 16.402399996877648,
+        "source_to_read_ms": 98.1162109375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 44.1162109375
+      }
+    },
+    {
+      "revision": 136,
+      "points": 24000,
+      "receive_source_age_ms": 233.900634765625,
+      "timing": {
+        "map_process_ms": 86.32759999818518,
+        "spool_read_ms": 16.00259999759146,
+        "source_to_read_ms": 94.88671875,
+        "export_queue_ms": 0,
+        "publish_to_read_ms": 55.88671875
+      }
+    },
+    {
+      "revision": 137,
+      "points": 24000,
+      "receive_source_age_ms": 232.49755859375,
+      "timing": {
+        "map_process_ms": 79.3852999995579,
+        "spool_read_ms": 16.54469999994035,
+        "source_to_read_ms": 102.802978515625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 66.802978515625
+      }
+    },
+    {
+      "revision": 138,
+      "points": 24000,
+      "receive_source_age_ms": 197.599365234375,
+      "timing": {
+        "map_process_ms": 80.30549999966752,
+        "spool_read_ms": 15.950799999700394,
+        "source_to_read_ms": 67.34228515625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 34.34228515625
+      }
+    },
+    {
+      "revision": 139,
+      "points": 24000,
+      "receive_source_age_ms": 197.89208984375,
+      "timing": {
+        "map_process_ms": 76.12299999891547,
+        "spool_read_ms": 16.161499999725493,
+        "source_to_read_ms": 74.812744140625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 43.812744140625
+      }
+    },
+    {
+      "revision": 140,
+      "points": 24000,
+      "receive_source_age_ms": 213.447998046875,
+      "timing": {
+        "map_process_ms": 81.13290000255802,
+        "spool_read_ms": 15.976900001987815,
+        "source_to_read_ms": 81.714599609375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 55.714599609375
+      }
+    },
+    {
+      "revision": 141,
+      "points": 24000,
+      "receive_source_age_ms": 187.980712890625,
+      "timing": {
+        "map_process_ms": 75.72919999802252,
+        "spool_read_ms": 16.18640000015148,
+        "source_to_read_ms": 64.530029296875,
+        "export_queue_ms": 2,
+        "publish_to_read_ms": 39.530029296875
+      }
+    },
+    {
+      "revision": 142,
+      "points": 24000,
+      "receive_source_age_ms": 172.892578125,
+      "timing": {
+        "map_process_ms": 76.7223999973794,
+        "spool_read_ms": 15.838800001802156,
+        "source_to_read_ms": 48.871337890625,
+        "export_queue_ms": 0,
+        "publish_to_read_ms": 17.871337890625
+      }
+    },
+    {
+      "revision": 143,
+      "points": 24000,
+      "receive_source_age_ms": 237.187744140625,
+      "timing": {
+        "map_process_ms": 68.40839999858872,
+        "spool_read_ms": 16.606799999863142,
+        "source_to_read_ms": 97.211669921875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 68.211669921875
+      }
+    },
+    {
+      "revision": 144,
+      "points": 24000,
+      "receive_source_age_ms": 213.631103515625,
+      "timing": {
+        "map_process_ms": 74.0425999974832,
+        "spool_read_ms": 16.228199998295167,
+        "source_to_read_ms": 87.786376953125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 61.786376953125
+      }
+    },
+    {
+      "revision": 145,
+      "points": 24000,
+      "receive_source_age_ms": 207.97021484375,
+      "timing": {
+        "map_process_ms": 69.91159999961383,
+        "spool_read_ms": 15.00559999840334,
+        "source_to_read_ms": 91.427001953125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 68.427001953125
+      }
+    },
+    {
+      "revision": 146,
+      "points": 24000,
+      "receive_source_age_ms": 198.163330078125,
+      "timing": {
+        "map_process_ms": 74.41620000099647,
+        "spool_read_ms": 16.018099999200786,
+        "source_to_read_ms": 76.876220703125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 54.876220703125
+      }
+    },
+    {
+      "revision": 147,
+      "points": 24000,
+      "receive_source_age_ms": 201.27978515625,
+      "timing": {
+        "map_process_ms": 76.07979999738745,
+        "spool_read_ms": 15.88889999766252,
+        "source_to_read_ms": 79.549072265625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 59.549072265625
+      }
+    },
+    {
+      "revision": 148,
+      "points": 24000,
+      "receive_source_age_ms": 198.175048828125,
+      "timing": {
+        "map_process_ms": 86.6602000023704,
+        "spool_read_ms": 17.4369000014849,
+        "source_to_read_ms": 64.238037109375,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 42.238037109375
+      }
+    },
+    {
+      "revision": 149,
+      "points": 24000,
+      "receive_source_age_ms": 228.521240234375,
+      "timing": {
+        "map_process_ms": 73.50199999928009,
+        "spool_read_ms": 15.690799998992588,
+        "source_to_read_ms": 101.33447265625,
+        "export_queue_ms": 2,
+        "publish_to_read_ms": 48.33447265625
+      }
+    },
+    {
+      "revision": 150,
+      "points": 24000,
+      "receive_source_age_ms": 209.019775390625,
+      "timing": {
+        "map_process_ms": 77.60549999875366,
+        "spool_read_ms": 15.895699998509372,
+        "source_to_read_ms": 82.888916015625,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 43.888916015625
+      }
+    },
+    {
+      "revision": 151,
+      "points": 24000,
+      "receive_source_age_ms": 228.827392578125,
+      "timing": {
+        "map_process_ms": 92.40910000153235,
+        "spool_read_ms": 15.970200001902413,
+        "source_to_read_ms": 86.29248046875,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 48.29248046875
+      }
+    },
+    {
+      "revision": 152,
+      "points": 24000,
+      "receive_source_age_ms": 252.506103515625,
+      "timing": {
+        "map_process_ms": 109.62790000121458,
+        "spool_read_ms": 18.256100000144215,
+        "source_to_read_ms": 90.688720703125,
+        "export_queue_ms": 1,
+        "publish_to_read_ms": 56.688720703125
+      }
+    }
+  ]
+}
