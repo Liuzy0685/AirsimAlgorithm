@@ -191,3 +191,99 @@ def test_lagging_landed_flag_never_hides_bad_new_ground_event(recovery,bad):
     result=e.make(timeout_s=5.,ground_reference=refs).run()
     assert not result['cleanup_verified']
     assert not any(c[0]=='arm' for c in e.c.calls)
+
+
+def startup_refs(e,monkeypatch):
+    from control.ground_reference import capture_ground_reference
+    e.p.map=NS(revision='map-r1')
+    identity=dict(port=41451,pid=123,process_start_filetime=456)
+    monkeypatch.setattr('control.local_simulator_identity.local_simulator_identity',lambda:dict(identity))
+    col=NS(has_collided=True,time_stamp=1,object_name='Ground_5',normal=vec(0.,0.,-1.),penetration_depth=0.)
+    return {n:capture_ground_reference(e.p,n,dict(landed_state=0,sim_timestamp_ns=99,
+        position_ned_m=[0.,e.p.settings['Vehicles'][n]['Y'],1.1],velocity_ned_mps=[0.,0.,0.]),
+        col,simulator_identity=identity) for n in e.p.names}
+
+
+def preexisting_lagging_ground(e,pulse=False):
+    e.c.landed={n:0 for n in e.p.names}
+    get_state=e.c.getMultirotorState
+    def state(**kw):
+        s=get_state(**kw);s.landed_state=1;return s
+    def col(**kw):return NS(has_collided=pulse,time_stamp=2,object_name='Ground',normal=vec(0.,0.,-1.),penetration_depth=0.)
+    e.c.getMultirotorState=state;e.c.simGetCollisionInfo=col
+
+
+@pytest.mark.parametrize('pulse',[True,False])
+def test_preexisting_touchdown_uses_original_preflight_history_without_seeding_worker_baseline(recovery,monkeypatch,pulse):
+    e=recovery;refs=startup_refs(e,monkeypatch);preexisting_lagging_ground(e,pulse)
+    worker=e.make(timeout_s=5.,ground_reference=refs);result=worker.run()
+    assert result['cleanup_verified'],result
+    assert worker.baselines=={n:2 for n in e.p.names}  # takeover baseline was not rewritten to preflight1
+    assert all(v['landing_confirmation']=='verified_ground_contact' for v in result['vehicle_results'].values())
+    assert any(r['historical_contact'] and r['confirmed'] for r in result['observation_trace'])
+    assert all(('arm',n,False) in e.c.calls and ('api',n,False) in e.c.calls for n in e.p.names)
+
+
+@pytest.mark.parametrize('bad',['missing_history','unknown_identity','new_process','reused_pid','profile','reference_ahead',
+                              'normal','depth','height','speed','frozen'])
+def test_preexisting_sdk_lag_never_cleans_up_without_all_evidence(recovery,monkeypatch,bad):
+    e=recovery;refs=startup_refs(e,monkeypatch);preexisting_lagging_ground(e)
+    if bad=='missing_history':refs={n:{k:v for k,v in r.items() if not k.startswith('reference_') and not k.startswith('collision_')} for n,r in refs.items()}
+    if bad=='unknown_identity':
+        for r in refs.values():r['reference_simulator_identity']=None
+    if bad=='new_process':monkeypatch.setattr('control.local_simulator_identity.local_simulator_identity',lambda:dict(port=41451,pid=999,process_start_filetime=456))
+    if bad=='reused_pid':monkeypatch.setattr('control.local_simulator_identity.local_simulator_identity',lambda:dict(port=41451,pid=123,process_start_filetime=999))
+    if bad=='profile':e.p.map.revision='different-map'
+    if bad=='reference_ahead':
+        for r in refs.values():r['sim_timestamp_ns']=10000
+    if bad in ('normal','depth'):
+        original=e.c.simGetCollisionInfo
+        def col(**kw):
+            value=original(**kw)
+            if bad=='normal':value.normal=vec(1.,0.,0.)
+            else:value.penetration_depth=.021
+            return value
+        e.c.simGetCollisionInfo=col
+    if bad=='height':
+        for r in refs.values():r['position_ned_m'][2]=2.
+    if bad=='speed':
+        original=e.c.getMultirotorState
+        def state(**kw):s=original(**kw);s.kinematics_estimated.linear_velocity=vec(0.,0.,.06);return s
+        e.c.getMultirotorState=state
+    if bad=='frozen':e.c.freeze=True
+    result=e.make(timeout_s=5.,ground_reference=refs).run()
+    assert not result['cleanup_verified'],bad
+    assert not any(c[0]=='arm' or c[0]=='api' and c[2] is False for c in e.c.calls)
+
+
+def test_latched_wall_without_collision_pulse_is_rejected_before_api_write(recovery):
+    e=recovery;e.c.collision='Wall';original=e.c.simGetCollisionInfo
+    def col(**kw):value=original(**kw);value.has_collided=False;return value
+    e.c.simGetCollisionInfo=col
+    assert 'recovery_collision' in e.make().run()['reason']
+    assert not e.c.calls
+
+
+def test_new_wall_during_historical_recovery_cancels_landing(recovery,monkeypatch):
+    e=recovery;refs=startup_refs(e,monkeypatch);preexisting_lagging_ground(e);original=e.c.simGetCollisionInfo
+    def col(vehicle_name):
+        value=original(vehicle_name=vehicle_name)
+        if ('land',vehicle_name) in e.c.calls:value.time_stamp=3;value.object_name='Wall'
+        return value
+    e.c.simGetCollisionInfo=col
+    result=e.make(timeout_s=5.,ground_reference=refs).run()
+    assert not result['cleanup_verified']
+    assert ('cancel','Drone1') in e.c.calls
+    assert not any(c[0]=='arm' or c[0]=='api' and c[2] is False for c in e.c.calls)
+
+
+def test_regressed_collision_timestamp_cannot_be_rebased(recovery):
+    e=recovery;reads={n:0 for n in e.p.names}
+    def col(vehicle_name):
+        reads[vehicle_name]+=1
+        return NS(has_collided=False,time_stamp=2 if reads[vehicle_name]==1 else 1,
+                  object_name='Ground_5',normal=vec(0.,0.,-1.),penetration_depth=0.)
+    e.c.simGetCollisionInfo=col
+    result=e.make().run()
+    assert 'collision_timestamp_regressed' in result['reason']
+    assert not e.c.calls

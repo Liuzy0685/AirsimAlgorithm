@@ -292,7 +292,7 @@ class MissionManager:
             self._event(m)
             config = copy.deepcopy(m['config'])
         try:
-            self.validate(dict(config, request_id=rid))  # fresh physical checks, never trust an earlier preflight
+            checked=self.validate(dict(config, request_id=rid))  # fresh physical checks, never trust an earlier preflight
             with self.lock:
                 if m['state'] == 'STOPPING':
                     m['state'], m['reason'] = 'STOPPED', 'cancelled_before_launch'
@@ -301,6 +301,8 @@ class MissionManager:
                     return response
                 directory = self.directory / mid
                 directory.mkdir(exist_ok=False)
+                m['_ground_reference']=copy.deepcopy(checked['actual_start'])
+                self._event(m)  # Persist launch-time evidence before the child can take control.
                 proc = self.backend.launch(copy.deepcopy(m), directory, self.url)
                 self.processes[mid] = proc
                 m['process_id'] = proc.pid

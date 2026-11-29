@@ -1,0 +1,43 @@
+{
+  "baseline": "cd1156d1ff9fa6832b658844014a5ee0979405e9",
+  "validation": "offline_only_no_flight",
+  "sources": {
+    "control/ground_reference.py": "9a0c5ae34fb78561110d7285745695e886ba5e7154c62e3d34e448c8ca303961",
+    "control/local_simulator_identity.py": "f519d6ccf205ba7ff04e43b5c487d602b6c685b4cf2328aa32eea66af5b8cf3a",
+    "control/recovery_landing.py": "47f6d595c92353e4e78c08cbb3c3d3d14bb7bb99e250c0013607b8dcbd58158a",
+    "coordination/operator_manager.py": "cde17b9c6f93a711192453074eebf4723ef1d2d233b7915bea93ea8e87a5adf4",
+    "coordination/operator_runtime.py": "bbde341d8f5a4d9d3292cb9a454655602758f2a946a2ef8f88287719efc050ef",
+    "tests/test_ground_reference.py": "6c8197a9222ad634a8932f5f0630f755cbedb69fb1730212e6ce9ae0d9488f35",
+    "tests/test_recovery_landing.py": "c8122ea1d9e9b42df7298d8f18c045de7d50b4603c72ef52674713ef6a11f366",
+    "tests/test_operator_api.py": "c8c081d6a5b00e3cb1bff86ab23c6759987156aed8bc787e5195aaf9d128bd14"
+  },
+  "reports": {
+    "regression.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "108",
+      "time": "3.705",
+      "timestamp": "2026-11-29T23:05:40.737074+08:00",
+      "hostname": "LAPTOP-MFA1PPBQ"
+    },
+    "full_regression.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "1917",
+      "time": "262.168",
+      "timestamp": "2026-11-29T23:06:25.745826+08:00",
+      "hostname": "LAPTOP-MFA1PPBQ"
+    }
+  },
+  "files": {
+    ".gitattributes": "e97602ab9cac70102245345c5ab0fc9830df8b17f1072b188265a662a3a547ae",
+    "full_regression.xml": "68d225737ce987a1cc80df2975ba43a83caa46169a474adb94f00d783717ed70",
+    "README.md": "e6a9e38d3949979eff87edf2cf134f3ac07f00bf7963c210a391d30cd0d4871c",
+    "regression.xml": "a4621a3fbf61f82cc363a7bde88b21840c370e33da36bd03d755c640007d8ba9",
+    "source.zip": "b4b2711faaf12fc1398fc3c514cc67d72ac181e3789975598ded596a0c33a7f4"
+  }
+}

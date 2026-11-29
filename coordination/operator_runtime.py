@@ -31,6 +31,9 @@ class OperatorProfile:
         self.formation_path = Path(formation_config).resolve()
         self.map_path = Path(map_manifest).resolve()
         self.settings = read_json(self.settings_path)
+        require(type(self.settings.get('ApiServerPort',41451)) is int
+                and self.settings.get('ApiServerPort',41451)==41451,
+                'unsupported_profile','Operator v1 uses the local AirSim SDK endpoint on port41451')
         self.swarm, self.service = load_config(swarm_config)
         self.swarm = copy.deepcopy(self.swarm)
         require(not self.swarm.get('navigation', {}).get('independent_goals', False),
@@ -130,27 +133,40 @@ class AirSimPreflight:
             verify_map(p, client)
             tf = CoordinateTransformer.from_settings_json(str(p.settings_path), p.names)
             require(tf.validate(client).validated, 'coordinate_validation_failed', 'Coordinate validation failed', 409)
-            first = {n: client.getMultirotorState(vehicle_name=n).timestamp for n in p.names}
+            from control.ground_reference import capture_ground_reference
+            from control.local_simulator_identity import local_simulator_identity
+            identity=local_simulator_identity()  # These SDK clients use local port41451.
+            def observe_ground(n):
+                raw=client.getMultirotorState(vehicle_name=n)
+                kin=raw.kinematics_estimated
+                pos=tf.to_common_ned(n,[kin.position.x_val,kin.position.y_val,kin.position.z_val])
+                vel=[kin.linear_velocity.x_val,kin.linear_velocity.y_val,kin.linear_velocity.z_val]
+                require(type(raw.timestamp) is int and raw.timestamp>0 and raw.landed_state==0
+                        and math.dist(vel,[0,0,0])<.05 and client.isApiControlEnabled(vehicle_name=n) is False,
+                        'vehicle_not_released',f'{n} must be landed, stationary and API released',409)
+                state=dict(position_ned_m=pos,velocity_ned_mps=vel,
+                    yaw_rad=airsim.to_eularian_angles(kin.orientation)[2],
+                    sim_timestamp_ns=raw.timestamp,landed_state=raw.landed_state)
+                try:return raw,capture_ground_reference(p,n,state,client.simGetCollisionInfo(vehicle_name=n),simulator_identity=identity)
+                except ValueError as exc:raise OperatorError('preflight_ground_collision',str(exc),409) from exc
+            first = {n:observe_ground(n)[1] for n in p.names}
             time.sleep(.12)
             states = {}
             for n in p.names:
-                raw = client.getMultirotorState(vehicle_name=n)
-                kin = raw.kinematics_estimated
-                pos = tf.to_common_ned(n, [kin.position.x_val, kin.position.y_val, kin.position.z_val])
-                vel = [kin.linear_velocity.x_val, kin.linear_velocity.y_val, kin.linear_velocity.z_val]
-                require(raw.timestamp > first[n], 'state_not_advancing', 'Simulator timestamps are not advancing', 409)
-                require(raw.landed_state == 0 and math.dist(vel, [0, 0, 0]) < .05
-                        and not client.isApiControlEnabled(vehicle_name=n),
-                        'vehicle_not_released', f'{n} must be landed, stationary and API released', 409)
+                raw,state=observe_ground(n)
+                require(raw.timestamp > first[n]['sim_timestamp_ns'], 'state_not_advancing', 'Simulator timestamps are not advancing', 409)
+                require(state['collision_timestamp_ns']==first[n]['collision_timestamp_ns']
+                        and state['collision_object_name']==first[n]['collision_object_name'],
+                        'preflight_new_collision','Ground collision changed during preflight',409)
                 require(p.service.allow_legacy_readiness or (vars(raw).get('ready') is True
                         and vars(raw).get('can_arm') is True), 'vehicle_not_ready', f'{n} is not ready', 409)
-                require(all(math.isfinite(v) for v in (*pos, *vel)), 'invalid_state', 'Nonfinite state', 409)
-                states[n] = dict(position_ned_m=pos, velocity_ned_mps=vel,
-                                 yaw_rad=airsim.to_eularian_angles(kin.orientation)[2],
-                                 sim_timestamp_ns=raw.timestamp, landed_state=raw.landed_state)
+                require(math.isfinite(state['yaw_rad']),'invalid_state','Nonfinite heading',409)
+                states[n] = state
             for a, b in itertools.combinations(p.names, 2):
                 require(math.dist(states[a]['position_ned_m'], states[b]['position_ned_m']) > p.safety_distance,
                         'initial_separation', 'Initial fleet separation is insufficient', 409)
+            require(identity==local_simulator_identity(),'preflight_simulator_changed',
+                    'Simulator listener changed during preflight',409)
             # Existing A/controller processes must not be displaced by a new job.
             try:
                 with socket.create_connection((p.service.host, p.service.port), timeout=.2):
