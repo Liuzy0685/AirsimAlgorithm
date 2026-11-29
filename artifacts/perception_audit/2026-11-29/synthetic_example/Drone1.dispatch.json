@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "vehicle": "Drone1",
+  "total": 4,
+  "retained": 4,
+  "overwritten": 0,
+  "invalid_contexts": 0,
+  "summary": {
+    "rpc_submit_ms": {
+      "count": 4,
+      "median": 0.9999999999994458,
+      "p95": 0.9999999999994458,
+      "minimum": 0.9999999999994458,
+      "maximum": 0.9999999999994458
+    },
+    "lidar_request_age_ms": {
+      "count": 4,
+      "median": 225.0000000000005,
+      "p95": 470.00000000000006,
+      "minimum": 99.99999999999964,
+      "maximum": 500.0
+    },
+    "lidar_receive_age_ms": {
+      "count": 4,
+      "median": 215.00000000000074,
+      "p95": 460.0000000000003,
+      "minimum": 89.99999999999986,
+      "maximum": 490.0000000000002
+    },
+    "state_age_ms": {
+      "count": 4,
+      "median": 19.999999999999574,
+      "p95": 19.999999999999574,
+      "minimum": 19.999999999999574,
+      "maximum": 19.999999999999574
+    },
+    "command_duration_ms": {
+      "count": 4,
+      "median": 100.0,
+      "p95": 100.0,
+      "minimum": 80.0,
+      "maximum": 100.0
+    },
+    "budget_after_duration_ms": {
+      "count": 4,
+      "median": 274.9999999999991,
+      "p95": 392.4999999999999,
+      "minimum": 19.999999999999645,
+      "maximum": 400.0
+    }
+  },
+  "samples": [
+    [
+      10.15,
+      0.9999999999994458,
+      150.00000000000034,
+      140.00000000000057,
+      19.999999999999574,
+      100.0,
+      349.9999999999993,
+      "1",
+      "client_submit_returned"
+    ],
+    [
+      10.5,
+      0.9999999999994458,
+      500.0,
+      490.0000000000002,
+      19.999999999999574,
+      80.0,
+      19.999999999999645,
+      "1",
+      "client_submit_returned"
+    ],
+    [
+      10.9,
+      0.9999999999994458,
+      300.0000000000007,
+      290.0000000000009,
+      19.999999999999574,
+      100.0,
+      199.99999999999892,
+      "2",
+      "client_submit_returned"
+    ],
+    [
+      11.0,
+      0.9999999999994458,
+      99.99999999999964,
+      89.99999999999986,
+      19.999999999999574,
+      100.0,
+      400.0,
+      "99",
+      "client_submit_returned"
+    ]
+  ],
+  "sample_columns": [
+    "client_call_monotonic_s",
+    "rpc_submit_ms",
+    "lidar_request_age_ms",
+    "lidar_receive_age_ms",
+    "state_age_ms",
+    "command_duration_ms",
+    "budget_after_duration_ms",
+    "scan_timestamp_ns",
+    "outcome"
+  ],
+  "scope": "client RPC invocation boundary, not server acknowledgement or actuator execution",
+  "server_acknowledged": false
+}

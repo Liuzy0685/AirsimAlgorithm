@@ -187,11 +187,14 @@ class PerceptionWorker:
         clock=time.monotonic,
         points_per_second: float = 150000.0,
         horizontal_fov_deg: Tuple[float, float] = (-180.0, 180.0),
+        audit=None,
     ) -> None:
         self._lidar = lidar_reader
         self._perceive = perceive_fn
         self._poll_interval_s = 1.0 / max(0.1, float(poll_hz))
         self._clock = clock
+        self._audit = audit
+        self._audit_saved = False
         self._lock = threading.Lock()
         self._latest: Optional[PerceptionSnapshot] = None
         self._thread: Optional[threading.Thread] = None
@@ -281,7 +284,16 @@ class PerceptionWorker:
         self._running = False
         if self._thread is not None:
             self._thread.join(timeout=2.0)
+            if self._thread.is_alive():
+                logger.warning('perception_worker_shutdown_unverified: worker has not stopped; audit not saved')
+                return
             self._thread = None
+        if self._audit is not None and not self._audit_saved:
+            try:
+                self._audit.save()
+                self._audit_saved = True
+            except Exception as exc:
+                logger.warning('perception_audit_save_failed: %s',type(exc).__name__)
 
     # ── worker thread ──
 
@@ -295,6 +307,10 @@ class PerceptionWorker:
         # repaid, and never tight-loop caught up.
         while self._running:
             snap = None
+            lf = None
+            _audit_reader = _audit_raw = _audit_processing = None
+            _audit_replaced = False
+            _audit_error = None
             _loop_mono = self._clock()
             if self._last_loop_mono is not None:
                 self.loop_gap_ms = (_loop_mono - self._last_loop_mono) * 1000.0
@@ -306,6 +322,8 @@ class PerceptionWorker:
             try:
                 _rpc_t0 = time.perf_counter()
                 lf = self._lidar.read()
+                if self._audit is not None:
+                    _audit_reader = self._clock()
                 with self._lock:
                     previous=getattr(self,'_latest_raw',None)
                     stamp=getattr(lf,'raw_timestamp_ns',None)
@@ -314,8 +332,11 @@ class PerceptionWorker:
                             or type(stamp) is not int or type(previous_stamp) is not int
                             or stamp>previous_stamp):
                         self._latest_raw=lf
+                        _audit_replaced = True
                 self.lidar_rpc_ms = (time.perf_counter() - _rpc_t0) * 1000.0
                 received = self._clock()
+                if self._audit is not None:
+                    _audit_raw = received
                 # Phase C6-R: classify whether this RPC returned a NEW LiDAR
                 # timestamp (rpc_calls_since_change == 0 on the reader) or a
                 # repeat of the previous scan.  Discriminates "AirSim scan
@@ -345,6 +366,8 @@ class PerceptionWorker:
                     )
                 _proc_t0 = time.perf_counter()
                 fr, dd, rays = self._perceive(lf)
+                if self._audit is not None:
+                    _audit_processing = self._clock()
                 self.processing_ms = (time.perf_counter() - _proc_t0) * 1000.0
                 _stale = getattr(self._lidar, "consecutive_stale_count", 0)
                 if not isinstance(_stale, (int, float)):
@@ -393,6 +416,7 @@ class PerceptionWorker:
                 else:
                     self._rpc_window_same_ts += 1
             except Exception as exc:  # noqa: BLE001
+                _audit_error = type(exc).__name__
                 self.error_count += 1
                 logger.warning("perception_worker_error: %s", exc)
             if snap is not None:
@@ -400,6 +424,14 @@ class PerceptionWorker:
                 with self._lock:
                     self._latest = snap
                 self.publish_ms = (time.perf_counter() - _pub_t0) * 1000.0
+            if self._audit is not None:
+                try:
+                    self._audit.record(lf,loop_started=_loop_mono,reader_returned=_audit_reader,
+                        raw_published=_audit_raw,processing_done=_audit_processing,finished=self._clock(),
+                        raw_replaced=_audit_replaced,error=_audit_error)
+                except Exception:
+                    # Optional diagnostics must not interrupt sensor polling.
+                    logger.warning('perception_audit_record_failed')
             # Observation-only timing (sec 16): emit ~1 Hz so a long AirSim RPC
             # (lidar_rpc_ms high) is distinguishable from thread starvation
             # (loop_gap_ms high with lidar_rpc_ms low).
@@ -4322,8 +4354,10 @@ class AutomaticMode:
             _perc_adapter = self._adapter.clone_readonly()
             _perc_adapter.connect()
             _perc_lidar = LidarReader(_perc_adapter)
+            from control.perception_audit import optional_perception_audit
             self._perception_worker = PerceptionWorker(
                 _perc_lidar, _perceive, poll_hz=self._perception_poll_hz,
+                audit=optional_perception_audit(self._vn),
             )
             self._perception_worker.start()
             logger.info(

@@ -1,0 +1,11 @@
+{
+  ".gitattributes": "ffe82f3c5b968ed009c2577fa38f32c83be167799ee565d40a18e3440c57b342",
+  "full_regression.xml": "8ee0bbcc9e0651f86e48bc701549309be92c90e33b728fa12882afb9b0469620",
+  "make_synthetic_example.py": "bfe57f2e4604d7932df1d2ed6dee1e311b02835fcd43c4036a42f12aa33a4451",
+  "provenance.json": "65d33a648c00d8de6f3b000206b2dbe4b99d0e72ab99dffecf4c5600f56eebd0",
+  "README.md": "122e070eca9fc4e63c99ae639cb9612c528afd8f54df6f9431e2c07dfcc2de03",
+  "synthetic_example/Drone1.dispatch.json": "59c5a5f8ec61775e0959e46f79a97c2453ee801a5910101296f31c215c9d7e1b",
+  "synthetic_example/Drone1.perception.json": "6a5a898ba33fa703b7c128b8d69f590290074e27e0de19a74b57558690b664c0",
+  "synthetic_example/synthetic_correlation.json": "8a5405aeeaac182b879fd200e2aa414fa9828d6a6bc4d9b7f36d085e142482fb",
+  "synthetic_example/SYNTHETIC_EXAMPLE.json": "810368dc71a14f5b84ee7f24301ddd5aad48077c9c8acfacc6cf3caa24557c60"
+}

@@ -1,0 +1,6 @@
+{
+  "evidence": "deterministic synthetic test fixture only; not measured or live flight",
+  "expected_matched": 3,
+  "expected_unmatched": 1,
+  "flight_authorized": false
+}
