@@ -120,7 +120,7 @@ class StateProviderTests(unittest.TestCase):
         self.assertIsNone(p.get_vehicle_state("Drone1"))
 
     def test_frozen_and_regressed_samples_fail_closed(self):
-        for samples, calls in (([state(2)] * 6, 6),
+        for samples, calls in (([state(2)] * 8, 8),
                                ([state(2), state(1)], 2),
                                ([state(2), state(2), state(1)], 3)):
             with self.subTest(samples=samples):
@@ -190,13 +190,13 @@ class StateProviderTests(unittest.TestCase):
 
     def test_frozen_reads_are_paced_and_bounded(self):
         clock = Clock()
-        reader = SequenceReader([state(1)] * 6, clock=clock)
+        reader = SequenceReader([state(1)] * 8, clock=clock)
         p, _ = provider(1, readers={"Drone1": reader}, clock=clock)
         p.get_snapshot()
         result = p.get_snapshot()
         self.assertFalse(result.collection_complete)
-        self.assertEqual(reader.calls, 6)
-        self.assertAlmostEqual(result.collection_duration, .075)
+        self.assertEqual(reader.calls, 8)
+        self.assertAlmostEqual(result.collection_duration, .315)
         self.assertEqual(p._last_raw_timestamp['Drone1'], 1)
         self.assertIsNone(p.get_vehicle_state('Drone1'))
 
@@ -210,6 +210,25 @@ class StateProviderTests(unittest.TestCase):
         self.assertFalse(result.collection_complete)
         self.assertEqual(reader.calls, 2)
         self.assertIn('did not advance', result.errors['Drone1'])
+
+    def test_five_vehicle_tick_pause_can_recover_inside_original_budget(self):
+        clock=Clock()
+        readers={'Drone1':SequenceReader([state(1)]*6+[state(2)],clock=clock)}
+        readers.update({f'Drone{i}':SequenceReader([state(1),state(2)],clock=clock) for i in range(2,6)})
+        p,_=provider(5,readers=readers,clock=clock,max_age_s=.6)
+        p.get_snapshot();result=p.get_snapshot()
+        self.assertTrue(result.collection_complete)
+        self.assertAlmostEqual(result.collection_duration,.155)
+        self.assertEqual(set(result.states),set(readers))
+        self.assertTrue(all(s.timestamp==2 for s in result.states.values()))
+
+    def test_six_reads_still_stop_at_original_short_collection_budget(self):
+        clock=Clock();reader=SequenceReader([state(1)]*8,clock=clock)
+        p,_=provider(1,readers={'Drone1':reader},clock=clock,max_age_s=.1)
+        p.get_snapshot();result=p.get_snapshot()
+        self.assertFalse(result.collection_complete)
+        self.assertAlmostEqual(result.collection_duration,.075)
+        self.assertEqual(reader.calls,6)
 
     def test_existing_state_reader_adapter(self):
         def vec(values):

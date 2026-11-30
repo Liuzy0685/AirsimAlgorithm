@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import math
 import time
+import logging
 from dataclasses import dataclass, field
 from typing import Callable, Mapping
 
@@ -147,10 +148,11 @@ class StateProvider:
                 self._validate_local(local)
                 previous = self._last_raw_timestamp.get(name, -1)
                 # Immediate re-reads can hit the same simulator tick. Allow at
-                # most four paced real reads (75 ms total scheduled waiting),
+                # most six paced real reads (315 ms total scheduled waiting),
                 # always inside the original collection deadline. Cached samples
                 # and repeated timestamps never acquire a new receipt time.
-                for delay_s in (.005, .01, .02, .04):
+                retry_count=0
+                for delay_s in (.005, .01, .02, .04, .08, .16):
                     if local.timestamp != previous:
                         break
                     remaining = self._max_age_s - (self._clock() - started)
@@ -160,11 +162,15 @@ class StateProvider:
                     if self._clock() - started >= self._max_age_s:
                         break
                     local = reader.read()
+                    retry_count+=1
                     read_at = self._clock()
                     durations[name] = read_at - read_started
                     self._validate_local(local)
                     if read_at - started >= self._max_age_s:
                         raise ValueError("state retry exceeded collection budget")
+                if retry_count:
+                    logging.getLogger('state_provider').info('state_duplicate_retry vehicle=%s retries=%d advanced=%s read_duration_s=%.6f collection_age_s=%.6f limit_s=%.3f',
+                        name,retry_count,local.timestamp>previous,durations[name],self._clock()-started,self._max_age_s)
                 if local.timestamp <= self._last_raw_timestamp.get(name, -1):
                     raise ValueError("AirSim timestamp did not advance")
                 world = copy.deepcopy(local)

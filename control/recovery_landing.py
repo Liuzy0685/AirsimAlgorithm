@@ -34,7 +34,7 @@ class _NoVelocityDispatcher:
 
 class RecoveryLanding:
     def __init__(self, profile, client, *, clock=time.monotonic, sleep=time.sleep,
-                 lock_acquire=None, lock_release=None, timeout_s=30., ground_reference=None,
+                 lock_acquire=None, lock_release=None, timeout_s=90., ground_reference=None,
                  task_id=None,lifecycle_histories=None,journal_directory=None):
         from flight_modes.shared_flight_session import SharedFlightSession
         self.profile, self.raw, self.clock, self.sleep = profile, client, clock, sleep
