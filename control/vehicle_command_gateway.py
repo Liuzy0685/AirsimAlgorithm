@@ -202,6 +202,7 @@ class GatewayFlightClient:
         self.motion_audit_context = None
         self.dispatch_audit = None
         self.final_motion_guard = None
+        self.lifecycle_journal = None
 
     def __getattr__(self, name):
         if name in self._FLIGHT:
@@ -236,7 +237,20 @@ class GatewayFlightClient:
                 if denied:
                     raise PermissionError(denied.reason)
                 if audit is None or context is None:
-                    return raw_call(*args, **kwargs)
+                    journal=self.lifecycle_journal
+                    intent=journal.begin(name,args,kwargs) if journal is not None else None
+                    try:
+                        if intent is not None:
+                            # Durable logging consumes time; recheck safety and lease afterwards.
+                            if self.lifecycle_guard is not None:self.lifecycle_guard(name,args,kwargs)
+                            denied=self.gateway._authorized(self.vehicle_name,self.controller_id)
+                            if denied:raise PermissionError(denied.reason)
+                        value=raw_call(*args, **kwargs)
+                    except BaseException:
+                        if intent is not None:journal.finish(intent,None,outcome='uncertain')
+                        raise
+                    if intent is not None:journal.finish(intent,value)
+                    return value
                 import time
                 duration = args[3] if len(args)>3 else kwargs.get('duration', 0.)
                 started = time.monotonic()

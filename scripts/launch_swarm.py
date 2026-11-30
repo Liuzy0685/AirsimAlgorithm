@@ -69,6 +69,7 @@ def _build_command(member: dict, args, log_dir: Path) -> list[str]:
         "--result-json", str(log_dir / f"{name}.result.json"),
         "--stop-file", str(log_dir / f"{name}.stop"),
         "--mission-complete-file", str(log_dir / "mission.complete"),
+        "--startup-barrier-dir", str(log_dir / "startup_ready"),
         "--quiet",
     ]
     if member.get("start_actor"):

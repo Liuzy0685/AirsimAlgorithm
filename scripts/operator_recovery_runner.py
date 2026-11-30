@@ -25,7 +25,9 @@ def main():
         import airsim
         client=airsim.MultirotorClient(timeout_value=3)
         from control.recovery_landing import RecoveryLanding
-        result=RecoveryLanding(profile,client,ground_reference=request.get('ground_reference',{})).run()
+        result=RecoveryLanding(profile,client,ground_reference=request.get('ground_reference',{}),
+            task_id=request['mission_id'],lifecycle_histories=request.get('lifecycle_histories',{}),
+            journal_directory=directory).run()
     except Exception as exc:
         result=dict(cleanup_verified=False,vehicle_results={},reason=type(exc).__name__+': '+str(exc))
     finally:

@@ -104,6 +104,8 @@ class SwarmFlightBridge:
         self.proxy.motion_audit_context = lambda: (self.points_at, self.points_received_at,
             self._gate_state_deadline-self.cfg.snapshot_max_age_s, self.cfg.snapshot_max_age_s,
             self._gateway_scan_id)
+        self.startup_barrier=None
+        self._initial_acquire_checked=False
 
     @property
     def follower(self):
@@ -156,8 +158,32 @@ class SwarmFlightBridge:
     def guard_lifecycle(self, api, args, kwargs):
         if not self.session._owns_lock:
             self.fail("vehicle_lock_lost")
+        if api=='enableApiControl' and args==(True,) and not self._initial_acquire_checked:
+            self._wait_startup_snapshot()
+            self._initial_acquire_checked=True
         if self.link.snapshot() is None:
+            logging.getLogger('swarm_startup').error('lifecycle_snapshot_rejected vehicle=%s api=%s diagnostic=%s',
+                self.name,api,json.dumps(self.link.snapshot_diagnostic(),allow_nan=False))
             self.fail("authoritative_snapshot_unavailable")
+
+    def _wait_startup_snapshot(self):
+        deadline=time.monotonic()+self.cfg.startup_timeout_s;last=None
+        while time.monotonic()<deadline:
+            stop=getattr(self.session,'stop_file',None)
+            if not self.session._owns_lock or (stop is not None and stop.exists()):self.fail('startup_cancelled')
+            ready=self.startup_barrier is None or self.startup_barrier.ready()
+            diagnostic=self.link.snapshot_diagnostic()
+            key=(ready,diagnostic['reason'],diagnostic['sequence_id'])
+            if key!=last:
+                logging.getLogger('swarm_startup').info('startup_snapshot vehicle=%s fleet_ready=%s diagnostic=%s',self.name,ready,json.dumps(diagnostic,allow_nan=False))
+                last=key
+            if ready and self.link.snapshot() is not None:return
+            time.sleep(.05)
+        self.fail('startup_authoritative_state_timeout')
+
+    def preflight_ready(self):
+        if self.startup_barrier is not None:self.startup_barrier.publish()
+        self._wait_startup_snapshot()
 
     def begin_cruise(self, mode):
         self.mode = mode
@@ -830,6 +856,9 @@ class SwarmFlightBridge:
         self.proxy.final_motion_guard = None
 
     def close(self):
+        if self.startup_barrier is not None:
+            if self._initial_acquire_checked:self.startup_barrier.released=True
+            self.startup_barrier.abort()
         self.authority.release(self.name, self.controller_id)
         self.link.close()
         writer = getattr(self, 'mapping_writer', None)

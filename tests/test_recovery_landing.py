@@ -204,6 +204,83 @@ def startup_refs(e,monkeypatch):
         col,simulator_identity=identity) for n in e.p.names}
 
 
+def journal_fixture(e,monkeypatch):
+    from control.lifecycle_journal import vehicles_digest
+    for member in e.p.settings['Vehicles'].values():member['DefaultVehicleState']='Disarmed'
+    refs=startup_refs(e,monkeypatch)
+    headers={n:dict(kind='header',version=1,role='flight',task_id='task',vehicle=n,
+        vehicles_sha256=vehicles_digest(e.p.settings),simulator_identity=refs[n]['reference_simulator_identity'],
+        sim_timestamp_ns=100,initial_released=True) for n in e.p.names}
+    return refs,headers
+
+
+def journal_events(*calls):
+    out=[]
+    for i,(api,arg,value) in enumerate(calls,1):
+        out.extend([dict(kind='intent',sequence=i,api=api,value=arg),dict(kind='receipt',sequence=i,outcome='returned',value=value)])
+    return out
+
+
+def test_mixed_cleaned_and_airborne_vehicles_do_not_repeat_disarm(recovery,monkeypatch):
+    e=recovery;refs,h=journal_fixture(e,monkeypatch);e.c.landed['Drone1']=0;e.c.api['Drone1']=False
+    hist={'Drone1':[[h['Drone1'],*journal_events(('armDisarm',False,True),('enableApiControl',False,None))]]}
+    original=e.c.armDisarm
+    def arm(value,vehicle_name):
+        assert vehicle_name!='Drone1','already-disarmed vehicle must not repeat disarm'
+        return original(value,vehicle_name)
+    e.c.armDisarm=arm
+    result=e.make(ground_reference=refs,task_id='task',lifecycle_histories=hist).run()
+    assert result['cleanup_verified'],result
+    assert result['vehicle_results']['Drone1']['disarm_confirmation']=='disarm_receipt'
+    assert not any(c[1]=='Drone1' for c in e.c.calls)
+    assert ('land','Drone2') in e.c.calls
+
+
+def test_never_submitted_and_already_disarmed_with_residual_api(recovery,monkeypatch):
+    e=recovery;refs,h=journal_fixture(e,monkeypatch);e.c.landed={n:0 for n in e.p.names};e.c.api['Drone2']=False
+    hist={'Drone1':[[h['Drone1'],*journal_events(('armDisarm',False,True))]],'Drone2':[[h['Drone2']]]}
+    e.c.armDisarm=lambda *a,**kw:pytest.fail('no repeated disarm or arming allowed')
+    result=e.make(ground_reference=refs,task_id='task',lifecycle_histories=hist).run()
+    assert result['cleanup_verified'],result
+    assert e.c.calls==[('api','Drone1',False)]
+    assert result['vehicle_results']['Drone2']['disarm_confirmation']=='never_submitted'
+
+
+@pytest.mark.parametrize('bad',['wrong_task','pending','false_receipt','later_rearm','instance','future'])
+def test_untrusted_or_incomplete_journal_cannot_make_false_disarm_succeed(recovery,monkeypatch,bad):
+    e=recovery;refs,h=journal_fixture(e,monkeypatch);e.c.landed={n:0 for n in e.p.names}
+    rows=[h['Drone1'],*journal_events(('armDisarm',False,True))]
+    if bad=='wrong_task':h['Drone1']['task_id']='other'
+    if bad=='pending':rows.append(dict(kind='intent',sequence=2,api='armDisarm',value=True))
+    if bad=='false_receipt':rows[-1]['value']=False
+    if bad=='later_rearm':rows+= [dict(kind='intent',sequence=2,api='armDisarm',value=True),dict(kind='receipt',sequence=2,outcome='returned',value=True)]
+    if bad=='instance':h['Drone1']['simulator_identity']=dict(port=41451,pid=999,process_start_filetime=456)
+    if bad=='future':h['Drone1']['sim_timestamp_ns']=999999
+    e.c.armDisarm=lambda *a,**kw:False
+    result=e.make(ground_reference=refs,task_id='task',lifecycle_histories={'Drone1':[rows]}).run()
+    assert not result['cleanup_verified']
+    assert not result['vehicle_results']['Drone1']['disarmed']
+    assert not any(c==('api','Drone1',False) for c in e.c.calls)
+
+
+def test_recovery_header_alone_cannot_prove_never_armed(recovery,monkeypatch):
+    e=recovery;refs,h=journal_fixture(e,monkeypatch);h['Drone1']['role']='recovery'
+    e.c.armDisarm=lambda *a,**kw:False
+    result=e.make(ground_reference=refs,task_id='task',lifecycle_histories={'Drone1':[[h['Drone1']]]}).run()
+    assert not result['cleanup_verified']
+
+
+def test_completed_recovery_receipt_after_original_unconfirmed_flight(recovery,monkeypatch):
+    e=recovery;refs,h=journal_fixture(e,monkeypatch);e.c.landed={n:0 for n in e.p.names}
+    import copy
+    recovery_header=copy.deepcopy(h['Drone1']);recovery_header.update(role='recovery',initial_released=False)
+    history=[[h['Drone1'],*journal_events(('armDisarm',True,True))],
+             [recovery_header,*journal_events(('armDisarm',False,True))]]
+    result=e.make(ground_reference=refs,task_id='task',lifecycle_histories={'Drone1':history}).run()
+    assert result['cleanup_verified'],result
+    assert not any(c[0]=='arm' and c[1]=='Drone1' for c in e.c.calls)
+
+
 def preexisting_lagging_ground(e,pulse=False):
     e.c.landed={n:0 for n in e.p.names}
     get_state=e.c.getMultirotorState

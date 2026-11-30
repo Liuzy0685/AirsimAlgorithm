@@ -4304,6 +4304,7 @@ class AutomaticMode:
             # ────────────────────────────────────────────────
             # TAKEOFF (enableApiControl happens HERE, inside session)
             # ────────────────────────────────────────────────
+            if self._swarm_bridge is not None:self._swarm_bridge.preflight_ready()
             self._session.takeoff_and_climb(target_z=self._params.target_z_ned)
             rk["api_control_acquired"] = True
             rk["armed"] = True

@@ -34,7 +34,8 @@ class _NoVelocityDispatcher:
 
 class RecoveryLanding:
     def __init__(self, profile, client, *, clock=time.monotonic, sleep=time.sleep,
-                 lock_acquire=None, lock_release=None, timeout_s=30., ground_reference=None):
+                 lock_acquire=None, lock_release=None, timeout_s=30., ground_reference=None,
+                 task_id=None,lifecycle_histories=None,journal_directory=None):
         from flight_modes.shared_flight_session import SharedFlightSession
         self.profile, self.raw, self.clock, self.sleep = profile, client, clock, sleep
         self.acquire = lock_acquire or SharedFlightSession.acquire_lock
@@ -43,6 +44,9 @@ class RecoveryLanding:
         self.locks, self.proxies, self.baselines, self.stamps = {}, {}, {}, {}
         self.advanced_at = {}
         self.ground_reference=copy.deepcopy(ground_reference or {})
+        self.task_id=task_id
+        self.lifecycle_histories=copy.deepcopy(lifecycle_histories or {})
+        self.journal_directory=journal_directory
         self.last_collision_stamp={}
         self.ground_history={}
         self.observation_trace=[]
@@ -205,12 +209,30 @@ class RecoveryLanding:
                 self.authority.acquire(name,self.controller_id)
                 proxy=gateway.bind_raw_client(self.raw,vehicle_name=name,controller_id=self.controller_id)
                 proxy.lifecycle_guard=lambda api,args,kwargs,n=name:self.guard(n,api,args,kwargs)
+                if self.journal_directory is not None:
+                    from control.lifecycle_journal import LifecycleJournal
+                    from pathlib import Path
+                    proxy.lifecycle_journal=LifecycleJournal(Path(self.journal_directory)/(name+'.lifecycle.jsonl'),
+                        task_id=self.task_id,name=name,settings=self.profile.settings,raw=self.raw,role='recovery')
                 self.proxies[name]=proxy
             for name in self.profile.names:
                 proxy=self.proxies[name]
                 states=self.observe()
-                proxy.enableApiControl(True,vehicle_name=name)
-                if not states[name]['landed']:
+                from control.lifecycle_journal import disarm_proof
+                proof=None
+                histories=self.lifecycle_histories.get(name,[])
+                previous_header_stamp=0
+                for index,rows in enumerate(histories):
+                    try:
+                        if index>0 and rows[0].get('role')!='recovery':raise ValueError('flight journal cannot restart a task')
+                        if rows[0]['sim_timestamp_ns']<previous_header_stamp:raise ValueError('journal history regressed')
+                        previous_header_stamp=rows[0]['sim_timestamp_ns']
+                        proof=disarm_proof(rows,task_id=self.task_id,name=name,settings=self.profile.settings,
+                            reference=self.ground_reference.get(name,{}),prior=proof,strict=True)
+                        if rows[0]['sim_timestamp_ns']>states[name]['raw'].timestamp:raise ValueError('journal ahead of simulator')
+                    except (ValueError,KeyError,IndexError,TypeError):proof=None;break
+                if not proof:proxy.enableApiControl(True,vehicle_name=name)
+                if not proof and not states[name]['landed']:
                     proxy.landAsync(timeout_sec=self.timeout_s,vehicle_name=name)
                     self.in_flight_land.add(name)
                 deadline=self.clock()+self.timeout_s
@@ -227,10 +249,13 @@ class RecoveryLanding:
                 results[name]['landing_confirmed']=True
                 results[name]['landing_confirmation']=states[name]['confirmation']
                 results[name]['reported_landed_state']=states[name]['reported_landed_state']
-                require(proxy.armDisarm(False,vehicle_name=name) is True,
-                        'recovery_disarm_unconfirmed',f'{name} disarm rejected',409)
+                if not proof:
+                    require(proxy.armDisarm(False,vehicle_name=name) is True,
+                            'recovery_disarm_unconfirmed',f'{name} disarm rejected',409)
+                results[name]['disarm_confirmation']=proof or 'recovery_disarm_receipt'
                 results[name]['disarmed']=True
-                proxy.enableApiControl(False,vehicle_name=name)
+                if not proof or self.raw.isApiControlEnabled(vehicle_name=name) is not False:
+                    proxy.enableApiControl(False,vehicle_name=name)
                 require(self.raw.isApiControlEnabled(vehicle_name=name) is False,
                         'recovery_release_unconfirmed',f'{name} API release not confirmed',409)
                 require(self.observe()[name]['landed'],'recovery_not_landed','Landing state changed after release',409)

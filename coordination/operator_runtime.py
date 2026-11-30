@@ -190,12 +190,17 @@ class SubprocessMissionBackend:
         p = self.profile
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=False)
+        from control.lifecycle_journal import read_journals
+        job=directory.parent.parent
+        histories={n:[] for n in p.names}
+        for folder in [job/'runtime',*sorted(job.glob('recovery/*'),key=lambda path:path.stat().st_mtime_ns)]:
+            for name,rows in read_journals(folder,p.names).items():histories[name].append(rows)
         atomic_json(directory/'request.json', dict(mission_id=mission['mission_id'],request_id=request_id,
             revision=mission['revision'],settings_json=str(p.settings_path),swarm_config=str(p.swarm_path),
             formation_config=str(p.formation_path),map_manifest=str(p.map_path),
             blocks_project=str(p.blocks_project) if p.blocks_project else None,
             engine_log=str(p.engine_log) if p.engine_log else None,
-            ground_reference=mission.get('_ground_reference',{})))
+            ground_reference=mission.get('_ground_reference',{}),lifecycle_histories=histories))
         with (directory/'worker.log').open('w',encoding='utf-8') as log:
             return subprocess.Popen([sys.executable,str(ROOT/'scripts/operator_recovery_runner.py'),
                 '--directory',str(directory)],cwd=ROOT,stdout=log,stderr=log,
