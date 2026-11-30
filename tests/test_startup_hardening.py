@@ -22,6 +22,8 @@ def test_snapshot_diagnostic_does_not_refresh(failure,reason):
     if failure=='nan':s.timestamp=float('nan')
     assert link.snapshot_diagnostic()['reason']==reason
     assert link.snapshot() is None
+    assert link.snapshot_with_diagnostic()[0] is None
+    assert link.snapshot_with_diagnostic()[1]['reason']==reason
     if failure!='nan':assert s.timestamp==({'expired':9.39,'future':11.}.get(failure,10.))
 
 def fake_bridge(monkeypatch,available):
@@ -32,6 +34,7 @@ def fake_bridge(monkeypatch,available):
     b.cfg=NS(startup_timeout_s=.2);b.startup_barrier=None;b._initial_acquire_checked=False
     b.link=NS(snapshot=lambda:NS() if available(clock.now) else None,
         snapshot_diagnostic=lambda:dict(reason='ready' if available(clock.now) else 'incomplete',sequence_id=1))
+    b.link.snapshot_with_diagnostic=lambda:(b.link.snapshot(),b.link.snapshot_diagnostic())
     b.fail=lambda reason:(_ for _ in ()).throw(VelocityCommandRejected(reason))
     return b,clock
 

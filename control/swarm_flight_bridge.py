@@ -161,9 +161,10 @@ class SwarmFlightBridge:
         if api=='enableApiControl' and args==(True,) and not self._initial_acquire_checked:
             self._wait_startup_snapshot()
             self._initial_acquire_checked=True
-        if self.link.snapshot() is None:
+        snapshot,diagnostic=self.link.snapshot_with_diagnostic()
+        if snapshot is None:
             logging.getLogger('swarm_startup').error('lifecycle_snapshot_rejected vehicle=%s api=%s diagnostic=%s',
-                self.name,api,json.dumps(self.link.snapshot_diagnostic(),allow_nan=False))
+                self.name,api,json.dumps(diagnostic,allow_nan=False))
             self.fail("authoritative_snapshot_unavailable")
 
     def _wait_startup_snapshot(self):
@@ -172,12 +173,12 @@ class SwarmFlightBridge:
             stop=getattr(self.session,'stop_file',None)
             if not self.session._owns_lock or (stop is not None and stop.exists()):self.fail('startup_cancelled')
             ready=self.startup_barrier is None or self.startup_barrier.ready()
-            diagnostic=self.link.snapshot_diagnostic()
+            snapshot,diagnostic=self.link.snapshot_with_diagnostic()
             key=(ready,diagnostic['reason'],diagnostic['sequence_id'])
             if key!=last:
                 logging.getLogger('swarm_startup').info('startup_snapshot vehicle=%s fleet_ready=%s diagnostic=%s',self.name,ready,json.dumps(diagnostic,allow_nan=False))
                 last=key
-            if ready and self.link.snapshot() is not None:return
+            if ready and snapshot is not None:return
             time.sleep(.05)
         self.fail('startup_authoritative_state_timeout')
 

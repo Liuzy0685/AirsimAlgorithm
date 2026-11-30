@@ -149,11 +149,20 @@ class AirSimPreflight:
                     sim_timestamp_ns=raw.timestamp,landed_state=raw.landed_state)
                 try:return raw,capture_ground_reference(p,n,state,client.simGetCollisionInfo(vehicle_name=n),simulator_identity=identity)
                 except ValueError as exc:raise OperatorError('preflight_ground_collision',str(exc),409) from exc
+            observation_started=time.monotonic()
             first = {n:observe_ground(n)[1] for n in p.names}
             time.sleep(.12)
             states = {}
             for n in p.names:
                 raw,state=observe_ground(n)
+                duplicate_reads=0
+                for delay in (.005,.01,.02,.04):
+                    if raw.timestamp!=first[n]['sim_timestamp_ns']:break
+                    require(time.monotonic()-observation_started+delay<p.service.snapshot_max_age_s,
+                            'preflight_state_stale','Ground observation exceeded the original state budget',409)
+                    time.sleep(delay)
+                    raw,state=observe_ground(n)
+                    duplicate_reads+=1
                 require(raw.timestamp > first[n]['sim_timestamp_ns'], 'state_not_advancing', 'Simulator timestamps are not advancing', 409)
                 require(state['collision_timestamp_ns']==first[n]['collision_timestamp_ns']
                         and state['collision_object_name']==first[n]['collision_object_name'],
@@ -161,7 +170,7 @@ class AirSimPreflight:
                 require(p.service.allow_legacy_readiness or (vars(raw).get('ready') is True
                         and vars(raw).get('can_arm') is True), 'vehicle_not_ready', f'{n} is not ready', 409)
                 require(math.isfinite(state['yaw_rad']),'invalid_state','Nonfinite heading',409)
-                states[n] = state
+                states[n] = dict(state,preflight_duplicate_reads=duplicate_reads)
             for a, b in itertools.combinations(p.names, 2):
                 require(math.dist(states[a]['position_ned_m'], states[b]['position_ned_m']) > p.safety_distance,
                         'initial_separation', 'Initial fleet separation is insufficient', 409)
@@ -173,6 +182,8 @@ class AirSimPreflight:
                     raise OperatorError('state_service_in_use', 'An A service already owns the flight profile', 409)
             except (ConnectionRefusedError, TimeoutError, OSError):
                 pass
+            require(time.monotonic()-observation_started<p.service.snapshot_max_age_s,
+                    'preflight_state_stale','Ground observation exceeded the original state budget',409)
             return states
         except OperatorError:
             raise

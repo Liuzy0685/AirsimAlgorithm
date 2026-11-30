@@ -11,7 +11,7 @@ def vec(x=0.,y=0.,z=0.):return NS(x_val=x,y_val=y,z_val=z)
 def collision(stamp=50):return NS(has_collided=True,time_stamp=stamp,object_name='Ground_5',normal=vec(0,0,-1.),penetration_depth=0.)
 def profile():return NS(names=('Drone1','Drone2'),settings={'Vehicles':{'Drone1':{'Y':0.},'Drone2':{'Y':3.}}},
     settings_path='unused',map=NS(revision='r1'),safety_distance=2.,
-    service=NS(allow_legacy_readiness=True,host='127.0.0.1',port=12345))
+    service=NS(allow_legacy_readiness=True,host='127.0.0.1',port=12345,snapshot_max_age_s=.6))
 def state():return dict(position_ned_m=[0.,0.,1.1],velocity_ned_mps=[0.,0.,0.],sim_timestamp_ns=100,landed_state=0,yaw_rad=0.)
 
 
@@ -87,6 +87,34 @@ def test_preflight_rejects_server_replacement(preflight,monkeypatch):
     values=iter([IDENTITY,dict(IDENTITY,pid=999)])
     monkeypatch.setattr('control.local_simulator_identity.local_simulator_identity',lambda:next(values))
     with pytest.raises(OperatorError,match='listener changed'):preflight.probe()
+
+
+def test_preflight_duplicate_is_reread_without_renewing_budget(preflight):
+    e=preflight;original=e.c.getMultirotorState;count={n:0 for n in e.p.names}
+    def read(vehicle_name):
+        count[vehicle_name]+=1;s=original(vehicle_name)
+        s.timestamp=1000 if count[vehicle_name]<=2 else 1001
+        return s
+    e.c.getMultirotorState=read
+    states=e.probe()
+    assert all(s['sim_timestamp_ns']==1001 for s in states.values())
+    assert all(c==3 for c in count.values())
+    assert all(s['preflight_duplicate_reads']==1 for s in states.values())
+
+
+@pytest.mark.parametrize('bad',['frozen','regressed','deadline'])
+def test_preflight_retries_never_accept_frozen_regressed_or_late_state(preflight,monkeypatch,bad):
+    e=preflight;original=e.c.getMultirotorState;count={n:0 for n in e.p.names};clock=NS(now=0.)
+    monkeypatch.setattr('coordination.operator_runtime.time.monotonic',lambda:clock.now)
+    def read(vehicle_name):
+        count[vehicle_name]+=1;s=original(vehicle_name)
+        if bad=='frozen':s.timestamp=1000
+        elif bad=='regressed':s.timestamp=1000 if count[vehicle_name]==1 else 999
+        elif count[vehicle_name]>1:clock.now=1.
+        return s
+    e.c.getMultirotorState=read
+    with pytest.raises(OperatorError):e.probe()
+    assert e.c.closed
 
 
 def test_tcp_table_parser_is_bounded_and_uses_network_port_order():
