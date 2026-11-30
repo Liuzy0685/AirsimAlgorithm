@@ -1,0 +1,271 @@
+{
+  "scope": "real_AirSim_lifecycle_fixtures_and_production_HTTP_recovery_not_route_acceptance",
+  "cases": [
+    {
+      "mode": "airborne_takeover",
+      "source_commit": "e35e28826b57c22faaa8fd253d65a279322f93cd",
+      "ue_pid": 12620,
+      "config_sha256": {
+        "configs\\acceptance\\formation_2.yaml": "71ad34628eb3e911c5134ac45538f2c0b8baebf7c792e8de742194231239f64e",
+        "configs\\acceptance\\settings_2.json": "6ee01f2043017a18bb7f39beac0b17d88c94aabaa6062439b67d4e1288b4c2e7",
+        "configs\\acceptance\\swarm_2_navigation.yaml": "8891b293d2e6e078b584ab353688410bacfbb9f1634d6401043284f62e76531f",
+        "configs\\operator\\flying_example.json": "467ad51ae69bb90fb1e00fa667029d240d5e603d34bc27150d0a00b86f85d00d"
+      },
+      "minimum_observed_separation_m": 3.0,
+      "max_observed_xy_speed_mps": 0.0,
+      "fixture_exit_sdk_landed": {
+        "Drone1": 1,
+        "Drone2": 1
+      },
+      "recovery_vehicle_results": {
+        "Drone1": {
+          "api_control_released": true,
+          "cleanup": {
+            "control_released": true
+          },
+          "disarmed": true,
+          "landing_confirmation": "verified_ground_contact",
+          "landing_confirmed": true,
+          "reason": "recovery_landed",
+          "reported_landed_state": 1
+        },
+        "Drone2": {
+          "api_control_released": true,
+          "cleanup": {
+            "control_released": true
+          },
+          "disarmed": true,
+          "landing_confirmation": "verified_ground_contact",
+          "landing_confirmed": true,
+          "reason": "recovery_landed",
+          "reported_landed_state": 1
+        }
+      },
+      "recovery_api_statuses": [
+        401,
+        409,
+        202,
+        202
+      ],
+      "observed_history_at_takeover": {
+        "Drone1": {
+          "first_observation": {
+            "collision_object": "Ground_6",
+            "collision_pulse": false,
+            "collision_timestamp": 1796028522200396032,
+            "confirmed": false,
+            "contact_candidate": false,
+            "contact_normal": [
+              0.0,
+              9.536422216141482e-13,
+              -1.0
+            ],
+            "historical_contact": false,
+            "penetration_depth": 0.0,
+            "position": [
+              0.5,
+              -3.0,
+              0.4345117211341858
+            ],
+            "preflight_collision_timestamp": 1796028522200396032,
+            "reference_position": [
+              0.5,
+              -3.0,
+              0.6781700253486633
+            ],
+            "reported_landed_state": 1,
+            "stable_dwell_s": 0.0,
+            "stable_frames": 0,
+            "time": 556.4276983,
+            "vehicle": "Drone1",
+            "velocity": [
+              0.0,
+              0.0,
+              0.20316438376903534
+            ]
+          },
+          "lagged_confirmed_frames": 10
+        },
+        "Drone2": {
+          "first_observation": {
+            "collision_object": "Ground_5",
+            "collision_pulse": false,
+            "collision_timestamp": 1796028522200396032,
+            "confirmed": false,
+            "contact_candidate": false,
+            "contact_normal": [
+              -9.536424384545827e-13,
+              -1.1920131453635154e-19,
+              -1.0
+            ],
+            "historical_contact": false,
+            "penetration_depth": 0.0,
+            "position": [
+              0.5,
+              0.0,
+              -0.8570600748062134
+            ],
+            "preflight_collision_timestamp": 1796028522200396032,
+            "reference_position": [
+              0.5,
+              0.0,
+              0.6781700253486633
+            ],
+            "reported_landed_state": 1,
+            "stable_dwell_s": 0.0,
+            "stable_frames": 0,
+            "time": 556.428663,
+            "vehicle": "Drone2",
+            "velocity": [
+              0.0,
+              0.0,
+              -5.4822663514642045e-05
+            ]
+          },
+          "lagged_confirmed_frames": 6
+        }
+      },
+      "final_sdk_landed": {
+        "Drone1": 0,
+        "Drone2": 0
+      },
+      "ue_exited": true
+    },
+    {
+      "mode": "contact_before_takeover",
+      "source_commit": "e35e28826b57c22faaa8fd253d65a279322f93cd",
+      "ue_pid": 23440,
+      "config_sha256": {
+        "configs\\acceptance\\formation_2.yaml": "71ad34628eb3e911c5134ac45538f2c0b8baebf7c792e8de742194231239f64e",
+        "configs\\acceptance\\settings_2.json": "6ee01f2043017a18bb7f39beac0b17d88c94aabaa6062439b67d4e1288b4c2e7",
+        "configs\\acceptance\\swarm_2_navigation.yaml": "8891b293d2e6e078b584ab353688410bacfbb9f1634d6401043284f62e76531f",
+        "configs\\operator\\flying_example.json": "467ad51ae69bb90fb1e00fa667029d240d5e603d34bc27150d0a00b86f85d00d"
+      },
+      "minimum_observed_separation_m": 3.0,
+      "max_observed_xy_speed_mps": 0.0,
+      "fixture_exit_sdk_landed": {
+        "Drone1": 1,
+        "Drone2": 1
+      },
+      "recovery_vehicle_results": {
+        "Drone1": {
+          "api_control_released": true,
+          "cleanup": {
+            "control_released": true
+          },
+          "disarmed": true,
+          "landing_confirmation": "verified_ground_contact",
+          "landing_confirmed": true,
+          "reason": "recovery_landed",
+          "reported_landed_state": 1
+        },
+        "Drone2": {
+          "api_control_released": true,
+          "cleanup": {
+            "control_released": true
+          },
+          "disarmed": true,
+          "landing_confirmation": "sdk_landed_state",
+          "landing_confirmed": true,
+          "reason": "recovery_landed",
+          "reported_landed_state": 0
+        }
+      },
+      "recovery_api_statuses": [
+        401,
+        409,
+        202,
+        202
+      ],
+      "observed_history_at_takeover": {
+        "Drone1": {
+          "first_observation": {
+            "collision_object": "Ground_6",
+            "collision_pulse": false,
+            "collision_timestamp": 1796028618716430336,
+            "confirmed": false,
+            "contact_candidate": true,
+            "contact_normal": [
+              0.0,
+              9.536422216141482e-13,
+              -1.0
+            ],
+            "historical_contact": true,
+            "penetration_depth": 0.0,
+            "position": [
+              0.5,
+              -3.0,
+              0.681069016456604
+            ],
+            "preflight_collision_timestamp": 1796028601343059712,
+            "reference_position": [
+              0.5,
+              -3.0,
+              0.6715049743652344
+            ],
+            "reported_landed_state": 1,
+            "stable_dwell_s": 1.0299999985363684e-05,
+            "stable_frames": 1,
+            "time": 657.3322786,
+            "vehicle": "Drone1",
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "lagged_confirmed_frames": 5
+        },
+        "Drone2": {
+          "first_observation": {
+            "collision_object": "Ground_5",
+            "collision_pulse": false,
+            "collision_timestamp": 1796028627590619648,
+            "confirmed": false,
+            "contact_candidate": true,
+            "contact_normal": [
+              -9.536424384545827e-13,
+              -1.1920131453635154e-19,
+              -1.0
+            ],
+            "historical_contact": true,
+            "penetration_depth": 0.0,
+            "position": [
+              0.5,
+              0.0,
+              0.6806054711341858
+            ],
+            "preflight_collision_timestamp": 1796028601343059712,
+            "reference_position": [
+              0.5,
+              0.0,
+              0.6715049743652344
+            ],
+            "reported_landed_state": 1,
+            "stable_dwell_s": 3.7700000007134804e-05,
+            "stable_frames": 1,
+            "time": 657.3333326,
+            "vehicle": "Drone2",
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "lagged_confirmed_frames": 9
+        }
+      },
+      "final_sdk_landed": {
+        "Drone1": 0,
+        "Drone2": 0
+      },
+      "ue_exited": true
+    }
+  ],
+  "initial_fixture_setup_failure": {
+    "before_any_flight_write": true,
+    "reason": "dispatcher interface missing in test fixture",
+    "safe_shutdown_evidence": "airborne_takeover/no_flight_final_ground.json"
+  },
+  "remaining": "not exhaustive fault coverage; no five-UAV/camera/maze/formation-route acceptance"
+}
