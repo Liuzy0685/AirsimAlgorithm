@@ -1,0 +1,15 @@
+{
+  "source_sha256": "b199b320455d179cbe0148179b9e3925657cda0dafd95ccd496afa2e831ab083",
+  "derived_sha256": "10a8ec4cb570b77efbcd39a49b449103e465fa8d09671fcb4c7bfa577a73e186",
+  "changes": [
+    {
+      "material": 6,
+      "name": "CityGen_Curb",
+      "removed": "normalTexture",
+      "texCoord": 2
+    }
+  ],
+  "binary_geometry_texture_chunk_unchanged": true,
+  "source_unchanged": true,
+  "scope": "one unsupported normal-map UV binding removed; vertex data, transforms, other textures retained"
+}
