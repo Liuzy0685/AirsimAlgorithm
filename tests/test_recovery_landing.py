@@ -134,6 +134,33 @@ def test_verified_exact_ground_name_does_not_allow_ground_prefixed_walls(recover
     assert not e.c.calls
 
 
+@pytest.mark.parametrize('bad',['wall','normal','depth','height'])
+@pytest.mark.parametrize('name',['Ground_2','Ground_3','Ground_4'])
+def test_exact_ground3_alias_preserves_contact_checks(recovery,monkeypatch,bad,name):
+    e=recovery;refs=startup_refs(e,monkeypatch);preexisting_lagging_ground(e)
+    read=e.c.simGetCollisionInfo
+    def collision(**kw):
+        c=read(**kw);c.object_name=name
+        if bad=='wall':c.object_name=name+'_Wall'
+        if bad=='normal':c.normal=vec(1,0,0)
+        if bad=='depth':c.penetration_depth=.021
+        return c
+    if bad=='height':refs['Drone1']['position_ned_m'][2]=4.
+    e.c.simGetCollisionInfo=collision
+    result=e.make(ground_reference=refs).run()
+    assert not result['cleanup_verified']
+    assert not any(c[0]=='arm' for c in e.c.calls)
+
+
+@pytest.mark.parametrize('name',['Ground_2','Ground_3','Ground_4'])
+def test_exact_verified_ground3_contact_can_confirm_lagging_sdk(recovery,monkeypatch,name):
+    e=recovery;refs=startup_refs(e,monkeypatch);preexisting_lagging_ground(e);read=e.c.simGetCollisionInfo
+    def collision(**kw):c=read(**kw);c.object_name=name;return c
+    e.c.simGetCollisionInfo=collision
+    result=e.make(ground_reference=refs,timeout_s=5.).run()
+    assert result['cleanup_verified'],result
+
+
 def test_lost_os_lock_or_revoked_lease_rejects_next_write(recovery):
     e=recovery;worker=e.make()
     original=e.c.landAsync
