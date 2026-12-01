@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-01",
+  "map_asset": "/Game/CityMaps/ModularLowPolyCity",
+  "map_sha256": "0e84a36e7163a7175c2ec357edfd8de23429327e755bf557897b1a5069250fde",
+  "flight_executed": false,
+  "algorithm": "current AutomaticMode trajectory with adaptive_candidates enabled",
+  "readonly_admission": "passed; no API acquisition, arm or flight commands",
+  "vehicle_names": [
+    "Drone1"
+  ],
+  "exact_ground_meshes_verified": 87,
+  "geofence_radius_m": 110,
+  "full_regression": {
+    "failures": 0,
+    "errors": 0,
+    "seconds": 374.425,
+    "tests": 1996,
+    "subtests_passed": 6,
+    "xml_cases_including_subtests": 2002
+  },
+  "targeted": {
+    "failures": 0,
+    "errors": 0,
+    "tests": 53
+  },
+  "limitations": [
+    "95m city route not yet flown",
+    "Single UAV only; numbered multi-UAV markers not connected by this entry",
+    "UE assets remain local; profile alone is insufficient on another machine",
+    "Mesh AABB corroboration is not a full dependency hash manifest"
+  ]
+}

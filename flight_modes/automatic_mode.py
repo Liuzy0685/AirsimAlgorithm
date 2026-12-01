@@ -752,7 +752,7 @@ class AutomaticFlightResult:
 # ── flight config loading ──
 
 
-def _load_flight_config(path: str) -> Dict[str, Any]:
+def _load_flight_config(path: str, *, geofence_limit_m: float = 50.0) -> Dict[str, Any]:
     """Load and validate minimal_flight.yaml. Returns validated dict."""
     with open(path, "r", encoding="utf-8") as fh:
         raw = yaml.safe_load(fh) or {}
@@ -760,6 +760,8 @@ def _load_flight_config(path: str) -> Dict[str, Any]:
     if not fc:
         raise ValueError("minimal_flight section missing from flight config")
 
+    if type(geofence_limit_m) not in (int,float) or not math.isfinite(geofence_limit_m) or not .5<=geofence_limit_m<=125:
+        raise ValueError('invalid explicit mission geofence limit')
     params = {}
     validations = [
         ("target_z_ned", -10.0, -0.1),
@@ -770,7 +772,7 @@ def _load_flight_config(path: str) -> Dict[str, Any]:
         ("side_speed_mps", 0.05, 1.0),
         ("front_threshold_m", 0.5, 20.0),
         ("emergency_distance_m", 0.3, 5.0),
-        ("geofence_radius_m", 0.5, 50.0),
+        ("geofence_radius_m", 0.5, geofence_limit_m),
         ("preflight_lidar_frames", 1, 20),
         ("takeoff_timeout_s", 5.0, 60.0),
     ]
@@ -814,8 +816,8 @@ class AutomaticModeParams:
     takeoff_timeout_s: float = 20.0
 
     @classmethod
-    def from_yaml(cls, path: str, cli_overrides: Optional[Dict[str, float]] = None) -> AutomaticModeParams:
-        yp = _load_flight_config(path)
+    def from_yaml(cls, path: str, cli_overrides: Optional[Dict[str, float]] = None, *, geofence_limit_m: float = 50.0) -> AutomaticModeParams:
+        yp = _load_flight_config(path, geofence_limit_m=geofence_limit_m)
         merged = _merge_params(yp, cli_overrides)
         return cls(
             target_z_ned=merged["target_z_ned"],
@@ -4199,7 +4201,7 @@ class AutomaticMode:
             _WARMUP_INTERVAL = 0.15
             _WARMUP_CLEAR = 5
             from control.ground_contact import GROUND_OBJECT_NAMES
-            _FLOOR_OK = GROUND_OBJECT_NAMES
+            _FLOOR_OK = vars(self._session).get('_ground_object_names') or GROUND_OBJECT_NAMES
             saw_floor = False
             cons_clean = 0
             saw_new_event_after_first = False
@@ -4224,7 +4226,7 @@ class AutomaticMode:
                         saw_new_event_after_first = True
                     from control.ground_contact import is_stationary_ground_contact
                     if (not saw_new_event_after_first and col.raw_timestamp == initial_floor_ts
-                            and is_stationary_ground_contact(col, st0)):
+                            and is_stationary_ground_contact(col, st0, allowed_names=_FLOOR_OK)):
                         # Legacy Blocks latches the last collision forever. A
                         # stable landed contact is a baseline, not a new hit.
                         cons_clean += 1
@@ -4239,7 +4241,7 @@ class AutomaticMode:
                 rk["termination_reason"] = "warmup_new_collision_event"
                 return AutomaticFlightResult(**rk)
             from control.ground_contact import is_stationary_ground_contact
-            if is_stationary_ground_contact(col, st0):
+            if is_stationary_ground_contact(col, st0, allowed_names=_FLOOR_OK):
                 self._session.set_verified_ground_reference(st0, col)
             if saw_floor and cons_clean < _WARMUP_CLEAR:
                 rk["termination_reason"] = "warmup_floor_persists"
@@ -4821,6 +4823,12 @@ class AutomaticMode:
                 if math.hypot(st.position_ned_m[0] - spawn[0], st.position_ned_m[1] - spawn[1]) > self._params.geofence_radius_m:
                     term = "geofence"
                     break
+
+                _scene_bounds=vars(self._session).get('_scene_bounds')
+                if _scene_bounds is not None:
+                    x0,x1,y0,y1=_scene_bounds
+                    if not (x0<st.position_ned_m[0]<x1 and y0<st.position_ned_m[1]<y1):
+                        term='scene_bounds';break
 
                 # A large altitude error is a hard safety failure. Continuing
                 # horizontal navigation while the vehicle is below/above its

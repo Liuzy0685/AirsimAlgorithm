@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "termination_reason": "scene_preflight_passed_no_flight",
+  "goal_xy": [
+    72.0999984741211,
+    -61.900001525878906
+  ],
+  "geofence_radius_m": 110.0,
+  "final_phase": "INITIALIZED"
+}

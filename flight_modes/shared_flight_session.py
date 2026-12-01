@@ -92,6 +92,8 @@ class SharedFlightSession:
     _land_command_sent: bool = field(default=False, repr=False)
     _startup_floor_ts: int = field(default=0, repr=False)
     _startup_ground_z: Optional[float] = field(default=None, repr=False)
+    _ground_object_names: Any = field(default=None, repr=False)
+    _scene_bounds: Any = field(default=None, repr=False)
 
     # ── lock ──
 
@@ -342,6 +344,11 @@ class SharedFlightSession:
     def landing_done(self) -> bool:
         return self._landing_done
 
+    @property
+    def ground_object_names(self):
+        from control.ground_contact import GROUND_OBJECT_NAMES
+        return GROUND_OBJECT_NAMES if self._ground_object_names is None else self._ground_object_names
+
     def set_startup_floor_baseline(self, timestamp: int) -> None:
         """Record the startup floor contact timestamp from preflight warm-up.
         Used by landing poll to distinguish new landing-phase floor contacts."""
@@ -350,7 +357,7 @@ class SharedFlightSession:
 
     def set_verified_ground_reference(self, state, collision) -> bool:
         from control.ground_contact import is_stationary_ground_contact
-        if not is_stationary_ground_contact(collision, state):
+        if not is_stationary_ground_contact(collision, state, allowed_names=self.ground_object_names):
             return False
         self._startup_ground_z = float(state.position_ned_m[2])
         self._startup_floor_ts = collision.raw_timestamp
@@ -603,7 +610,7 @@ class SharedFlightSession:
                 verified_ground = False
                 from control.ground_contact import GROUND_OBJECT_NAMES
                 if (self._startup_ground_z is not None and col_ts > self._startup_floor_ts
-                        and col_obj in GROUND_OBJECT_NAMES):
+                        and col_obj in self.ground_object_names):
                     normal = col.normal
                     nx,ny,nz = float(normal.x_val),float(normal.y_val),float(normal.z_val)
                     depth = float(col.penetration_depth)
