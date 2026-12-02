@@ -1,0 +1,8 @@
+{
+  "route_subgoals": true,
+  "horizontal_search": true,
+  "vertical_avoidance": false,
+  "recovery_climb": false,
+  "occupancy_radius_m": 125.0,
+  "flight_rpc_calls": 0
+}

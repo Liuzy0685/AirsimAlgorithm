@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "phase": "route keypoints and rolling subgoal integration",
+  "tests": 2027,
+  "subtests": 6,
+  "seconds": 379.43,
+  "new_route_tests": 31,
+  "flight_executed": false,
+  "validation": [
+    "full Python regression",
+    "real local planner plus tracker in kinematic wall/turn regression",
+    "spawned planner process unknown-first-frame then observed-map admission",
+    "city AutomaticMode configuration constructor with zero mocked flight RPC calls",
+    "interleaved offline planner timing, 45 runs per variant"
+  ],
+  "limits": [
+    "No AirSim city flight acceptance in this change",
+    "No shortest-path or minimum-time guarantee",
+    "Local observed prefix only; no frontier exploration fallback",
+    "Weighted CBMBA retained; Theta*/D* Lite not implemented",
+    "Shared trajectory configuration and swarm navigation not enabled for this feature"
+  ],
+  "source_sha256": {
+    "planners/route_subgoals.py": "7f323f36c4daa19022e60def805c3cda2f1e3845e32fd3676106f33e5a3fa874",
+    "planners/local_trajectory_planner.py": "65a4b4f782203cd3a497a4b376edb1dbbdad964963cefe79aee94816af5a1c67",
+    "planners/cbmba_astar.py": "814849213ad545fdcdb19c088770ab5ad5a98ec38d7849cab080624716e4ca16",
+    "planners/process_workers.py": "b5d39f3b3129de9824cfb935122b73fef52a305fe719f5003e353b248f2d8ae3",
+    "flight_modes/automatic_mode.py": "734faebfa0baba2640bedd872e8e4bcdf18c425a3f98e8751506c8c621c8339e",
+    "mapping/occupancy_grid.py": "bccd89ef19eecee2074bbf48eecf6ce630bd07bcc5ac26dc0a83a79bda6f4232",
+    "scripts/run_scene_trajectory.py": "2322ea9cf9646ee5481cea94ba5f914b64049ba3ebc9d0ccba2005e9e0817dd9",
+    "configs/city/modular_low_poly_city/trajectory_1.yaml": "af2411a3e80ff37744ad06807d77f6cbc74878edb0660bd7c42756e1823ddc1f",
+    "tests/test_route_subgoals.py": "916da841ca86c09a9e7ec8be0a9224975c2a188a0e35bbe6bf4232b30459ad40"
+  }
+}

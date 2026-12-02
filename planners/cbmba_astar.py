@@ -76,6 +76,7 @@ class CbmbaParams:
     """Configurable CBMBA A* parameters (matching old JS defaults)."""
 
     enabled: bool = True
+    horizontal_only: bool = False  # fixed-height route; default retains legacy 3D search
     resolution: float = 0.75
     inflation_radius: float = 1.5
     # LiDAR/map obstacles are already measured on the obstacle surface, so
@@ -357,6 +358,8 @@ class CbmbaAStarPlanner:
 
         raw_start_cell = _vec3_to_cell(start, origin, p.resolution)
         raw_goal_cell = _vec3_to_cell(goal, origin, p.resolution)
+        if p.horizontal_only:
+            raw_goal_cell.z = raw_start_cell.z
         start_cell = self._ensure_free_cell(raw_start_cell, p.free_cell_search_radius)
         goal_cells = self._build_goal_cells(raw_goal_cell, p)
         path_cells = self._run_astar(start_cell, goal_cells, p.max_search_nodes, p)
@@ -369,6 +372,9 @@ class CbmbaAStarPlanner:
             return self.last_path
 
         sampled_path = [_cell_to_vec3(c, origin, p.resolution) for c in path_cells]
+        if p.horizontal_only:
+            for waypoint in sampled_path:
+                waypoint[2] = start[2]
         self.last_path = self._smooth_path(
             [list(start)] + sampled_path + [list(goal)], p,
         )
@@ -418,6 +424,8 @@ class CbmbaAStarPlanner:
 
         raw_start_cell = _vec3_to_cell(start, origin, p.resolution)
         raw_goal_cell = _vec3_to_cell(goal, origin, p.resolution)
+        if p.horizontal_only:
+            raw_goal_cell.z = raw_start_cell.z
         start_cell = self._ensure_free_cell(raw_start_cell, p.free_cell_search_radius)
         goal_cells = self._build_goal_cells(raw_goal_cell, p)
         result.start_cell = start_cell
@@ -440,6 +448,9 @@ class CbmbaAStarPlanner:
         result.success = True
 
         sampled_path = [_cell_to_vec3(c, origin, p.resolution) for c in path_cells]
+        if p.horizontal_only:
+            for waypoint in sampled_path:
+                waypoint[2] = start[2]
         smoothed = self._smooth_path(
             [list(start)] + sampled_path + [list(goal)], p,
         )
@@ -549,6 +560,8 @@ class CbmbaAStarPlanner:
 
     def _build_goal_cells(self, goal_cell: _Cell, params: CbmbaParams) -> List[_Cell]:
         """Build multi-layer goal cells (matching old JS ``buildGoalCells``)."""
+        if params.horizontal_only:
+            return [goal_cell]
         cells: List[_Cell] = []
         step_count = max(1, params.goal_layer_count)
         vertical_cell_offset = max(
@@ -572,7 +585,7 @@ class CbmbaAStarPlanner:
         If ``cell`` is free, return it.  Otherwise search expanding
         radius 1..max_radius for first free neighbor.
         """
-        if cell.key() not in self._grid:
+        if self.params.horizontal_only or cell.key() not in self._grid:
             return cell
 
         for radius in range(1, max_radius + 1):
@@ -607,7 +620,7 @@ class CbmbaAStarPlanner:
         for step in step_set:
             for dx in (-1, 0, 1):
                 for dy in (-1, 0, 1):
-                    for dz in (-1, 0, 1):
+                    for dz in ((0,) if params.horizontal_only else (-1, 0, 1)):
                         if dx == 0 and dy == 0 and dz == 0:
                             continue
                         neighbor = _Cell(

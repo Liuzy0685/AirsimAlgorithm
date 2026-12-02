@@ -1,0 +1,661 @@
+{
+  "kind": "offline planner wall time; not flight time",
+  "obstacle_point_count": 700,
+  "budget_ms": 20.0,
+  "summary": {
+    "baseline": {
+      "count": 45,
+      "median_ms": 8.7071000002652,
+      "p95_ms": 10.632640000039826,
+      "max_ms": 14.117199999873264,
+      "selected": 45,
+      "budget_exhausted": 0,
+      "route_invalid": 0
+    },
+    "route_subgoals": {
+      "count": 45,
+      "median_ms": 10.110100000019884,
+      "p95_ms": 12.210280000272178,
+      "max_ms": 15.887799999745766,
+      "selected": 45,
+      "budget_exhausted": 0,
+      "route_invalid": 0
+    }
+  },
+  "samples": {
+    "baseline": [
+      {
+        "wall_ms": 9.717500000078871,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.571500000220112,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.313900000302965,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.952700000008917,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.08930000014152,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.476700000050187,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.57750000022861,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.146500000042579,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.971300000212068,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.915600000364066,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.722299999997631,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.870499999829917,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.536399999684363,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.776799999850482,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.689699999649747,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.7071000002652,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.627200000068115,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.766800000103103,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.979299999737123,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 11.675999999624764,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 14.117199999873264,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.688700000220706,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.602299999893148,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.357599999930244,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.274000000208616,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.210499999880994,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.483500000238564,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.200499999929889,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.67980000020907,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.212400000047637,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.194600000024366,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.679300000039802,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.679899999606278,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.006300000237388,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.982600000308594,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.552399999643967,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.753000000069733,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.345000000190339,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.294199999909324,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.156400000189024,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 7.873300000028394,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.416900000156602,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.564100000057806,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 8.676099999775033,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 7.912600000054226,
+        "selected": true,
+        "budget": false,
+        "guide_valid": null,
+        "fallback": "fixed_best_checked"
+      }
+    ],
+    "route_subgoals": [
+      {
+        "wall_ms": 10.235299999749259,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.870299999874987,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.32889999987674,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.537800000292918,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 11.963999999807129,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 11.245700000017678,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 11.29240000000209,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.69420000021637,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 12.062600000263046,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.600800000043819,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.45819999969899,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.70720000006986,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.185899999669346,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.94330000003174,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.503399999834073,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.50100000020393,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.0032000000283,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.110100000019884,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.645699999713543,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 11.156900000059977,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 12.591100000008737,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 15.887799999745766,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 12.24720000027446,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 11.330700000144134,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.339299999941431,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.386999999809632,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.73889999977473,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.619500000098924,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.958000000096945,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.40519999994649,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.614000000055967,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.346499999992375,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.236999999960972,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.810600000037084,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.621699999774137,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.905500000058964,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.883800000352494,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.737700000187033,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.485800000220479,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.425499999906606,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.218400000008842,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.38319999977466,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.567600000082166,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 10.084199999710108,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      },
+      {
+        "wall_ms": 9.393000000272878,
+        "selected": true,
+        "budget": false,
+        "guide_valid": true,
+        "fallback": "fixed_best_checked"
+      }
+    ]
+  }
+}

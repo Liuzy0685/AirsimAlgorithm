@@ -386,7 +386,7 @@ def _local_worker_main(
     from planners.local_trajectory_planner import (
         LocalTrajectoryPlanner, TrajectoryMemory, TrajectoryPlannerParams,
     )
-    from mapping.occupancy_grid import UNKNOWN, OccupancyGridMap, OccupancyGridParams
+    from mapping.occupancy_grid import FREE, UNKNOWN, OccupancyGridMap, OccupancyGridParams
     from mapping.distance_field import DistanceField
 
     params = TrajectoryPlannerParams(**traj_config)
@@ -418,6 +418,7 @@ def _local_worker_main(
         # so the stale family/memory can't pull the drone back to a dead end.
         if reset_requested:
             memory.reset()
+            planner._route_selector.reset()
             wlog.info("local_traj_memory_reset  reason=worker_reset_command")
 
         if req is None:
@@ -472,6 +473,8 @@ def _local_worker_main(
                 distance_field=dfield,
                 unknown_query=_is_unknown,
                 global_path_version=gv,
+                known_free_query=lambda x,y: occ_grid.state_at(x,y) == FREE,
+                speed_mps=float(req.get("speed_mps", 0.0)),
             )
             compute_ms = (time.perf_counter() - _plan_t0) * 1000.0
             wlog.info(
@@ -492,11 +495,14 @@ def _local_worker_main(
                 for wp in global_path if wp is not None and len(wp) >= 2
             ]
             gp_min_clear = (
-                dfield.trajectory_min_clearance(path_xy) if path_xy else float("inf")
+                (0.0 if result.route_guidance and result.route_guidance.replan_required else float("inf"))
+                if params.route_subgoals_enabled else
+                (dfield.trajectory_min_clearance(path_xy) if path_xy else float("inf"))
             )
             envelope = {
                 "request_id": req["request_id"],
                 "result": result,                     # TrajectoryPlanResult (picklable)
+                "global_path_version": gv,
                 "global_path_min_clearance": gp_min_clear,
                 "distance_field_build_ms": build_ms,
                 "planning_time_ms": compute_ms,
@@ -509,6 +515,7 @@ def _local_worker_main(
             envelope = {
                 "request_id": req["request_id"],
                 "result": None,
+                "global_path_version": gv,
                 "global_path_min_clearance": float("inf"),
                 "distance_field_build_ms": build_ms,
                 "planning_time_ms": 0.0,

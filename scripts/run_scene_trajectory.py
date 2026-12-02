@@ -37,7 +37,8 @@ def main(argv=None):
             result=dict(success=True,termination_reason='scene_preflight_passed_no_flight',goal_xy=goal,geofence_radius_m=mission.radius)
         else:
             cli=dict(local_navigation_mode='trajectory',planner_mode='apf',guided_apf_control=False,
-                mission_start_actor='PlayerStart',mission_end_actor='MissionEnd',goal_x=goal[0],goal_y=goal[1])
+                mission_start_actor='PlayerStart',mission_end_actor='MissionEnd',goal_x=goal[0],goal_y=goal[1],
+                trajectory_config_path=str(ROOT/'configs/city/modular_low_poly_city/trajectory_1.yaml'))
             auto=AutomaticMode(session,perception_config_path=str(ROOT/'configs/perception.yaml'),
                 flight_config_path=args.flight_config,params=params,cli_overrides=cli)
             result=asdict(auto.run())

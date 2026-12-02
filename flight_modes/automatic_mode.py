@@ -977,6 +977,9 @@ def _build_trajectory_params(cfg: Dict[str, Any]):
     family_switch = s.get("family_switch") or {}
     side_lock = s.get("side_lock") or {}
     adaptive_horizon = s.get("adaptive_horizon") or {}
+    route = s.get("route_subgoals") or {}
+    if not isinstance(route, dict):
+        raise ValueError("route_subgoals must be a mapping")
     adaptive_candidates = s.get("adaptive_candidates") or {}
     if not isinstance(adaptive_candidates, dict):
         raise ValueError("adaptive_candidates must be a mapping")
@@ -995,6 +998,11 @@ def _build_trajectory_params(cfg: Dict[str, Any]):
         sample_spacing_m=_f("sample_spacing_m", 0.25),
         planning_hz=_f("planning_hz", 8.0),
         max_compute_ms=_f("max_compute_ms", 20.0),
+        route_subgoals_enabled=route.get("enabled", False),
+        route_lookahead_min_m=route.get("lookahead_min_m", 2.0),
+        route_lookahead_max_m=route.get("lookahead_max_m", 4.0),
+        route_lookahead_time_s=route.get("lookahead_time_s", 2.5),
+        route_max_deviation_m=route.get("max_deviation_m", 2.0),
         adaptive_candidates_enabled=adaptive_candidates.get("enabled", False),
         adaptive_max_candidates=adaptive_candidates.get("max_candidates", 18),
         adaptive_proposals=adaptive_candidates.get("proposals", 4),
@@ -1784,6 +1792,12 @@ class AutomaticMode:
         from mapping.distance_field import DistanceField
 
         self._traj_params = _build_trajectory_params(_traj_cfg)
+        self._traj_route_guidance = None
+        if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
+            # The local map is horizontal; never project a 3D overflight route
+            # into a fictitious clear route through a building.
+            self._cbmba.params.horizontal_only = True
+            self._recovery_sm.params.vertical_climb_enabled = False
         self._goal_term_params = _build_goal_termination_params(_traj_cfg)
         self._occ_grid_params = _build_occupancy_grid_params(_traj_cfg)
 
@@ -1798,7 +1812,7 @@ class AutomaticMode:
             # The observed-grid swarm planner owns fixed-altitude routing.
             # Legacy single-UAV climbing can mistake peers for low obstacles
             # and later trip the unchanged cruise-altitude safety bound.
-            enabled=bool(_va_cfg.get("enabled", True)) and not (
+            enabled=bool(_va_cfg.get("enabled", True)) and not self._traj_params.route_subgoals_enabled and not (
                 self._swarm_bridge is not None and self._swarm_bridge.navigation_cfg.enabled is True),
             front_blocked_m=float(_va_cfg.get("front_blocked_m", 2.5)),
             front_clear_m=float(_va_cfg.get("front_clear_m", 4.0)),
@@ -3033,6 +3047,8 @@ class AutomaticMode:
 
     def _prune_global_path(self, path, drone_xy: Tuple[float, float]):
         """Drop passed waypoints (keep from the nearest waypoint onward)."""
+        if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
+            return path  # Ordered arc progress is owned by the worker, not global nearest.
         if not path or len(path) <= 2:
             return path
         best_i = 0
@@ -3127,7 +3143,8 @@ class AutomaticMode:
                     _combined = cbmba_obstacles + self._map_obstacles(pos[2])
                     self._cbmba_obstacle_snapshot_ms = (time.perf_counter() - _prep_t0) * 1000.0
                     self._cbmba_request_prepare_ms = self._cbmba_obstacle_snapshot_ms
-                    _reason = ("initial" if not self._traj_global_path else "scheduled")
+                    _reason = ("initial" if not self._traj_global_path else
+                               ("route_invalidated" if self._traj_global_replan_requested else "map_update"))
                     _prev_coalesced = _worker.coalesced_count
                     _put_t0 = time.perf_counter()
                     _rid = _worker.request_replan(
@@ -3196,6 +3213,11 @@ class AutomaticMode:
                                          else "shorter_path"))
                         self._traj_global_path = new_path
                         self._traj_global_path_version += 1
+                        if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
+                            self._traj_cached_points = []
+                            self._traj_route_guidance = None
+                            self._runtime_heading_alignment_active = False
+                            self._traj_force_replan = True
                         # Path changed → cached clearance is for the OLD path.
                         self._traj_global_path_min_clearance = float("inf")
                         logger.info(
@@ -3239,6 +3261,11 @@ class AutomaticMode:
                         new_path = self._prune_global_path(res.path_world, drone_xy)
                         self._traj_global_path = new_path
                         self._traj_global_path_version += 1
+                        if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
+                            self._traj_cached_points = []
+                            self._traj_route_guidance = None
+                            self._runtime_heading_alignment_active = False
+                            self._traj_force_replan = True
                         logger.info(
                             "trajectory_global_replan  waypoints=%d  nodes=%d  "
                             "time_ms=%.2f  version=%d  switched=true  reason=sync",
@@ -3280,6 +3307,8 @@ class AutomaticMode:
             "goal_xy": [mission_goal[0], mission_goal[1]],
             "global_path": _path_copy,
             "global_path_version": int(self._traj_global_path_version),
+            "speed_mps": (math.hypot(*st.linear_velocity_ned_mps[:2])
+                          if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False) else 0.0),
             "lidar_points": filtered_points,
         }
         self._traj_snapshot_build_ms = (time.perf_counter() - _prep_t0) * 1000.0
@@ -3311,6 +3340,11 @@ class AutomaticMode:
         if _rid <= self._traj_local_plan_seq:
             return None  # already applied (or stale)
         self._traj_local_plan_seq = _rid
+        if (getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False)
+                and _env.get("global_path_version") != self._traj_global_path_version):
+            self._traj_force_replan = True
+            logger.info("route_subgoal_rejected reason=obsolete_route_version request_id=%s", _rid)
+            return None
         self._traj_global_path_min_clearance = _env.get(
             "global_path_min_clearance", float("inf"),
         )
@@ -3321,7 +3355,42 @@ class AutomaticMode:
                 _rid, _env.get("error", ""),
             )
             return None
+        if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
+            guide = _result.route_guidance
+            self._traj_route_guidance = guide
+            if guide is not None:
+                if guide.replan_required:
+                    self._traj_global_replan_requested = True
+                logger.info("route_subgoal valid=%s reason=%s target=%s progress_m=%.3f remaining_m=%.3f version=%s keypoints=%s terminal_visible=%s replan=%s",
+                    guide.valid, guide.reason, guide.target_xy, guide.progress_m, guide.remaining_m,
+                    guide.route_version, guide.keypoints, guide.terminal_visible, guide.replan_required)
         return _result
+
+    def _route_recovery_gate(self, decision, now):
+        # First-stage route mode repairs its route instead of issuing legacy
+        # wall-follow/climb commands outside the checked observed prefix.
+        if decision.needs_recovery:
+            self._traj_global_replan_requested = True
+            self._traj_force_replan = True
+            self._traj_cached_points = []
+            self._traj_route_guidance = None
+            self._log_throttled("route_tracking_failure", 1.,
+                "route_subgoal valid=false reason=tracking_failure replan=true action=hold")
+        return self._recovery_sm.force_exit("route_subgoal_navigation", now)
+
+    def _route_terminal_visible(self):
+        if not getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
+            return True
+        guide = self._traj_route_guidance
+        return bool(guide and guide.valid and guide.terminal_visible
+                    and guide.route_version == self._traj_global_path_version)
+
+    def _route_heading_target(self, mission_goal):
+        if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
+            guide = self._traj_route_guidance
+            if guide and guide.valid and guide.route_version == self._traj_global_path_version:
+                return (*guide.target_xy, mission_goal[2])
+        return mission_goal
 
     def _request_map_update(self, lf, st, fr) -> bool:
         """Non-blocking: send the current LiDAR frame to the mapping process.
@@ -4546,7 +4615,7 @@ class AutomaticMode:
             # nose with the fixed MissionEnd before starting horizontal
             # navigation, so a goal behind/aside the initial heading does not
             # cause an unintended initial forward leg.
-            if self._local_navigation_mode == "trajectory":
+            if self._local_navigation_mode == "trajectory" and not getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
                 self._align_heading_to_goal(sr, cr, vc, _mission_goal)
 
             reactive_config = {
@@ -5263,7 +5332,9 @@ class AutomaticMode:
                 _guidance_dir_for_recovery = None
                 if _guidance_result is not None and _guidance_result.valid:
                     _guidance_dir_for_recovery = _guidance_result.direction_body_xy
-                if self._va_episode.active:
+                if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
+                    recovery_result = self._route_recovery_gate(recovery_decision, time.monotonic())
+                elif self._va_episode.active:
                     # Vertical escape owns the command this frame: an in-flight
                     # recovery XY probe must not cancel the climb.  Exit recovery
                     # (if active) instead of ticking it, so no fresh entry can
@@ -5974,7 +6045,13 @@ class AutomaticMode:
                                 self._traj_no_feasible_recovery_duration_s,
                                 (self._traj_escape_hint or {}).get("side_label", "NONE"),
                             )
-                            if (_nfc >= self._traj_no_feasible_recovery_count
+                            if (getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False)
+                                    and traj_result.route_guidance is not None
+                                    and (not traj_result.route_guidance.valid or traj_result.budget_exhausted)):
+                                self._traj_no_feasible_count = 0
+                                self._traj_no_feasible_start = None
+                                self._traj_request_recovery = False
+                            elif (_nfc >= self._traj_no_feasible_recovery_count
                                     and _nfd >= self._traj_no_feasible_recovery_duration_s):
                                 logger.warning(
                                     "trajectory_no_feasible_recovery  request=true  "
@@ -6431,8 +6508,8 @@ class AutomaticMode:
                         _track = self._traj_tracker.compute_command(
                             self._traj_cached_points, st.position_ned_m, st.yaw_rad,
                             is_reverse=_family.startswith("REVERSE_"),
-                            goal_xy=(_mission_goal[0], _mission_goal[1]),
-                            goal_ned=(_mission_goal[0], _mission_goal[1], _mission_goal[2]),
+                            goal_xy=((_mission_goal[0], _mission_goal[1]) if self._route_terminal_visible() else None),
+                            goal_ned=(_mission_goal if self._route_terminal_visible() else None),
                             speed_limit_mps=getattr(self, "_traj_cached_speed_limit", None),
                         )
                         _tracker_ms = (time.perf_counter() - _track_t0) * 1000.0
@@ -6655,13 +6732,17 @@ class AutomaticMode:
                     self._local_navigation_mode == "trajectory"
                     and not recovery_result.should_override
                     and not self._bypass.active
+                    and (not getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False)
+                         or (self._traj_route_guidance is not None and self._traj_route_guidance.valid
+                             and self._traj_route_guidance.route_version == self._traj_global_path_version
+                             and self._traj_cached_points))
                 ):
                     (
                         _runtime_align_active,
                         _runtime_align_completed,
                         _runtime_yaw_rate,
                     ) = self._runtime_heading_alignment_command(
-                        st, _mission_goal, time.monotonic(),
+                        st, self._route_heading_target(_mission_goal), time.monotonic(),
                     )
                     if _runtime_align_active:
                         selected_vx = selected_vy = 0.0

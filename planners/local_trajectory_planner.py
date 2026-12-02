@@ -151,6 +151,12 @@ class TrajectoryPlannerParams:
     adaptive_braking_accel_mps2: float = 0.35
     adaptive_lateral_accel_mps2: float = 0.40
 
+    route_subgoals_enabled: bool = False
+    route_lookahead_min_m: float = 2.0
+    route_lookahead_max_m: float = 4.0
+    route_lookahead_time_s: float = 2.5
+    route_max_deviation_m: float = 2.0
+
     hard_clearance_m: float = 1.0
     preferred_clearance_m: float = 1.8
 
@@ -250,6 +256,16 @@ class TrajectoryPlannerParams:
     })
 
     def __post_init__(self):
+        if self.route_subgoals_enabled and self.enable_distance_field_refinement:
+            raise ValueError("route mode requires the segment-checked candidate backend; legacy point refinement is unsupported")
+        if type(self.route_subgoals_enabled) is not bool:
+            raise ValueError("route_subgoals_enabled must be boolean")
+        for name in ("route_lookahead_min_m", "route_lookahead_max_m", "route_lookahead_time_s", "route_max_deviation_m"):
+            value = getattr(self, name)
+            if type(value) not in (int,float) or not math.isfinite(value) or not .1 <= value <= 8:
+                raise ValueError("invalid " + name)
+        if self.route_lookahead_min_m > self.route_lookahead_max_m:
+            raise ValueError("route lookahead bounds reversed")
         for name, upper in (("adaptive_max_candidates", 32), ("adaptive_proposals", 8),
                             ("adaptive_refinements", 4)):
             value = getattr(self, name)
@@ -264,7 +280,7 @@ class TrajectoryPlannerParams:
                 raise ValueError(f"invalid {name}")
         if self.adaptive_curvature_step > .45:
             raise ValueError("adaptive_curvature_step exceeds curvature search range")
-        if self.adaptive_candidates_enabled and (
+        if (self.adaptive_candidates_enabled or self.route_subgoals_enabled) and (
             not math.isfinite(self.max_compute_ms) or not 0 < self.max_compute_ms <= 1000
             or not math.isfinite(self.sample_spacing_m) or not .05 <= self.sample_spacing_m <= 1.
         ):
@@ -405,6 +421,7 @@ class TrajectoryPlanResult:
     refinement_count: int = 0
     fallback_reason: str = ""
     speed_limit_mps: Optional[float] = None
+    route_guidance: object = None
 
 
 class _PlanningDeadline(Exception):
@@ -485,6 +502,8 @@ class LocalTrajectoryPlanner:
         self._generator = generator or DeterministicTrajectoryGenerator()
         self._clock = clock if clock is not None else time.monotonic
         self._compute_clock = compute_clock if compute_clock is not None else time.perf_counter
+        from planners.route_subgoals import RouteSubgoalSelector
+        self._route_selector = RouteSubgoalSelector()
 
     # ── public API ──
 
@@ -498,6 +517,8 @@ class LocalTrajectoryPlanner:
         unknown_query: Optional[Callable[[float, float], bool]] = None,
         global_path_version: int = 0,
         side_hint: int = 0,
+        known_free_query=None,
+        speed_mps: float = 0.0,
     ) -> TrajectoryPlanResult:
         """Plan one receding-horizon step.
 
@@ -516,17 +537,42 @@ class LocalTrajectoryPlanner:
         t0 = self._compute_clock()
         p = self.params
         result = TrajectoryPlanResult()
-        deadline = t0 + p.max_compute_ms / 1000. if p.adaptive_candidates_enabled else math.inf
+        deadline = t0 + p.max_compute_ms / 1000. if (p.adaptive_candidates_enabled or p.route_subgoals_enabled) else math.inf
 
         def check_budget():
             if self._compute_clock() >= deadline:
                 raise _PlanningDeadline()
+
+        if p.route_subgoals_enabled:
+            from planners.route_subgoals import RouteGuidance
+            if not math.isfinite(speed_mps) or speed_mps < 0:
+                result.route_guidance = RouteGuidance(reason="invalid_speed")
+                return result
+            lookahead = min(p.route_lookahead_max_m, max(p.route_lookahead_min_m,
+                speed_mps * p.route_lookahead_time_s))
+            try:
+                guide = self._route_selector.select(drone_position_ned, global_path,
+                    goal_xy, global_path_version, distance_field, known_free_query,
+                    clearance=p.hard_clearance_m, lookahead=lookahead,
+                    max_deviation=p.route_max_deviation_m, check_budget=check_budget)
+            except _PlanningDeadline:
+                guide = RouteGuidance(reason="route_budget_exhausted", route_version=global_path_version)
+                result.budget_exhausted = True
+            result.route_guidance = guide
+            if not guide.valid:
+                result.fallback_reason = guide.reason
+                result.compute_ms = (self._compute_clock() - t0) * 1000.
+                return result
+            goal_xy = guide.target_xy
+            global_path = list(guide.keypoints)
 
         # ── adaptive horizon + front clearance (sec 6/8) ──
         min_distance = distance_field.distance_at(
             drone_position_ned[0], drone_position_ned[1],
         )
         horizon_m = self._adaptive_horizon(min_distance)
+        if p.route_subgoals_enabled:
+            horizon_m = min(horizon_m, max(.3, math.dist(drone_position_ned[:2], goal_xy)))
         front_clear_m = self._front_clearance(drone_position_ned, yaw_rad, distance_field)
         result.horizon_m = horizon_m
         result.min_distance_m = min_distance
@@ -575,6 +621,12 @@ class LocalTrajectoryPlanner:
             )
             if p.adaptive_candidates_enabled:
                 check_budget()
+            if p.route_subgoals_enabled and cand.valid:
+                from planners.route_subgoals import known_segment
+                if not all(known_segment(a, b, known_free_query, .125, check_budget)
+                           for a, b in zip(cand.points, cand.points[1:])):
+                    cand.valid = False
+                    cand.invalid_reason = "route_unknown_candidate"
             cand.generation_source = source
             candidates.append(cand)
 

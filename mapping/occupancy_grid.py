@@ -153,6 +153,8 @@ class OccupancyGridMap:
 
     def state_at(self, x: float, y: float) -> int:
         """Return UNKNOWN / FREE / OCCUPIED for a world-NED XY point."""
+        if self._origin is None:
+            return UNKNOWN
         cell = self._world_to_cell(x, y)
         if cell is None:
             return UNKNOWN
