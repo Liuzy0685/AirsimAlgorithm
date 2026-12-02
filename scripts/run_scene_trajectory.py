@@ -40,6 +40,10 @@ def main(argv=None):
         session.initialize()
         checked=mission.verify(session.client)
         session._ground_object_names=checked['ground_names'];session._scene_bounds=checked['bounds']
+        if checked.get('landing_meshes'):
+            from control.scene_landing import LandingSurfaces, SceneLandingPreparation
+            session._scene_landing_surfaces=LandingSurfaces(checked['landing_meshes'])
+            session._scene_landing_prepare=SceneLandingPreparation(session,session._scene_landing_surfaces)
         goal=checked['goal_xy']
         logging.info('scene_mission_admitted algorithm=trajectory goal_xy=%s radius_m=%.1f exact_ground_count=%d',goal,mission.radius,len(checked['ground_names']))
         if not args.fly:
@@ -60,6 +64,8 @@ def main(argv=None):
         logging.exception('Scene mission rejected or failed')
     finally:
         session.cleanup()
+        prepare=getattr(session,'_scene_landing_prepare',None)
+        if prepare is not None:result['landing_site']=prepare.result
         result['flight_in_progress']=False
         result['final_phase']=session.state.phase.name
         if args.fly and result['final_phase']!='CONTROL_RELEASED':

@@ -77,7 +77,7 @@ class SceneMission:
         x0,x1,y0,y1=self.value['bounds_xy_m']
         if not all(x0<x<x1 and y0<y<y1 for x,y in [(0,0),goal]):raise ValueError('scene_endpoint_outside_bounds')
         # Rendering geometry is corroboration, not a free-space occupancy map.
-        meshes=client.simGetMeshPositionVertexBuffers();verified=[]
+        meshes=client.simGetMeshPositionVertexBuffers();verified=[];landing_meshes=[]
         for candidate in self.value['ground_candidates']:
             found=[m for m in meshes if m.name.lower()==candidate['name'].lower()]
             if len(found)!=1:raise ValueError('scene_ground_mesh_missing_or_ambiguous: '+candidate['name'])
@@ -92,6 +92,7 @@ class SceneMission:
             if np.max(np.abs((lo+hi)/2-center))>2 or np.max(np.abs((hi-lo)/2-extent))>2:
                 raise ValueError('scene_ground_geometry_changed: '+candidate['name'])
             verified.append(candidate['name'])
+            landing_meshes.append((candidate['name'], m.vertices, m.indices))
         allowed=frozenset(verified)
         observations=[];deadline=time.monotonic()+5
         last_ts=None;stable=0;started=None
@@ -110,6 +111,6 @@ class SceneMission:
             stable=stable+1 if ok else 0
             started=(started or time.monotonic()) if ok else None
             observations.append(dict(timestamp_ns=s.timestamp,landed=s.landed_state,ground=c.object_name,valid=ok))
-            if stable>=5 and time.monotonic()-started>=1:return dict(goal_xy=goal,ground_names=allowed,observations=observations,bounds=(x0,x1,y0,y1))
+            if stable>=5 and time.monotonic()-started>=1:return dict(goal_xy=goal,ground_names=allowed,observations=observations,bounds=(x0,x1,y0,y1),landing_meshes=landing_meshes)
             time.sleep(.2)
         raise ValueError('scene_ground_not_stably_verified')

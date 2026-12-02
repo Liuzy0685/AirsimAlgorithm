@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-02",
+  "source_parent": "1281261",
+  "run": "city_trajectory_20261202_202409",
+  "flight_log_sha256": "47EE10CD88F971254AD178B43969204F90E3792F0A88A9BE6D39BBFAB8F09710",
+  "regression_passed": 2078,
+  "regression_subtests_passed": 6,
+  "regression_duration_s": 312.66,
+  "final_targeted_passed": 80,
+  "final_stability_guards_reflown": false,
+  "cleanup_verified": true,
+  "mission_completed": false,
+  "standalone_pid": 27728,
+  "standalone_exit_confirmed": true,
+  "post_cleanup_preflight_rejection": "scene_spawn_does_not_match_PlayerStart",
+  "post_cleanup_rejection_expected": true
+}
