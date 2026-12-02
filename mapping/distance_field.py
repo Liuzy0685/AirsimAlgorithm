@@ -65,6 +65,21 @@ class DistanceField:
                 best = d
         return best
 
+    def lateral_probe_distance(self, x, y, yaw, side, offset):
+        """Distance from a side probe to obstacles on THAT side of the line.
+
+        A single nearby wall must not satisfy both corridor sides merely
+        because both Euclidean probe balls overlap that same wall.
+        """
+        if side not in (-1,1) or not all(math.isfinite(v) for v in (x,y,yaw,offset)):
+            return float("inf")
+        normal=np.array([-math.sin(yaw),math.cos(yaw)])
+        delta=self._array-np.array([x,y])
+        selected=delta[(delta @ normal)*side>1e-6]
+        if not len(selected):return float("inf")
+        relative=selected-normal*side*offset
+        return math.sqrt(float(np.einsum("ij,ij->i",relative,relative).min()))
+
     def gradient_at(self, x: float, y: float, eps: float = 0.1) -> Tuple[float, float]:
         """Numerical gradient of the distance field, pointing **away** from obstacles.
 

@@ -27,6 +27,9 @@ def city_mode():
 @pytest.mark.parametrize('angle', [-40.6, 40.6, 65., 180.])
 def test_alignment_continues_with_empty_cache_then_replans_and_moves(angle):
     mode = city_mode()
+    # Exercise the historical 40-degree deadlock boundary independently of
+    # the city's configurable trigger policy.
+    mode._runtime_heading_alignment_trigger_rad=math.radians(40.)
     planner = LocalTrajectoryPlanner(mode._traj_params)
     theta = math.radians(angle)
     goal = (10*math.cos(theta), 10*math.sin(theta), -2.)

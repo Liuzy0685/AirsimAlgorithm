@@ -333,6 +333,7 @@ class TrajectoryCandidate:
     # body-frame command direction of the first segment
     command_vx_body: float = 0.0
     command_vy_body: float = 0.0
+    traversal_efficiency: float = 0.0  # ranking heuristic only; never a command speed cap
 
 
 # ── memory ──
@@ -1075,8 +1076,21 @@ class LocalTrajectoryPlanner:
         else:
             cand.unknown_penalty = 0.0
 
+        # Rank safe routes by an approximate forward progress rate. A wider
+        # corridor can become faster after moving away from a wall; using only
+        # the minimum (which includes the current pose) hides that benefit.
+        # Execution STILL uses the original whole-curve minimum braking cap.
+        if p.route_subgoals_enabled and p.weights.get("traversal_efficiency",0.) > 0:
+            length=sum(math.dist(a,b) for a,b in zip(points,points[1:]))
+            mean_speed=min(p.forward_speed_mps,
+                math.sqrt(2*p.adaptive_braking_accel_mps2*max(0.,cand.mean_clearance_m-p.hard_clearance_m)),
+                math.sqrt(p.adaptive_lateral_accel_mps2/max(abs(curvature),1e-9)))
+            cand.traversal_efficiency=_clamp01(mean_speed/max(p.forward_speed_mps,1e-9)
+                *max(0.,endpoint_progress)/max(length,1e-9))
         w = p.weights
         cand.total_score = (
+            w.get("traversal_efficiency",0.) * cand.traversal_efficiency
+            +
             w.get("goal_progress", 0.0) * cand.goal_progress
             + w.get("goal_heading_alignment", 0.0) * cand.goal_heading_alignment
             + w.get("global_path_alignment", 0.0) * cand.global_path_alignment
@@ -1287,12 +1301,14 @@ def _candidate_is_narrow_passage(
         left_y = wy - probe_y * cos_y
         right_x = wx - probe_y * sin_y
         right_y = wy + probe_y * cos_y
-        left_near = left_near or (
-            distance_field.distance_at(left_x, left_y) <= side_limit
-        )
-        right_near = right_near or (
-            distance_field.distance_at(right_x, right_y) <= side_limit
-        )
+        if params.route_subgoals_enabled:
+            directional=getattr(distance_field,"lateral_probe_distance",None)
+            if directional is None:return False  # no two-sided evidence
+            left_near = left_near or directional(wx,wy,yaw_rad,-1,probe_y)<=side_limit
+            right_near = right_near or directional(wx,wy,yaw_rad,1,probe_y)<=side_limit
+        else:
+            left_near = left_near or distance_field.distance_at(left_x,left_y)<=side_limit
+            right_near = right_near or distance_field.distance_at(right_x,right_y)<=side_limit
     return left_near and right_near
 
 

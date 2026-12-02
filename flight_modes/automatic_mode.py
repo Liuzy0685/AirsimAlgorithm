@@ -958,6 +958,7 @@ def _build_trajectory_params(cfg: Dict[str, Any]):
         return bool(s.get(key, default))
 
     weights = {
+        "traversal_efficiency": float(w.get("traversal_efficiency", 0.0)),
         "goal_progress": float(w.get("goal_progress", 2.0)),
         "goal_heading_alignment": float(w.get("goal_heading_alignment", 6.0)),
         "global_path_alignment": float(w.get("global_path_alignment", 3.0)),
