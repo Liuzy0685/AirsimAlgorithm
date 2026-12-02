@@ -3405,6 +3405,32 @@ class AutomaticMode:
         return bool(guide and guide.valid and guide.terminal_visible
                     and guide.route_version == self._traj_global_path_version)
 
+    def _navigation_heading_alignment_command(self, state, mission_goal, now):
+        """Continue yaw alignment without requiring the cache it invalidates.
+
+        A checked current route admits a turn; the translational cache only
+        admits its start. If that route is withdrawn, cancel and hold this tick
+        so local planning can resume rather than aiming at the final goal.
+        """
+        if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
+            guide = self._traj_route_guidance
+            current = bool(guide and guide.valid
+                           and guide.route_version == self._traj_global_path_version)
+            if not current:
+                if self._runtime_heading_alignment_active:
+                    self._runtime_heading_alignment_active = False
+                    self._runtime_heading_alignment_started_mono = None
+                    self._traj_cached_points = []
+                    self._traj_cached_family = None
+                    self._traj_force_replan = True
+                    logger.info("runtime_heading_alignment state=cancelled reason=route_unavailable action=hold_and_replan")
+                    return False, True, 0.0
+                return False, False, None
+            if not self._runtime_heading_alignment_active and not self._traj_cached_points:
+                return False, False, None
+        return self._runtime_heading_alignment_command(
+            state, self._route_heading_target(mission_goal), now)
+
     def _route_heading_target(self, mission_goal):
         if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
             guide = self._traj_route_guidance
@@ -6757,17 +6783,13 @@ class AutomaticMode:
                     self._local_navigation_mode == "trajectory"
                     and not recovery_result.should_override
                     and not self._bypass.active
-                    and (not getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False)
-                         or (self._traj_route_guidance is not None and self._traj_route_guidance.valid
-                             and self._traj_route_guidance.route_version == self._traj_global_path_version
-                             and self._traj_cached_points))
                 ):
                     (
                         _runtime_align_active,
                         _runtime_align_completed,
                         _runtime_yaw_rate,
-                    ) = self._runtime_heading_alignment_command(
-                        st, self._route_heading_target(_mission_goal), time.monotonic(),
+                    ) = self._navigation_heading_alignment_command(
+                        st, _mission_goal, time.monotonic(),
                     )
                     if _runtime_align_active:
                         selected_vx = selected_vy = 0.0

@@ -1,0 +1,63 @@
+{
+  "city_trajectory_20261202_194241": {
+    "result": {
+      "success": false,
+      "termination_reason": "coordinated_stop",
+      "frames_completed": 4222,
+      "flight_duration_s": 215.048403,
+      "api_control_acquired": true,
+      "armed": true,
+      "takeoff_completed": true,
+      "airborne": true,
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "startup_floor_contact_baseline": false,
+      "flight_in_progress": false,
+      "final_phase": "CONTROL_RELEASED",
+      "cleanup_verified": true,
+      "final_airborne": false
+    },
+    "sampled_positions": 423,
+    "max_horizontal_displacement_m": 0.0,
+    "max_sampled_horizontal_speed_mps": 0.0,
+    "median_sampled_loop_interval_ms": 50.09,
+    "sampled_command_sources": {
+      "trajectory_no_feasible": 209
+    },
+    "local_planning_requests": 8,
+    "search_failure_reasons": {
+      "search_budget_exhausted": 1
+    }
+  },
+  "city_trajectory_20261202_194829": {
+    "result": {
+      "success": false,
+      "termination_reason": "coordinated_stop",
+      "frames_completed": 585,
+      "flight_duration_s": 29.479618699999946,
+      "api_control_acquired": true,
+      "armed": true,
+      "takeoff_completed": true,
+      "airborne": true,
+      "landing_confirmed": false,
+      "disarmed": false,
+      "api_control_released": false,
+      "startup_floor_contact_baseline": false,
+      "flight_in_progress": false,
+      "final_phase": "MANUAL_INTERVENTION_REQUIRED",
+      "cleanup_verified": false
+    },
+    "sampled_positions": 59,
+    "max_horizontal_displacement_m": 15.614688597599377,
+    "max_sampled_horizontal_speed_mps": 1.0000499987500626,
+    "median_sampled_loop_interval_ms": 49.95,
+    "sampled_command_sources": {
+      "trajectory_no_feasible": 1,
+      "runtime_heading_alignment": 4,
+      "trajectory": 24
+    },
+    "local_planning_requests": 171,
+    "search_failure_reasons": {}
+  }
+}

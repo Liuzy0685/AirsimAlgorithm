@@ -1,0 +1,10 @@
+19:48:43 [WARNING] automatic_mode: runtime_heading_alignment  state=start  error_deg=-40.1  distance=0.50  action=hover_and_turn
+19:48:43 [INFO] automatic_mode: runtime_heading_alignment  state=turning  error_deg=-40.1  yaw_rate=-0.65  distance=0.50
+19:48:44 [INFO] automatic_mode: runtime_heading_alignment  state=turning  error_deg=-23.1  yaw_rate=-0.65  distance=0.50
+19:48:44 [INFO] automatic_mode: runtime_heading_alignment  state=complete  error_deg=-11.8  distance=0.50  action=replan
+19:49:02 [WARNING] automatic_mode: runtime_heading_alignment  state=start  error_deg=40.0  distance=2.38  action=hover_and_turn
+19:49:02 [INFO] automatic_mode: runtime_heading_alignment  state=turning  error_deg=40.0  yaw_rate=0.65  distance=2.38
+19:49:03 [INFO] automatic_mode: runtime_heading_alignment  state=turning  error_deg=33.9  yaw_rate=0.65  distance=2.01
+19:49:04 [INFO] automatic_mode: runtime_heading_alignment  state=turning  error_deg=15.0  yaw_rate=0.47  distance=1.90
+19:49:04 [INFO] automatic_mode: runtime_heading_alignment  state=complete  error_deg=11.3  distance=1.89  action=replan
+19:49:57 [INFO] flight_session: Session cleanup complete (phase=MANUAL_INTERVENTION_REQUIRED).

@@ -36,3 +36,5 @@
 ## 验证结果
 
 定向测试62项通过；完整回归2041项及6项子测试通过（304.71秒）。证据见 artifacts/city_stall_fix/2026-12-02。未执行本轮真实飞行。
+
+后续实测发现并修复的起飞转向死锁、短时飞行和清理失败记录，见 [city_alignment_deadlock_20261202.md](city_alignment_deadlock_20261202.md)。

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-02",
+  "source_parent": "c197570",
+  "test_scope": "short startup/yaw/translation check, not full mission",
+  "original_run": "city_trajectory_20261202_194241",
+  "retest_run": "city_trajectory_20261202_194829",
+  "original_log_sha256": "3A2DF35E98171A37E1E746CED2E7A9198CAF18ED377F5D8D7FB7FE5F22B25C30",
+  "retest_log_sha256": "A13EDEEE5B14B9D89CBC1168761D7A26F5E7A255018A6160C603B43969B6DAFA",
+  "retest_cleanup_verified": false,
+  "standalone_close_requested": true,
+  "standalone_exit_confirmed": true,
+  "standalone_pid": 1888,
+  "flight_relaunched_after_cleanup_failure": false,
+  "targeted_passed": 101,
+  "regression_tests_passed": 2050,
+  "regression_subtests_passed": 6,
+  "regression_duration_s": 275.44
+}
