@@ -15,7 +15,7 @@ class RouteGuidance:
     target_xy: tuple | None = None
     keypoints: tuple = ()
     progress_m: float = 0.0
-    remaining_m: float = 0.0
+    remaining_m: float = float("inf")
     route_version: int = 0
     terminal_visible: bool = False
     replan_required: bool = False
@@ -47,9 +47,10 @@ class RouteSubgoalSelector:
                clearance, lookahead, max_deviation, spacing=.125,
                check_budget=lambda: None):
         pos = tuple(float(x) for x in position[:2])
+        remaining_m = float("inf")
         def reject(reason, replan=False):
             return RouteGuidance(reason=reason, progress_m=self._progress,
-                                 route_version=version, replan_required=replan)
+                                 route_version=version, remaining_m=remaining_m, replan_required=replan)
         if not route:
             return reject('route_unavailable', True)
         if len(route) > 1024:
@@ -77,6 +78,8 @@ class RouteSubgoalSelector:
         lengths = [0.0]
         for a, b in zip(points, points[1:]):
             lengths.append(lengths[-1] + math.dist(a, b))
+
+        remaining_m = max(0., lengths[-1] - self._progress)
 
         def at(s):
             i = max(0, min(len(points) - 2, bisect.bisect_right(lengths, s) - 1))

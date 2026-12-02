@@ -1,0 +1,47 @@
+{
+  "log_bytes": 3984123,
+  "route_failure_counts": {
+    "route_budget_exhausted": 2,
+    "route_blocked": 1,
+    "tracking_deviation": 1059
+  },
+  "replan_reasons": {
+    "initial": 1,
+    "route_invalidated": 1324,
+    "map_update": 55
+  },
+  "searches_success": {
+    "true": 75,
+    "false": 1304
+  },
+  "control_source": {
+    "trajectory_no_feasible": 140,
+    "trajectory": 36
+  },
+  "loop_start_interval_ms": {
+    "count": 1047,
+    "median": 101.9,
+    "p95": 157.724,
+    "max": 400.57
+  },
+  "control_overrun_ms": {
+    "count": 156,
+    "median": 151.0,
+    "p95": 240.775,
+    "max": 400.6
+  },
+  "speed_caps": {
+    "count": 171,
+    "median": 0.9428090415820634,
+    "p95": 1.0,
+    "max": 1.0
+  },
+  "map_compute_ms": {
+    "count": 4,
+    "median": 97.125,
+    "p95": 100.4495,
+    "max": 100.67
+  },
+  "log_has_final_cleanup": false,
+  "result_file_exists": false
+}

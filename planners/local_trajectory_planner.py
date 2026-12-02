@@ -504,6 +504,7 @@ class LocalTrajectoryPlanner:
         self._compute_clock = compute_clock if compute_clock is not None else time.perf_counter
         from planners.route_subgoals import RouteSubgoalSelector
         self._route_selector = RouteSubgoalSelector()
+        self._route_memory_version = None
 
     # ── public API ──
 
@@ -544,6 +545,12 @@ class LocalTrajectoryPlanner:
                 raise _PlanningDeadline()
 
         if p.route_subgoals_enabled:
+            # A new street route must not inherit the old route's committed
+            # side, held trajectory, or reverse episode.
+            if self._route_memory_version != global_path_version:
+                self._memory.reset()
+                self._route_selector.reset()
+                self._route_memory_version = global_path_version
             from planners.route_subgoals import RouteGuidance
             if not math.isfinite(speed_mps) or speed_mps < 0:
                 result.route_guidance = RouteGuidance(reason="invalid_speed")

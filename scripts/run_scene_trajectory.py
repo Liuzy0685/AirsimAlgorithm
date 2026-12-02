@@ -8,6 +8,15 @@ from flight_modes.automatic_mode import AutomaticMode,AutomaticModeParams
 from flight_modes.shared_flight_session import SharedFlightSession
 from scripts.flight_mode import _configure_logging
 
+def _write_result(path, result):
+    if not path:
+        return
+    output=Path(path);output.parent.mkdir(parents=True,exist_ok=True)
+    temporary=output.with_suffix(output.suffix+'.tmp')
+    temporary.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    temporary.replace(output)
+
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('settings-json','mission-profile','blocks-project','flight-config'):p.add_argument('--'+name,required=True)
@@ -36,6 +45,10 @@ def main(argv=None):
         if not args.fly:
             result=dict(success=True,termination_reason='scene_preflight_passed_no_flight',goal_xy=goal,geofence_radius_m=mission.radius)
         else:
+            # If the operator kills the terminal, retain an explicit incomplete
+            # result instead of leaving no lifecycle evidence at all.
+            _write_result(args.result_json, dict(success=False,termination_reason='running_cleanup_unverified',
+                flight_in_progress=True,cleanup_verified=False))
             cli=dict(local_navigation_mode='trajectory',planner_mode='apf',guided_apf_control=False,
                 mission_start_actor='PlayerStart',mission_end_actor='MissionEnd',goal_x=goal[0],goal_y=goal[1],
                 trajectory_config_path=str(ROOT/'configs/city/modular_low_poly_city/trajectory_1.yaml'))
@@ -47,15 +60,16 @@ def main(argv=None):
         logging.exception('Scene mission rejected or failed')
     finally:
         session.cleanup()
+        result['flight_in_progress']=False
         result['final_phase']=session.state.phase.name
         if args.fly and result['final_phase']!='CONTROL_RELEASED':
             result['success']=False
             result['cleanup_verified']=False
         elif args.fly:
             result['cleanup_verified']=True
-        if args.result_json:
-            output=Path(args.result_json);output.parent.mkdir(parents=True,exist_ok=True)
-            output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+            if result.get('takeoff_completed'):
+                result.update(landing_confirmed=True,disarmed=True,api_control_released=True,final_airborne=False)
+        _write_result(args.result_json,result)
         print(json.dumps(result,ensure_ascii=False))
     return 0 if result.get('success') else 1
 

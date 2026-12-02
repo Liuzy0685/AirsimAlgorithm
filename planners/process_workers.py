@@ -148,6 +148,7 @@ def _cbmba_worker_main(req_q, res_q, planner_config: dict, poll_interval_s: floa
     wlog.info("cbmba_process_worker  started  resolution=%.2f",
               planner.params.resolution)
 
+    failure_samples = 0
     while True:
         req = None
         # Drain the queue, keeping only the latest request (latest-request-wins).
@@ -181,6 +182,9 @@ def _cbmba_worker_main(req_q, res_q, planner_config: dict, poll_interval_s: floa
                 "request_id": req["request_id"],
                 "reason": req["reason"],
                 "success": res.success,
+                "failure_reason": res.failure_reason,
+                "start": req["start"],
+                "goal": req["goal"],
                 "path_world": res.path_world,
                 "nodes_expanded": res.nodes_expanded,
                 "planning_time_ms": res.planning_time_ms,
@@ -193,6 +197,9 @@ def _cbmba_worker_main(req_q, res_q, planner_config: dict, poll_interval_s: floa
                 "request_id": req["request_id"],
                 "reason": req["reason"],
                 "success": False,
+                "failure_reason": "worker_exception",
+                "start": req["start"],
+                "goal": req["goal"],
                 "path_world": [list(req["start"]), list(req["goal"])],
                 "nodes_expanded": 0,
                 "planning_time_ms": (time.perf_counter() - t0) * 1000.0,
@@ -200,6 +207,20 @@ def _cbmba_worker_main(req_q, res_q, planner_config: dict, poll_interval_s: floa
                 "max_lateral_deviation_m": 0.0,
                 "error": str(exc),
             }
+        if (planner.params.horizontal_only and not result["success"] and failure_samples < 3
+                and os.environ.get("AIRSIM_FLIGHT_LOG_FILE")):
+            try:
+                from pathlib import Path
+                import json
+                folder = Path(os.environ["AIRSIM_FLIGHT_LOG_FILE"]).resolve().parent
+                failure_samples += 1
+                diagnostic = dict(planner_config=planner_config, request=req, result=result,
+                                  obstacles_truncated=len(req["obstacles"]) > 4096)
+                diagnostic["request"] = dict(req, obstacles=req["obstacles"][:4096])
+                with (folder / ("route_search_failure_%d.json" % failure_samples)).open("x", encoding="utf-8") as f:
+                    json.dump(diagnostic, f, ensure_ascii=False)
+            except Exception as exc:
+                wlog.warning("route_failure_sample_error: %s", exc)
         res_q.put(result)
 
 

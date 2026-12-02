@@ -69,6 +69,7 @@ class CbmbaPlanResult:
     origin: List[float] = field(default_factory=lambda: [0.0, 0.0, 0.0])
     grid_size: int = 0
     max_lateral_deviation_m: float = 0.0
+    failure_reason: str = ""
 
 
 @dataclass
@@ -407,6 +408,7 @@ class CbmbaAStarPlanner:
         self._corridor_end = list(goal)
 
         if not p.enabled:
+            result.failure_reason = "planner_disabled"
             result.planning_time_ms = (_time_module.perf_counter() - t0) * 1000.0
             self.last_path = result.path_world
             return result
@@ -434,6 +436,8 @@ class CbmbaAStarPlanner:
             start_cell, goal_cells, p.max_search_nodes, p,
         )
         result.nodes_expanded = nodes_expanded
+        if not path_cells:
+            result.failure_reason = getattr(self, "_last_search_failure", "no_route")
 
         if not path_cells:
             result.planning_time_ms = (_time_module.perf_counter() - t0) * 1000.0
@@ -676,6 +680,13 @@ class CbmbaAStarPlanner:
         if getattr(params, "max_planning_time_ms", 0.0) > 0.0:
             _deadline = _time_module.perf_counter() + params.max_planning_time_ms / 1000.0
 
+        self._last_search_failure = "no_route"
+        if params.horizontal_only and start_cell.key() in self._grid:
+            self._last_search_failure = "start_occupied"
+            return [], 0
+        if params.horizontal_only and all(c.key() in self._grid for c in goal_cells):
+            self._last_search_failure = "goal_occupied"
+            return [], 0
         # ── data structures (matching old JS exactly) ──
         open_set: Dict[str, _Cell] = {}             # Map<string, Cell>
         came_from: Dict[str, str] = {}              # Map<string, string>
@@ -701,6 +712,7 @@ class CbmbaAStarPlanner:
             # never blocked past max_planning_time_ms.  Returns no path; the
             # caller reuses the previous valid path.
             if _deadline is not None and _time_module.perf_counter() > _deadline:
+                self._last_search_failure = "search_budget_exhausted"
                 return [], iterations
 
             # ── linear scan for best fScore (matching old JS) ──
@@ -769,6 +781,7 @@ class CbmbaAStarPlanner:
                 f_score[neighbor_key] = tentative_g + h * params.weighted_heuristic
                 open_set[neighbor_key] = neighbor
 
+        self._last_search_failure = "node_limit" if iterations >= max_search_nodes else "no_route"
         return [], iterations
 
     # ── traversal cost ──

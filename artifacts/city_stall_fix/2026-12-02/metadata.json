@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-02",
+  "input_log": "runs/city_trajectory_20261202_151428/flight.log",
+  "input_sha256": "379A2357C71586452BC134D9A828CC05260711A831B0D94956E3D1F4B423D85A",
+  "input_cleanup_verified": false,
+  "live_rpc": "connection refused / timeout",
+  "flight_retested": false,
+  "targeted_tests_passed": 62,
+  "regression_tests_passed": 2041,
+  "regression_subtests_passed": 6,
+  "limitations": "Offline regression only. Original search failure causes are not recoverable from old log. No completed city flight claimed."
+}

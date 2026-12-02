@@ -3123,6 +3123,9 @@ class AutomaticMode:
                 or now - self._traj_last_replan_time >= replan_interval
                 or self._traj_global_replan_requested
             )
+            if (getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False)
+                    and now - self._traj_last_replan_time < replan_interval):
+                _needs_replan = False
             if _needs_replan:
                 # Phase C3-R: ≤1 request in flight + dedup "initial".  The first
                 # "initial" request stays pending until its result is APPLIED; a
@@ -3197,6 +3200,10 @@ class AutomaticMode:
                     len(_wres.get("path_world", [])) if _wres.get("success") else 0,
                     _wres.get("planning_time_ms", 0.0),
                 )
+                if not _wres["success"]:
+                    logger.warning("route_search_failed request_id=%s reason=%s nodes=%s start=%s goal=%s",
+                        _wres["request_id"], _wres.get("failure_reason", "unspecified"),
+                        _wres.get("nodes_expanded"), _wres.get("start"), _wres.get("goal"))
                 if _wres["success"] and len(_wres["path_world"]) >= 2:
                     new_path = self._prune_global_path(_wres["path_world"], drone_xy)
                     new_len = self._path_length_xy(new_path)
@@ -3246,7 +3253,9 @@ class AutomaticMode:
             # Defensive synchronous fallback (no worker) — keeps the old path.
             if (not self._traj_global_path
                     or now - self._traj_last_replan_time >= replan_interval
-                    or self._traj_global_replan_requested):
+                    or self._traj_global_replan_requested) and (
+                        not getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False)
+                        or now - self._traj_last_replan_time >= replan_interval):
                 try:
                     combined = list(cbmba_obstacles) + list(self._map_obstacles(pos[2]))
                     self._record_cbmba_search("trajectory_global_replan_sync")
@@ -3369,7 +3378,18 @@ class AutomaticMode:
     def _route_recovery_gate(self, decision, now):
         # First-stage route mode repairs its route instead of issuing legacy
         # wall-follow/climb commands outside the checked observed prefix.
-        if decision.needs_recovery:
+        guide = getattr(self, "_traj_route_guidance", None)
+        command = getattr(self, "_traj_last_track_cmd", (0., 0.)) or (0., 0.)
+        expects_motion = bool(guide and guide.valid and self._traj_cached_points
+            and math.hypot(*command) > .1
+            and not getattr(self, "_runtime_heading_alignment_active", False))
+        since = getattr(self, "_route_motion_expected_since", None)
+        if not expects_motion:
+            self._route_motion_expected_since = None
+        elif since is None:
+            self._route_motion_expected_since = now
+        if decision.needs_recovery and expects_motion and since is not None and now - since >= 2.6:
+            self._route_motion_expected_since = None
             self._traj_global_replan_requested = True
             self._traj_force_replan = True
             self._traj_cached_points = []
@@ -5937,12 +5957,17 @@ class AutomaticMode:
                             or _now - self._traj_last_plan_time >= _plan_interval
                         )
                     )
+                    if (getattr(self._traj_params, "route_subgoals_enabled", False)
+                            and _now - self._traj_last_plan_time < _plan_interval
+                            and getattr(self, "_traj_requested_route_version", None) == self._traj_global_path_version):
+                        _should_plan = False
                     if _should_plan:
                         try:
                             self._request_local_plan(
                                 st, _mission_goal, fr.filtered_points_sensor,
                             )
                             self._traj_last_plan_time = _now
+                            self._traj_requested_route_version = self._traj_global_path_version
                         except Exception as _traj_exc:
                             logger.warning("trajectory_plan_request_error: %s", _traj_exc)
                     _worker_request_ms = (time.perf_counter() - _worker_t0) * 1000.0

@@ -120,12 +120,12 @@ heading_alignment:
   max_yaw_rate_radps: 0.8
   timeout_s: 20.0
   runtime_enabled: true
-  runtime_trigger_angle_deg: 100.0
+  runtime_trigger_angle_deg: 40.0
   runtime_settle_angle_deg: 12.0
   runtime_max_distance_m: 8.0
   runtime_kp: 1.8
   runtime_max_yaw_rate_radps: 0.65
-  runtime_command_duration_s: 0.05
+  runtime_command_duration_s: 0.2
   runtime_goal_behind_min_forward_m: 0.5
 goal_termination:
   enabled: true

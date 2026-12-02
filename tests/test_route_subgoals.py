@@ -256,8 +256,11 @@ def test_route_tracking_failure_repairs_route_instead_of_unchecked_escape():
     mode._traj_cached_points=[(0,0),(1,0)]
     mode._traj_global_replan_requested=False;mode._traj_force_replan=False
     mode._log_throttled=Mock();mode._recovery_sm=Mock()
+    mode._traj_last_track_cmd=(.5,0.)
     mode._route_recovery_gate(NS(needs_recovery=True),1.)
+    assert not mode._traj_global_replan_requested
+    mode._route_recovery_gate(NS(needs_recovery=True),3.7)
     assert mode._traj_global_replan_requested and mode._traj_force_replan
     assert mode._traj_cached_points==[] and mode._traj_route_guidance is None
-    mode._recovery_sm.force_exit.assert_called_once_with('route_subgoal_navigation',1.)
+    mode._recovery_sm.force_exit.assert_called_with('route_subgoal_navigation',3.7)
     mode._recovery_sm.tick.assert_not_called()
