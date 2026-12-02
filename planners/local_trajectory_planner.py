@@ -738,6 +738,7 @@ class LocalTrajectoryPlanner:
         # arc is selected, hold that escape direction until the front opens.
         reverse_hold = (
             p.reverse_hold_enabled
+            and not p.route_subgoals_enabled
             and prev is not None
             and prev.startswith("REVERSE_")
             and front_clear_m < p.reverse_release_front_clearance_m
@@ -827,6 +828,7 @@ class LocalTrajectoryPlanner:
                 switch_reason = "reverse_dead_end_hold"
             elif (
                 p.side_lock_enabled
+                and not p.route_subgoals_enabled
                 and family_side(prev) != 0
                 and family_side(best.family) == -family_side(prev)
                 and front_clear_m < p.side_lock_front_clearance_m

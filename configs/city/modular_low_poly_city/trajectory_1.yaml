@@ -143,6 +143,7 @@ occupancy_grid:
   resolution_m: 0.5
   map_radius_m: 125.0
   max_range_m: 15.0
+  clip_observed_free_rays: true
   min_range_m: 1.0
   occupied_log_odds: 0.85
   free_log_odds: -0.4

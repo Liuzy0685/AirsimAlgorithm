@@ -766,6 +766,10 @@ class CbmbaAStarPlanner:
                 ):
                     continue
 
+                if params.horizontal_only and not self._has_line_of_sight(
+                        _cell_to_vec3(current_cell,self.last_origin,params.resolution),
+                        _cell_to_vec3(neighbor,self.last_origin,params.resolution),params):
+                    continue
                 current_g = g_score.get(current_key, float("inf"))
                 traversal_cost = self._compute_traversal_cost(
                     current_cell, neighbor, current_key, came_from, params,
@@ -880,7 +884,7 @@ class CbmbaAStarPlanner:
             v1 = _vec3_normalize(_vec3_sub(compact[i], compact[i - 1]))       # incoming
             v2 = _vec3_normalize(_vec3_sub(compact[i + 1], compact[i]))       # outgoing
             angle = _vec3_angle_between(v1, v2)
-            if angle > 0.12:  # keep points where angle > ~6.9°
+            if angle > 0.12 or (params.horizontal_only and not self._has_line_of_sight(smooth[-1],compact[i+1],params)):  # never remove a necessary safe corner
                 smooth.append(compact[i])
         smooth.append(compact[-1])
         return smooth
@@ -891,6 +895,8 @@ class CbmbaAStarPlanner:
         self, start: List[float], end: List[float], params: CbmbaParams,
     ) -> bool:
         """Check if there's a clear line between start and end (matching old JS)."""
+        if params.horizontal_only:
+            return self._horizontal_supercover_clear(start,end,params)
         samples = max(4, params.line_of_sight_samples)
         for i in range(1, samples):
             t = i / samples
@@ -906,6 +912,39 @@ class CbmbaAStarPlanner:
                         expanded = _Cell(cell.x + dx, cell.y + dy, cell.z)
                         if expanded.key() in self._grid:
                             return False
+        return True
+
+    def _horizontal_supercover_clear(self, start, end, params):
+        """Visit every crossed/touched cell, including corner and endpoint cells.
+
+        Rounded grid cells have half-integer boundaries. Fixed sample counts
+        may miss a thin wall along a long shortcut or adaptive search edge.
+        """
+        a=[(start[i]-self.last_origin[i])/params.resolution for i in range(2)]
+        b=[(end[i]-self.last_origin[i])/params.resolution for i in range(2)]
+        if not all(math.isfinite(v) for v in a+b):return False
+        times={0.,1.}
+        for axis in range(2):
+            delta=b[axis]-a[axis]
+            if abs(delta)<1e-12:continue
+            for boundary in range(math.ceil(min(a[axis],b[axis])-.5),math.floor(max(a[axis],b[axis])-.5)+1):
+                t=(boundary+.5-a[axis])/delta
+                if 0<t<1:times.add(t)
+        ordered=sorted(times)
+        probes=ordered+[(x+y)/2 for x,y in zip(ordered,ordered[1:])]
+        z=_vec3_to_cell(start,self.last_origin,params.resolution).z
+        inflation=math.ceil(params.line_of_sight_inflation/params.resolution)
+        for t in probes:
+            options=[]
+            for axis in range(2):
+                q=a[axis]+t*(b[axis]-a[axis])+.5
+                n=round(q)
+                options.append((n-1,n) if abs(q-n)<1e-9 else (math.floor(q),))
+            for x in options[0]:
+                for y in options[1]:
+                    for dx in range(-inflation,inflation+1):
+                        for dy in range(-inflation,inflation+1):
+                            if _Cell(x+dx,y+dy,z).key() in self._grid:return False
         return True
 
     # ── is path blocked ──

@@ -1130,6 +1130,7 @@ def _build_occupancy_grid_params(cfg: Dict[str, Any]):
         resolution_m=_f("resolution_m", 0.5),
         map_radius_m=_f("map_radius_m", 40.0),
         max_range_m=_f("max_range_m", 15.0),
+        clip_observed_free_rays=s.get("clip_observed_free_rays", False) is True,
         min_range_m=_f("min_range_m", 0.2),
         occupied_log_odds=_f("occupied_log_odds", 0.85),
         free_log_odds=_f("free_log_odds", -0.4),
@@ -3045,6 +3046,14 @@ class AutomaticMode:
             return False
         return _min_clear < self._traj_params.hard_clearance_m
 
+    def _remaining_reference_length(self):
+        guide = getattr(self, "_traj_route_guidance", None)
+        if (getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False)
+                and guide is not None and guide.route_version == self._traj_global_path_version
+                and math.isfinite(guide.remaining_m)):
+            return max(0.,guide.remaining_m)
+        return self._path_length_xy(self._traj_global_path)
+
     def _prune_global_path(self, path, drone_xy: Tuple[float, float]):
         """Drop passed waypoints (keep from the nearest waypoint onward)."""
         if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
@@ -3207,7 +3216,7 @@ class AutomaticMode:
                 if _wres["success"] and len(_wres["path_world"]) >= 2:
                     new_path = self._prune_global_path(_wres["path_world"], drone_xy)
                     new_len = self._path_length_xy(new_path)
-                    old_len = self._path_length_xy(self._traj_global_path)
+                    old_len = self._remaining_reference_length()
                     old_blocked = self._path_blocked_by_field(self._traj_global_path)
                     _imp_pct = (
                         (old_len - new_len) / old_len * 100.0 if old_len > 0 else 0.0
@@ -3225,6 +3234,7 @@ class AutomaticMode:
                             self._traj_route_guidance = None
                             self._runtime_heading_alignment_active = False
                             self._traj_force_replan = True
+                            logger.info("route_reference version=%s points=%s", self._traj_global_path_version,new_path)
                         # Path changed → cached clearance is for the OLD path.
                         self._traj_global_path_min_clearance = float("inf")
                         logger.info(
@@ -6089,12 +6099,13 @@ class AutomaticMode:
                             logger.warning(
                                 "trajectory_plan  no_feasible  valid=%d/%d  "
                                 "best_clear=%.2f  streak=%d/%d  dur=%.2f/%.2f  "
-                                "escape_side=%s",
+                                "escape_side=%s fallback=%s invalid=%s",
                                 traj_result.valid_count, traj_result.generated,
                                 traj_result.best_clearance_m, _nfc,
                                 self._traj_no_feasible_recovery_count, _nfd,
                                 self._traj_no_feasible_recovery_duration_s,
                                 (self._traj_escape_hint or {}).get("side_label", "NONE"),
+                                traj_result.fallback_reason, traj_result.invalid_reason_counts,
                             )
                             if (getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False)
                                     and traj_result.route_guidance is not None

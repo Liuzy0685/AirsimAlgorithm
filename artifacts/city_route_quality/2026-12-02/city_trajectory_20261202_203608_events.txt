@@ -1,0 +1,12 @@
+20:36:21 [INFO] automatic_mode: trajectory_global_replan  waypoints=2  nodes=99  time_ms=13.79  version=1  path_len=95.03  old_len=inf  improvement_pct=nan  old_blocked=true  switched=true  reason=empty_path  request_id=1
+20:36:39 [INFO] automatic_mode: trajectory_global_replan  waypoints=3  nodes=99  time_ms=31.65  version=2  path_len=85.47  old_len=95.03  improvement_pct=10.05  old_blocked=false  switched=true  reason=shorter_path  request_id=28
+20:37:00 [INFO] automatic_mode: trajectory_global_replan  waypoints=8  nodes=115  time_ms=41.96  version=3  path_len=86.17  old_len=85.47  improvement_pct=-0.82  old_blocked=true  switched=true  reason=old_path_blocked  request_id=57
+20:39:25 [INFO] scene_landing: scene_landing_target {'status': 'relocating', 'target_xy': [19.128944396972656, -3.93585205078125], 'ground': 'Object_38', 'surface_z': 0.9599844106038411}
+20:39:43 [INFO] flight_session: scene_landing_contact_verified object=Object_38 position_z=0.6215 state=1
+20:39:43 [INFO] flight_session: landing_confirmed  source=scene_verified_support  polls=12
+20:39:43 [INFO] flight_session: landing_confirmed  phase=LANDED
+20:39:43 [INFO] flight_session: disarm_completed
+20:39:43 [INFO] flight_session: disarm_completed
+20:39:43 [INFO] flight_session: api_control_released
+20:39:43 [INFO] flight_session: api_control_released
+20:39:43 [INFO] flight_session: Session cleanup complete (phase=CONTROL_RELEASED).

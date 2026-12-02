@@ -1,0 +1,125 @@
+{
+  "city_trajectory_20261202_203608": {
+    "result": {
+      "success": false,
+      "termination_reason": "ctrl_c",
+      "frames_completed": 0,
+      "flight_duration_s": 0.0,
+      "api_control_acquired": true,
+      "armed": true,
+      "takeoff_completed": true,
+      "airborne": true,
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "startup_floor_contact_baseline": false,
+      "landing_site": {
+        "status": "ready",
+        "target_xy": [
+          19.128944396972656,
+          -3.93585205078125
+        ],
+        "ground": "Object_38",
+        "surface_z": 0.9599844106038411
+      },
+      "flight_in_progress": false,
+      "final_phase": "CONTROL_RELEASED",
+      "cleanup_verified": true,
+      "final_airborne": false
+    },
+    "log_sha256": "369570f57409d48115601be01542c04a9a3980fa55b0594cf38660e48cef5919",
+    "trace_frames": 3695,
+    "trace_duration_s": 184.73699540000007,
+    "trace_path_length_m": 32.20767474045908,
+    "final_distance_to_goal_m": 78.522450257335,
+    "command_frame_counts": {
+      "trajectory_no_feasible": 1967,
+      "runtime_heading_alignment": 820,
+      "runtime_heading_alignment_settle": 10,
+      "trajectory": 898
+    },
+    "all_valid_but_unselected_plans": 631
+  },
+  "city_trajectory_20261202_204836": {
+    "result": {
+      "success": false,
+      "termination_reason": "coordinated_stop",
+      "frames_completed": 2580,
+      "flight_duration_s": 129.2241444000001,
+      "api_control_acquired": true,
+      "armed": true,
+      "takeoff_completed": true,
+      "airborne": true,
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "startup_floor_contact_baseline": false,
+      "landing_site": {
+        "status": "ready",
+        "target_xy": [
+          20.509559631347656,
+          -3.3369414806365967
+        ],
+        "ground": "Object_38",
+        "surface_z": 0.9599844106038411
+      },
+      "flight_in_progress": false,
+      "final_phase": "CONTROL_RELEASED",
+      "cleanup_verified": true,
+      "final_airborne": false
+    },
+    "log_sha256": "49806d8cb5b35fa66240439c6208100ba3af5b419cfb181ed47e1e9b042f140e",
+    "trace_frames": 2580,
+    "trace_duration_s": 128.94309900000007,
+    "trace_path_length_m": 29.50931097787472,
+    "final_distance_to_goal_m": 78.04617467789566,
+    "command_frame_counts": {
+      "trajectory_no_feasible": 597,
+      "runtime_heading_alignment": 1096,
+      "runtime_heading_alignment_settle": 13,
+      "trajectory": 874
+    },
+    "all_valid_but_unselected_plans": 0
+  },
+  "city_trajectory_20261202_205453": {
+    "result": {
+      "success": true,
+      "termination_reason": "mission_complete",
+      "frames_completed": 5071,
+      "flight_duration_s": 253.72679719999996,
+      "api_control_acquired": true,
+      "armed": true,
+      "takeoff_completed": true,
+      "airborne": true,
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "startup_floor_contact_baseline": false,
+      "landing_site": {
+        "status": "ready",
+        "target_xy": [
+          72.1452407836914,
+          -62.07718276977539
+        ],
+        "ground": "Object_138",
+        "surface_z": 0.9599966684977214
+      },
+      "flight_in_progress": false,
+      "final_phase": "CONTROL_RELEASED",
+      "cleanup_verified": true,
+      "final_airborne": false
+    },
+    "log_sha256": "e89467479611651b024fee1879ba480c342ad627032a19a62b219270567bb2be",
+    "trace_frames": 5070,
+    "trace_duration_s": 253.44725689999996,
+    "trace_path_length_m": 118.08033158474822,
+    "final_distance_to_goal_m": 0.17125765789778,
+    "command_frame_counts": {
+      "trajectory_no_feasible": 81,
+      "runtime_heading_alignment": 904,
+      "runtime_heading_alignment_settle": 15,
+      "trajectory": 4070
+    },
+    "all_valid_but_unselected_plans": 0
+  }
+}

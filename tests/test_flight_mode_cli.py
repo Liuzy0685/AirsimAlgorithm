@@ -66,6 +66,11 @@ class TestCLIArgs:
 
 
 class TestSingleInstanceCLI:
+    @pytest.fixture(autouse=True)
+    def isolated_operator_lock(self, tmp_path, monkeypatch):
+        # Unit tests must not contend with the real simulator's Drone1 lock.
+        monkeypatch.setattr("flight_modes.shared_flight_session._LOCK_DIR", tmp_path)
+
     def test_acquire_lock_success(self):
         from flight_modes.shared_flight_session import SharedFlightSession
         fh = SharedFlightSession.acquire_lock("cli-test")
