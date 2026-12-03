@@ -130,7 +130,7 @@ def validate_model(controls, duration_s, grid, field, *, hard_clearance=.9,
     report = dict(model_certificate_passed=False,online_permission=False,
         execution_changed=False,duration_s=duration_s,bounds=bounds,
         certificate_scope='specified boundary state and frozen observed 2D scene',
-        initial_acceleration_assumed_zero=math.hypot(*derivative_controls(
+        initial_acceleration_boundary_is_zero=math.hypot(*derivative_controls(
             derivative_controls(controls,duration_s),duration_s)[0]) < 1e-10,
         jerk_limit_checked=False)
     def reject(reason):

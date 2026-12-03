@@ -34,6 +34,7 @@ Dependency injection
 from __future__ import annotations
 
 import logging
+import math
 import time
 from typing import TYPE_CHECKING, Callable, Optional
 
@@ -43,6 +44,21 @@ if TYPE_CHECKING:
     from adapters.airsim_client import AirSimClientAdapter
 
 logger = logging.getLogger(__name__)
+
+
+def _reported_linear_acceleration(kin):
+    # AirSim Python KinematicsState has a zero class default. Only accept an
+    # instance field actually returned by msgpack, never that fallback value.
+    value = vars(kin).get("linear_acceleration")
+    if value is None:
+        return None
+    try:
+        coords = [getattr(value, name) for name in ("x_val", "y_val", "z_val")]
+        if not all(type(v) in (int,float) and math.isfinite(v) for v in coords):
+            return None
+        return [float(v) for v in coords]
+    except (TypeError,AttributeError,ValueError):
+        return None
 
 
 class StateReader:
@@ -138,4 +154,5 @@ class StateReader:
             landed_state=int(raw.landed_state),
             received_monotonic_seconds=received_mono,
             readiness_available="ready" in vars(raw),
+            linear_acceleration_ned_mps2=_reported_linear_acceleration(kin),
         )

@@ -182,3 +182,23 @@ def test_summary_uses_the_declared_reference_bundle_baseline():
     result=summarize([json.dumps(row) for row in rows])
     assert result['non_reference_recommendations']==1
     assert result['recommendation_kinds']=={'reference_corridor':1,'offset_corridor':1}
+
+
+
+def test_optional_acceleration_context_roundtrips_without_mutating_input():
+    req,result,shadow,grid,field,limits=scene()
+    req.update(acceleration_xy=[.1,-.2],state_timestamp=123,
+               state_received_monotonic_seconds=17.)
+    data,encoded=make_snapshot(req,result,shadow,grid,field,limits)
+    req['acceleration_xy'][0]=99
+    restored=json.loads(encoded)
+    assert restored['request']['acceleration_xy'] == [.1,-.2]
+    assert restored['request']['state_timestamp'] == 123
+    restore_snapshot(restored)
+
+
+@pytest.mark.parametrize('bad',[[0],[0,0,0],[math.nan,0],['0',0],[True,0]])
+def test_bad_optional_acceleration_context_rejected(bad):
+    data,_=make_snapshot(*scene())
+    data['request']['acceleration_xy']=bad
+    with pytest.raises(ValueError,match='acceleration_context'):restore_snapshot(data)

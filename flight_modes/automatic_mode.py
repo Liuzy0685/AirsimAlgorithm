@@ -3342,6 +3342,11 @@ class AutomaticMode:
                           if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False) else 0.0),
             "velocity_xy": [float(v) for v in st.linear_velocity_ned_mps[:2]]
                 if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False) else None,
+            # Diagnostic replay context from the SAME state, no extra RPC.
+            "acceleration_xy": (list(st.linear_acceleration_ned_mps2[:2])
+                if getattr(st, "linear_acceleration_ned_mps2", None) is not None else None),
+            "state_timestamp": int(getattr(st, "timestamp", 0)),
+            "state_received_monotonic_seconds": float(getattr(st, "received_monotonic_seconds", 0.)),
             "lidar_points": filtered_points,
         }
         self._traj_snapshot_build_ms = (time.perf_counter() - _prep_t0) * 1000.0

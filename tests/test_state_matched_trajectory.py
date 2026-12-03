@@ -122,3 +122,10 @@ def test_curve_cover_is_complete_and_ordered():
 @pytest.mark.parametrize('duration',[0,-1,float('nan'),100])
 def test_invalid_duration_rejected(duration):
     with pytest.raises(ValueError):build_quintic((0,0),(.8,0),(6,0),duration)
+
+
+
+def test_zero_boundary_flag_does_not_claim_measurement_or_assumption_provenance():
+    report=validate_model(build_quintic((0,0),(0,0),(4,0),10.),10.,grid(),DistanceField())
+    assert report['initial_acceleration_boundary_is_zero'] is True
+    assert 'initial_acceleration_assumed_zero' not in report

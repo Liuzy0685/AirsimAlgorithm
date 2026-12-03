@@ -428,3 +428,20 @@ class TestSchedulerSequence:
         assert missed == 0  # no full period missed, but the boundary was crossed
         assert sleep_ms == pytest.approx(50.0, abs=0.001)
         assert nxt == pytest.approx(now_after + 0.05, abs=1e-9)
+
+
+
+def test_local_request_keeps_same_state_acceleration_and_timestamp():
+    mode=TestWorkerRequestPrepExclusive()._local_auto()
+    state=types.SimpleNamespace(position_ned_m=[1.,2.,-3.],yaw_rad=.5,
+        timestamp=123456,received_monotonic_seconds=12.,
+        linear_acceleration_ned_mps2=[.1,.2,.3])
+    points=np.zeros((10,3))
+    mode._request_local_plan(state,(10.,11.,-1.),points)
+    request=mode._local_traj_worker.last_snapshot
+    assert request['acceleration_xy'] == [.1,.2]
+    assert request['state_timestamp'] == 123456
+    assert request['state_received_monotonic_seconds'] == 12.
+    assert request['lidar_points'] is points
+    state.linear_acceleration_ned_mps2[0]=99.
+    assert request['acceleration_xy'] == [.1,.2]

@@ -231,3 +231,37 @@ class TestEulerAngles:
             pass  # expected
         finally:
             builtins.__import__ = original_import
+
+
+
+def test_acceleration_is_same_rpc_sample_and_absence_is_not_zero():
+    from types import SimpleNamespace as NS
+    reader = _make_reader()
+    raw = _make_mock_state()
+    raw.kinematics_estimated.linear_acceleration = NS(x_val=.1,y_val=-.2,z_val=.3)
+    state = reader._build_state(raw,12.)
+    assert state.linear_acceleration_ned_mps2 == [.1,-.2,.3]
+    assert state.timestamp == raw.timestamp and state.received_monotonic_seconds == 12.
+    assert reader._build_state(_make_mock_state()).linear_acceleration_ned_mps2 is None
+
+
+def test_acceleration_class_default_and_invalid_reports_are_not_measurements():
+    from types import SimpleNamespace as NS
+    from sensors.state_reader import _reported_linear_acceleration
+    class Defaults:
+        linear_acceleration = NS(x_val=0.,y_val=0.,z_val=0.)
+    assert _reported_linear_acceleration(Defaults()) is None
+    for value in (math.nan,math.inf,True,'0'):
+        assert _reported_linear_acceleration(NS(linear_acceleration=NS(x_val=value,y_val=0.,z_val=0.))) is None
+
+
+
+def test_acceleration_acquisition_adds_no_second_rpc():
+    from types import SimpleNamespace as NS
+    reader=_make_reader()
+    raw=_make_mock_state()
+    raw.kinematics_estimated.linear_acceleration=NS(x_val=.1,y_val=.2,z_val=.3)
+    rpc=reader._adapter.get_raw_client.return_value.getMultirotorState
+    rpc.return_value=raw
+    assert reader.read().linear_acceleration_ned_mps2 == [.1,.2,.3]
+    rpc.assert_called_once_with(vehicle_name='Drone1')

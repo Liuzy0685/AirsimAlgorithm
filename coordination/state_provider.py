@@ -178,6 +178,11 @@ class StateProvider:
                 world.linear_velocity_ned_mps = list(
                     self._transformer.to_common_velocity(name, local.linear_velocity_ned_mps)
                 )
+                acceleration = getattr(local, "linear_acceleration_ned_mps2", None)
+                if acceleration is not None:
+                    world.linear_acceleration_ned_mps2 = list(
+                        self._transformer.to_common_velocity(name, acceleration)
+                    )
                 (world.orientation_quaternion_xyzw, world.roll_rad,
                  world.pitch_rad, world.yaw_rad) = _world_attitude(
                     self._transformer.rotation(name), local.orientation_quaternion_xyzw

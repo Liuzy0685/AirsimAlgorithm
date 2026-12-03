@@ -253,3 +253,16 @@ class StateProviderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+def test_optional_acceleration_rotates_to_common_frame_without_translation():
+    sample=state()
+    sample.linear_acceleration_ned_mps2=[.2,0.,.1]
+    p,_=provider(1,readers={'Drone1':Reader(sample)},
+                 rotations={'Drone1':yaw_rotation_matrix(math.pi/2)})
+    world=p.get_snapshot().states['Drone1']
+    assert abs(world.linear_acceleration_ned_mps2[0]) < 1e-10
+    assert abs(world.linear_acceleration_ned_mps2[1]-.2) < 1e-10
+    assert world.linear_acceleration_ned_mps2[2] == .1
+    assert sample.linear_acceleration_ned_mps2 == [.2,0.,.1]

@@ -23,9 +23,12 @@ def analyze(path):
         return dict(result,status='route_budget_rejected',reason=str(exc))
     grid,field=restore_snapshot(data)
     started=time.perf_counter()
-    report=propose_corridor_chain(points,data['request']['velocity_xy'],grid,field,**data['limits'])
+    acceleration=data['request'].get('acceleration_xy')
+    report=propose_corridor_chain(points,data['request']['velocity_xy'],grid,field,
+        acceleration=acceleration if acceleration is not None else (0.,0.),**data['limits'])
     result.update(report,status=report['reason'],route=points,
-                  initial_acceleration_assumed_zero=True,
+                  initial_acceleration_assumed_zero=acceleration is None,
+                  acceleration_source='snapshot_reported_estimate' if acceleration is not None else 'explicit_zero_assumption',
                   source_snapshot_changed=replay['source_code_changed'],
                   analysis_ms=(time.perf_counter()-started)*1000)
     return result

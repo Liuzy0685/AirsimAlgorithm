@@ -53,7 +53,8 @@ def make_snapshot(req, result, shadow, grid, field, limits, hashes=None):
             speed_limit_mps=speed if speed is not None and math.isfinite(speed) else None,
             meaning='selected_plan_only_not_a_fully_flown_trajectory')
     request = {name: copy.deepcopy(req.get(name)) for name in ('request_id','drone_position_ned',
-        'yaw_rad','goal_xy','global_path','global_path_version','speed_mps','velocity_xy')}
+        'yaw_rad','goal_xy','global_path','global_path_version','speed_mps','velocity_xy',
+        'acceleration_xy','state_timestamp','state_received_monotonic_seconds')}
     data = dict(schema=SCHEMA, coordinate_frame='world_ned_xy', read_before_write=True,
         request=request, guidance=asdict(guide), limits=dict(limits),
         map=dict(params=asdict(grid.params),origin=grid._origin,version=grid.version,
@@ -70,6 +71,11 @@ def make_snapshot(req, result, shadow, grid, field, limits, hashes=None):
 def restore_snapshot(data):
     if data.get('schema') != SCHEMA or data.get('read_before_write') is not True:
         raise ValueError('unsupported_snapshot')
+    acceleration = data.get('request', {}).get('acceleration_xy')
+    if acceleration is not None and (not isinstance(acceleration,(list,tuple))
+            or len(acceleration) != 2
+            or not all(type(v) in (int,float) and math.isfinite(v) for v in acceleration)):
+        raise ValueError('invalid_acceleration_context')
     state = data['map']
     cells, points = state['cells'], data['field_points']
     if len(cells) > MAX_CELLS or len(points) > MAX_POINTS:
