@@ -19,18 +19,22 @@ class RouteTimeEstimate:
 
 def estimate_route_time(route, field, known_free, *, hard_clearance=.9,
                         max_speed=1., braking_accel=.35, yaw_rate=.65,
-                        waiting_time_s=0., sample_spacing=.25):
+                        waiting_time_s=0., sample_spacing=.25, initial_yaw_rad=None,
+                        check_budget=lambda: None):
     if (not isinstance(route,(list,tuple)) or len(route)<2 or len(route)>1024 or known_free is None
             or not all(math.isfinite(v) and v>0 for v in (hard_clearance,max_speed,braking_accel,yaw_rate,sample_spacing))
             or not math.isfinite(waiting_time_s) or waiting_time_s<0):
         return RouteTimeEstimate(False,'invalid_input')
+    if initial_yaw_rad is not None and not math.isfinite(initial_yaw_rad):
+        return RouteTimeEstimate(False,'invalid_input')
+    check_budget()
     try:points=[(float(p[0]),float(p[1])) for p in route]
     except (ValueError,TypeError,IndexError):return RouteTimeEstimate(False,'invalid_input')
     if not all(math.isfinite(v) for p in points for v in p):return RouteTimeEstimate(False,'invalid_input')
     length=sum(math.dist(a,b) for a,b in zip(points,points[1:]))
     if length<1e-9:return RouteTimeEstimate(False,'zero_length')
     if length>250 or sample_spacing<.1:return RouteTimeEstimate(False,'comparison_budget')
-    distance=0.;duration=waiting_time_s;previous=None
+    distance=0.;duration=waiting_time_s;previous=initial_yaw_rad
     for a,b in zip(points,points[1:]):
         segment=math.dist(a,b)
         if segment<1e-9:continue
@@ -42,11 +46,12 @@ def estimate_route_time(route, field, known_free, *, hard_clearance=.9,
         n=max(1,math.ceil(segment/sample_spacing))
         start=a
         for i in range(1,n+1):
+            check_budget()
             end=(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n)
             middle=((start[0]+end[0])/2,(start[1]+end[1])/2)
             if not all(known_free(*p) for p in (start,middle,end)):
                 return RouteTimeEstimate(False,'map_unknown',distance,duration,points[0],points[-1])
-            clearance=field.trajectory_clearances([start,end])[0]
+            clearance=field.trajectory_clearances([start,end], check_budget=check_budget)[0]
             if not clearance>=hard_clearance:return RouteTimeEstimate(False,'blocked',distance,duration)
             speed=min(max_speed,math.sqrt(2*braking_accel*max(0.,clearance-hard_clearance)))
             if speed<=1e-6:return RouteTimeEstimate(False,'no_speed_margin',distance,duration)

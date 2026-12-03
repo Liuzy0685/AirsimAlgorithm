@@ -1000,6 +1000,7 @@ def _build_trajectory_params(cfg: Dict[str, Any]):
         planning_hz=_f("planning_hz", 8.0),
         max_compute_ms=_f("max_compute_ms", 20.0),
         route_subgoals_enabled=route.get("enabled", False),
+        route_time_shadow_enabled=route.get("time_shadow_enabled", False),
         route_lookahead_min_m=route.get("lookahead_min_m", 2.0),
         route_lookahead_max_m=route.get("lookahead_max_m", 4.0),
         route_lookahead_time_s=route.get("lookahead_time_s", 2.5),

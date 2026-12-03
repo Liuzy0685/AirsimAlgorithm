@@ -430,6 +430,8 @@ def _local_worker_main(
     from mapping.distance_field import DistanceField
 
     params = TrajectoryPlannerParams(**traj_config)
+    from planners.route_time_shadow import RouteTimeShadowObserver, write_shadow_record
+    time_shadow = RouteTimeShadowObserver()
     memory = TrajectoryMemory(history_length=memory_history_length)
     planner = LocalTrajectoryPlanner(params=params, memory=memory)
     # Mirror occupancy grid — kept in sync read-before-write so the worker's
@@ -565,6 +567,21 @@ def _local_worker_main(
                 "error": str(exc),
             }
         res_q.put(envelope)
+
+        # Publish the production result FIRST. Shadow recommendations stay in
+        # logs only: no result/route/memory mutation and no flight RPC.
+        if params.route_subgoals_enabled and params.route_time_shadow_enabled:
+            shadow = time_shadow.observe(envelope.get("result"), pos[:2], yaw,
+                dfield, lambda x,y: occ_grid.state_at(x,y) == FREE,
+                hard_clearance=params.hard_clearance_m,
+                max_speed=params.forward_speed_mps,
+                braking_accel=params.adaptive_braking_accel_mps2)
+            if shadow is not None:
+                import json
+                write_shadow_record(shadow, os.environ.get("AIRSIM_FLIGHT_LOG_FILE"),
+                                    req["request_id"], gv)
+                wlog.info("route_time_shadow request_id=%s route_version=%s %s",
+                    req["request_id"],gv,json.dumps(shadow,allow_nan=False,separators=(",",":")))
 
         # ── write step: integrate current lidar into the mirror map ──
         try:
