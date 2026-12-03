@@ -148,3 +148,49 @@ class DistanceField:
         if check_budget is not None:
             check_budget()
         return math.sqrt(min(segment_min, float(sample_min.min()))), float(np.sqrt(sample_min).mean())
+
+
+    def segment_clearances(self, segments, *, cap_distance=None, check_budget=None):
+        """Per-segment continuous point-cloud clearance, in bounded numpy blocks.
+
+        Optional cap returns min(actual distance, cap). Obstacles outside the
+        segment bounding box plus cap cannot lower any result and are omitted.
+        A caller using clearance-based speed saturation may use this to skip
+        distant points without changing speeds. This does not downsample points.
+        """
+        if check_budget is not None:
+            check_budget()
+        pairs = np.asarray(segments, dtype=float).reshape(-1, 2, 2)
+        if len(pairs) > 4096 or not np.isfinite(pairs).all():
+            raise ValueError("invalid or excessive segments")
+        if cap_distance is not None and (not math.isfinite(cap_distance) or cap_distance <= 0):
+            raise ValueError("invalid clearance cap")
+        if not np.isfinite(self._array).all():
+            raise ValueError("nonfinite obstacle points")
+        cap = float('inf') if cap_distance is None else cap_distance
+        best = np.full(len(pairs), cap * cap)
+        if not len(pairs):
+            return np.sqrt(best).tolist()
+        obstacles = self._array
+        if cap_distance is not None and len(obstacles):
+            low = pairs.min(axis=(0, 1)) - cap
+            high = pairs.max(axis=(0, 1)) + cap
+            obstacles = obstacles[np.all((obstacles >= low) & (obstacles <= high), axis=1)]
+        for first in range(0, len(pairs), 32):
+            group = pairs[first:first + 32]
+            start = group[:, 0, :]
+            delta = group[:, 1, :] - start
+            lengths = np.einsum('ij,ij->i', delta, delta)
+            minimum = best[first:first + len(group)]
+            for offset in range(0, len(obstacles), 512):
+                if check_budget is not None:
+                    check_budget()
+                relative = obstacles[None, offset:offset + 512, :] - start[:, None, :]
+                projection = np.einsum('ijk,ik->ij', relative, delta)
+                projection /= np.maximum(lengths[:, None], 1e-30)
+                projection = np.clip(projection, 0., 1.)
+                error = relative - projection[:, :, None] * delta[:, None, :]
+                minimum[:] = np.minimum(minimum, np.einsum('ijk,ijk->ij', error, error).min(axis=1))
+            if check_budget is not None:
+                check_budget()
+        return np.sqrt(best).tolist()

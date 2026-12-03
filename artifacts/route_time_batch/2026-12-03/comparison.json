@@ -1,0 +1,44 @@
+{
+  "previous": {
+    "records": 173,
+    "malformed": 1,
+    "statuses": {
+      "guidance_unavailable": 5,
+      "budget_exhausted": 146,
+      "compared": 21,
+      "invalid_input": 1
+    },
+    "execution_change_or_missing_flag_count": 0,
+    "complete_comparisons": 21,
+    "non_reference_recommendations": 0,
+    "rejection_reasons": {
+      "blocked": 54
+    },
+    "compute_p95_ms": 12.089100000139297,
+    "compute_max_ms": 12.564599999905113,
+    "mean_estimated_saving_s": null,
+    "recommendation_examples": [],
+    "limitation": "Local geometric proposals and approximate cost, not measured speedup or flight commands"
+  },
+  "current": {
+    "records": 179,
+    "malformed": 0,
+    "statuses": {
+      "guidance_unavailable": 3,
+      "compared": 175,
+      "invalid_input": 1
+    },
+    "execution_change_or_missing_flag_count": 0,
+    "complete_comparisons": 175,
+    "non_reference_recommendations": 0,
+    "rejection_reasons": {
+      "blocked": 87
+    },
+    "compute_p95_ms": 3.475199999684264,
+    "compute_max_ms": 4.226999999900727,
+    "mean_estimated_saving_s": null,
+    "recommendation_examples": [],
+    "limitation": "Local geometric proposals and approximate cost, not measured speedup or flight commands"
+  },
+  "caveat": "Two different real flights; timing improvements are comparison availability, not flight speedup; scalar/batch same-input checks are in tests and synthetic benchmark"
+}

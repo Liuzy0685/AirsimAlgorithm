@@ -54,11 +54,12 @@ def propose_local_routes(start, target):
 
 def compare_local_routes(start, target, yaw, field, known_free, *,
                          hard_clearance=.9, max_speed=1., braking_accel=.35,
-                         budget_ms=12., clock=time.perf_counter):
+                         budget_ms=12., clock=time.perf_counter, batch_clearance=True):
     """No recommendation on partial comparison; use an injected clock in tests."""
     began = clock()
     report = dict(mode="shadow", execution_changed=False, status="invalid_input",
                   reference="reference", recommended=None, estimates={}, routes={},
+                  clearance_backend="batch" if batch_clearance else "scalar",
                   compute_ms=0., estimated_saving_s=None)
     if not math.isfinite(budget_ms) or not 0 < budget_ms <= 20:
         return report
@@ -79,7 +80,7 @@ def compare_local_routes(start, target, yaw, field, known_free, *,
             estimate = estimate_route_time(points, field, known_free,
                 hard_clearance=hard_clearance, max_speed=max_speed,
                 braking_accel=braking_accel, sample_spacing=.125,
-                initial_yaw_rad=yaw, check_budget=check_budget)
+                initial_yaw_rad=yaw, check_budget=check_budget, batch_clearance=batch_clearance)
             estimates[name] = estimate
             report["estimates"][name] = dict(complete=estimate.complete,
                 reason=estimate.reason, distance_m=estimate.known_distance_m,
