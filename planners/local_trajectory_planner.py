@@ -151,6 +151,7 @@ class TrajectoryPlannerParams:
     adaptive_braking_accel_mps2: float = 0.35
     adaptive_lateral_accel_mps2: float = 0.40
 
+    geometric_tracking_enabled: bool = False
     speed_envelope_enabled: bool = False
     route_subgoals_enabled: bool = False
     route_time_shadow_enabled: bool = False
@@ -265,6 +266,11 @@ class TrajectoryPlannerParams:
             raise ValueError("route_time_replay_enabled must be boolean")
         if type(self.route_time_shadow_enabled) is not bool:
             raise ValueError("route_time_shadow_enabled must be boolean")
+        if type(self.geometric_tracking_enabled) is not bool:
+            raise ValueError("geometric_tracking_enabled must be boolean")
+        if self.geometric_tracking_enabled and (not self.adaptive_candidates_enabled or not self.route_subgoals_enabled
+                or self.enable_distance_field_refinement or self.speed_envelope_enabled):
+            raise ValueError("geometric tracking requires observed adaptive arcs without refinement or speed experiment")
         if type(self.speed_envelope_enabled) is not bool:
             raise ValueError("speed_envelope_enabled must be boolean")
         if self.speed_envelope_enabled and not (self.adaptive_candidates_enabled and self.route_subgoals_enabled):
@@ -345,6 +351,7 @@ class TrajectoryCandidate:
     command_vx_body: float = 0.0
     command_vy_body: float = 0.0
     traversal_efficiency: float = 0.0  # ranking heuristic only; never a command speed cap
+    arc_reference: object = None  # appended to preserve positional constructor compatibility
 
 
 # ── memory ──
@@ -648,6 +655,12 @@ class LocalTrajectoryPlanner:
                            for a, b in zip(cand.points, cand.points[1:])):
                     cand.valid = False
                     cand.invalid_reason = "route_unknown_candidate"
+            if p.geometric_tracking_enabled and cand.valid and cand.arc_reference is not None:
+                ref=cand.arc_reference
+                for i in range(math.ceil(ref.length_m/.1)+1):
+                    check_budget()
+                    if not known_free_query(*ref.point_at(min(ref.length_m,i*.1))):
+                        cand.valid=False;cand.invalid_reason="route_unknown_arc";break
             cand.generation_source = source
             candidates.append(cand)
 
@@ -1060,6 +1073,15 @@ class LocalTrajectoryPlanner:
         if check_budget is not None:
             check_budget()
 
+        if p.geometric_tracking_enabled and not is_reverse:
+            try:
+                from planners.geometric_path_tracker import make_arc_reference
+                cand.arc_reference=make_arc_reference(points,curvature)
+                # Continuous arc can bow away from its collision-checked chords.
+                cand.min_clearance_m-=cand.arc_reference.chord_margin_m
+                cand.mean_clearance_m-=cand.arc_reference.chord_margin_m
+            except (ValueError,TypeError,ArithmeticError):
+                cand.valid=False;cand.invalid_reason="invalid_arc_geometry";return cand
         if not cand.min_clearance_m >= p.hard_clearance_m or not cand.mean_clearance_m >= 0:
             cand.valid = False
             cand.invalid_reason = "clearance"

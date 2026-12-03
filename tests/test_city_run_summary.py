@@ -50,3 +50,13 @@ def test_grouping_uses_actual_enabled_policy_not_only_requested_cli_flag(tmp_pat
     (run/'result.json').write_text(json.dumps(result))
     assert summarize(run,feature='checked-motion')['enhanced']
     assert not summarize(run)['enhanced']
+
+
+def test_geometric_grouping_does_not_confuse_included_continuation_policy(tmp_path):
+    run,result=make_run(tmp_path)
+    result.update(geometric_tracking_enabled=True,prefer_checked_motion_enabled=True)
+    (run/'result.json').write_text(json.dumps(result))
+    assert summarize(run,feature='geometric-tracking')['enhanced']
+    result['geometric_tracking_enabled']=False
+    (run/'result.json').write_text(json.dumps(result))
+    assert not summarize(run,feature='geometric-tracking')['enhanced']

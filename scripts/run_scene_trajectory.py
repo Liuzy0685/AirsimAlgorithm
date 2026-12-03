@@ -20,12 +20,13 @@ def _write_result(path, result):
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('settings-json','mission-profile','blocks-project','flight-config'):p.add_argument('--'+name,required=True)
+    p.add_argument('--geometric-tracking',action='store_true',help='Experimental arc-aligned world velocity and curvature feedforward')
     p.add_argument('--prefer-checked-motion',action='store_true',help='Experimental continuation of a fresh checked forward trajectory')
     p.add_argument('--speed-envelope',action='store_true',help='Experimental path-progress speed caps, with legacy fallback')
     p.add_argument('--fly',action='store_true');p.add_argument('--confirm-simulation-clearance',action='store_true')
     p.add_argument('--log-file');p.add_argument('--result-json');p.add_argument('--stop-file')
     args=p.parse_args(argv);_configure_logging(log_file=args.log_file)
-    if args.speed_envelope and args.prefer_checked_motion:p.error('Evaluate city motion experiments separately')
+    if sum((args.speed_envelope,args.prefer_checked_motion,args.geometric_tracking))>1:p.error('Evaluate city motion experiments separately')
     if args.fly and not args.confirm_simulation_clearance:p.error('--fly requires --confirm-simulation-clearance')
     mission=SceneMission.load(args.mission_profile,args.blocks_project,args.settings_json)
     params=AutomaticModeParams.from_yaml(args.flight_config,geofence_limit_m=mission.radius)
@@ -61,9 +62,13 @@ def main(argv=None):
                 trajectory_config_path=str(ROOT/'configs/city/modular_low_poly_city/trajectory_1.yaml'))
             if args.speed_envelope:cli['trajectory_speed_envelope_enabled']=True
             if args.prefer_checked_motion:cli['trajectory_prefer_checked_motion']=True
+            if args.geometric_tracking:cli['trajectory_geometric_tracking']=True
             auto=AutomaticMode(session,perception_config_path=str(ROOT/'configs/perception.yaml'),
                 flight_config_path=args.flight_config,params=params,cli_overrides=cli)
             result=asdict(auto.run())
+            result['geometric_tracking_enabled']=getattr(auto,'_geometric_tracking_enabled',False)
+            result['geometric_tracking_frames']=getattr(auto,'_geometric_tracking_frames',0)
+            result['geometric_fallback_frames']=getattr(auto,'_geometric_fallback_frames',0)
             result['checked_motion_continued_frames']=getattr(auto,'_checked_motion_continued_frames',0)
             result['prefer_checked_motion_enabled']=getattr(auto,'_prefer_checked_motion_enabled',False)
             result['speed_envelope_enabled']=getattr(getattr(auto,'_traj_params',None),'speed_envelope_enabled',False)
@@ -74,6 +79,7 @@ def main(argv=None):
         session.cleanup()
         prepare=getattr(session,'_scene_landing_prepare',None)
         if prepare is not None:result['landing_site']=prepare.result
+        result['geometric_tracking_requested']=args.geometric_tracking
         result['speed_envelope_requested']=args.speed_envelope
         result['prefer_checked_motion_requested']=args.prefer_checked_motion
         result['flight_in_progress']=False

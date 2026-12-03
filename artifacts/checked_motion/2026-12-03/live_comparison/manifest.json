@@ -1,0 +1,7 @@
+{
+  "source_commit": "a101285",
+  "default_enable_decision": "not_accepted",
+  "simulations_closed_after_verified_cleanup": true,
+  "battery_not_used_as_start_condition_per_user": true,
+  "limitation": "One matched pair; candidate did not improve time and remains disabled"
+}

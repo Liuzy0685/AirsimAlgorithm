@@ -1022,6 +1022,7 @@ def _build_trajectory_params(cfg: Dict[str, Any]):
         command_lookahead_m=_f("command_lookahead_m", 1.0),
         tracker_lookahead_m=_f("tracker_lookahead_m", 1.0),
         speed_envelope_enabled=_b("speed_envelope_enabled",False),
+        geometric_tracking_enabled=_b("geometric_tracking_enabled",False),
         alignment_scale_m=_f("alignment_scale_m", 3.0),
         consistency_scale_m=_f("consistency_scale_m", 0.5),
         side_consistency_bonus=_f("side_consistency_bonus", 0.3),
@@ -1803,7 +1804,13 @@ class AutomaticMode:
 
         if "trajectory_speed_envelope_enabled" in self._cli_overrides:
             _traj_cfg.setdefault("trajectory_planner",{})["speed_envelope_enabled"] = self._cli_overrides["trajectory_speed_envelope_enabled"]
+        if self._cli_overrides.get("trajectory_geometric_tracking",False):
+            _traj_cfg.setdefault("trajectory_planner",{})["geometric_tracking_enabled"]=True
         self._traj_params = _build_trajectory_params(_traj_cfg)
+        self._geometric_tracking_enabled=self._traj_params.geometric_tracking_enabled
+        if self._geometric_tracking_enabled:self._prefer_checked_motion_enabled=True
+        self._geometric_tracking_frames=0
+        self._geometric_fallback_frames=0
         if self._prefer_checked_motion_enabled and self._traj_params.speed_envelope_enabled:
             raise ValueError("city motion experiments must be evaluated separately")
         self._traj_route_guidance = None
@@ -1876,6 +1883,7 @@ class AutomaticMode:
             forward_speed_mps=self._traj_params.forward_speed_mps,
             lateral_speed_mps=self._traj_params.lateral_speed_mps,
             command_lookahead_m=self._traj_params.command_lookahead_m,
+            geometric_tracking_enabled=self._geometric_tracking_enabled,
             yaw_gain=float(((_traj_cfg.get("trajectory_tracking", {}) or {})
                             .get("yaw_control", {}) or {}).get("kp", 1.4)),
             max_yaw_rate_radps=float(((_traj_cfg.get("trajectory_tracking", {}) or {})
@@ -1946,6 +1954,7 @@ class AutomaticMode:
         self._traj_cached_speed_limit: Optional[float] = None
         self._traj_cached_speed_envelope = None
         self._traj_cached_checked_route_version = None
+        self._traj_cached_arc_reference = None
         self._traj_narrow_passage_active: bool = False
         self._traj_force_replan: bool = True
 
@@ -6125,6 +6134,7 @@ class AutomaticMode:
                             self._traj_cached_family = _sel.family
                             self._traj_cached_speed_limit = traj_result.speed_limit_mps
                             self._traj_cached_speed_envelope = getattr(traj_result,"speed_envelope",None)
+                            self._traj_cached_arc_reference=getattr(_sel,"arc_reference",None)
                             self._traj_cached_checked_route_version = (
                                 getattr(traj_result.route_guidance,"route_version",None)
                                 if getattr(_sel,"valid",False) else None)
@@ -6669,7 +6679,14 @@ class AutomaticMode:
                             speed_limit_mps=getattr(self, "_traj_cached_speed_limit", None),
                             speed_envelope=getattr(self,"_traj_cached_speed_envelope",None),
                             profile_age_s=_traj_age_s,
+                            arc_reference=getattr(self,"_traj_cached_arc_reference",None),
+                            velocity_xy=st.linear_velocity_ned_mps[:2],
                         )
+                        if getattr(self,"_geometric_tracking_enabled",False):
+                            if _track.tracking_mode=="geometric":self._geometric_tracking_frames+=1
+                            else:self._geometric_fallback_frames+=1
+                            self._log_throttled("geometric_tracker",1.,"geometric_tracking mode=%s cross_error=%s",
+                                _track.tracking_mode,_track.cross_track_error_m)
                         _tracker_ms = (time.perf_counter() - _track_t0) * 1000.0
                         selected_vx = _track.vx
                         selected_vy = _track.vy
@@ -6897,7 +6914,8 @@ class AutomaticMode:
                         _runtime_yaw_rate,
                     ) = self._navigation_heading_alignment_command(
                         st, _mission_goal, time.monotonic(),
-                        translation_command=((selected_vx,selected_vy) if command_source=="trajectory" else None),
+                        translation_command=((selected_vx,selected_vy) if command_source=="trajectory" and
+                            (not getattr(self,"_geometric_tracking_enabled",False) or _track.tracking_mode=="geometric") else None),
                     )
                     if _runtime_align_active:
                         selected_vx = selected_vy = 0.0

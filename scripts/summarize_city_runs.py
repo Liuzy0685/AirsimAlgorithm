@@ -28,8 +28,11 @@ def summarize(run,feature='speed-envelope'):
             reason=parse_values(x).get('status','unknown');status[reason]=status.get(reason,0)+1
     accepted=all(result.get(k) is True for k in ('success','cleanup_verified','landing_confirmed','disarmed','api_control_released'))
     accepted=accepted and result.get('final_phase')=='CONTROL_RELEASED'
-    enabled=(result.get('speed_envelope_enabled',result.get('speed_envelope_requested',False))
-        if feature=='speed-envelope' else result.get('prefer_checked_motion_enabled',result.get('prefer_checked_motion_requested',False)))
+    policy_keys={'speed-envelope':('speed_envelope_enabled','speed_envelope_requested'),
+        'checked-motion':('prefer_checked_motion_enabled','prefer_checked_motion_requested'),
+        'geometric-tracking':('geometric_tracking_enabled','geometric_tracking_requested')}
+    actual,requested=policy_keys[feature]
+    enabled=result.get(actual,result.get(requested,False))
     return dict(run=run.name,enhanced=enabled,
         lifecycle_passed=accepted,result=result,flight=flight,realtime=realtime,
         lidar_sim_span_s=span,lidar_span_mean_rtf=span/result['flight_duration_s'] if span and result.get('flight_duration_s',0)>0 else None,
@@ -40,7 +43,7 @@ def summarize(run,feature='speed-envelope'):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--run',type=Path,nargs='+',required=True)
     p.add_argument('--output-json',type=Path,required=True)
-    p.add_argument('--feature',choices=['speed-envelope','checked-motion'],default='speed-envelope')
+    p.add_argument('--feature',choices=['speed-envelope','checked-motion','geometric-tracking'],default='speed-envelope')
     args=p.parse_args()
     rows=[summarize(run,args.feature) for run in args.run]
     groups={name:[r for r in rows if r['enhanced']==flag] for name,flag in [('baseline',False),('enhanced',True)]}
