@@ -100,3 +100,29 @@ def test_identical_boundary_states_are_checked_only_once():
     assert len(straight['trials']) == 1
     reversal=propose_corridor_chain([(0,0),(3,0),(1,0)],(0,0),grid(),DistanceField())
     assert len(reversal['trials']) == 1
+
+
+
+def test_initial_acceleration_above_bound_is_not_replaced_with_zero():
+    r=propose_corridor_chain([(0,0),(4,0)],(0,0),grid(),DistanceField(),acceleration=(.36,0.))
+    assert r['selected'] is None and not r['trials']
+    assert r['reason'] == 'initial_acceleration_exceeds_model_bound'
+
+
+
+def test_replay_distinguishes_recorded_acceleration_from_explicit_counterfactual(monkeypatch):
+    from pathlib import Path
+    from scripts import analyze_corridor_chains as script
+    monkeypatch.setattr(script,'read_snapshot',lambda path:dict(
+        request=dict(velocity_xy=[0.,0.],acceleration_xy=[.5,0.]),limits={}))
+    monkeypatch.setattr(script,'replay_snapshot',lambda *a,**k:dict(
+        comparison=dict(routes=dict(reference=[(0.,0.),(4.,0.)])),source_code_changed=False))
+    monkeypatch.setattr(script,'restore_snapshot',lambda data:(grid(),DistanceField()))
+    measured=script.analyze(Path('fake.json'))
+    assumed=script.analyze(Path('fake.json'),assume_zero_acceleration=True)
+    assert measured['status'] == 'initial_acceleration_exceeds_model_bound'
+    assert measured['initial_acceleration_assumed_zero'] is False
+    assert assumed['status'] == 'candidate_found'
+    assert assumed['acceleration_source'] == 'diagnostic_zero_override'
+    assert assumed['recorded_acceleration_xy'] == [.5,0.]
+    assert assumed['initial_acceleration_assumed_zero'] is True

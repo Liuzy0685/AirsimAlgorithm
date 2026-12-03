@@ -51,13 +51,17 @@ def _propose_chain(route, velocity, grid, field, *, corridor_half_width_m=.4,
     braking = limits.get('braking_accel',.35)
     radius = limits.get('field_radius_m',10.)
     hard = limits.get('hard_clearance',.9)
-    if not all(math.isfinite(x) and x > 0 for x in (max_speed,braking,radius,hard)):
+    lateral = limits.get('lateral_accel',.4)
+    if not all(math.isfinite(x) and x > 0 for x in (max_speed,braking,radius,hard,lateral)):
         raise ValueError('invalid_model_limits')
     result = dict(online_permission=False,execution_changed=False,trials=[],selected=None,
                   initial_acceleration=acceleration,
                   limitation='Frozen XY model; finite grid, no time optimality or tracking guarantee')
     if math.hypot(*velocity) > max_speed+1e-9:
         result['reason'] = 'initial_speed_requires_separate_braking_component'
+        return result
+    if math.hypot(*acceleration) > min(braking,lateral)+1e-9:
+        result['reason'] = 'initial_acceleration_exceeds_model_bound'
         return result
     lengths = [math.dist(a,b) for a,b in zip(points,points[1:])]
     seen_boundaries = set()
