@@ -1,0 +1,167 @@
+[
+  {
+    "file": "flight_route_replay_01.json.gz",
+    "coarse": null,
+    "refined": null,
+    "status": "not_certified"
+  },
+  {
+    "file": "flight_route_replay_02.json.gz",
+    "coarse": {
+      "duration_s": 10.316621063526947,
+      "speed_bound_mps": 0.985847878046945,
+      "acceleration_bound_mps2": 0.34491965432173605,
+      "initial_velocity": [
+        0.7974625825881957,
+        -0.5796114802360534
+      ],
+      "terminal_velocity": [
+        0.0,
+        0.0
+      ],
+      "chord_count": 72
+    },
+    "refined": {
+      "duration_s": 10.316621063526947,
+      "speed_bound_mps": 0.9858478780469448,
+      "acceleration_bound_mps2": 0.1569099498184084,
+      "initial_velocity": [
+        0.7974625825881957,
+        -0.5796114802360534
+      ],
+      "terminal_velocity": [
+        0.0,
+        0.0
+      ],
+      "chord_count": 72
+    },
+    "status": "candidate_found"
+  },
+  {
+    "file": "flight_route_replay_03.json.gz",
+    "coarse": null,
+    "refined": {
+      "duration_s": 12.838228857229932,
+      "speed_bound_mps": 0.8319185060345826,
+      "acceleration_bound_mps2": 0.20098423484363842,
+      "initial_velocity": [
+        0.008903635665774047,
+        -0.007644364610314493
+      ],
+      "terminal_velocity": [
+        0.0,
+        0.0
+      ],
+      "chord_count": 70
+    },
+    "status": "candidate_found"
+  },
+  {
+    "file": "flight_route_replay_04.json.gz",
+    "coarse": {
+      "duration_s": 10.819231124395019,
+      "speed_bound_mps": 0.9927530537401192,
+      "acceleration_bound_mps2": 0.29432346420819416,
+      "initial_velocity": [
+        0.7482338547706603,
+        -0.6524605154991148
+      ],
+      "terminal_velocity": [
+        0.0,
+        0.0
+      ],
+      "chord_count": 74
+    },
+    "refined": {
+      "duration_s": 10.819231124395019,
+      "speed_bound_mps": 0.9927530537401192,
+      "acceleration_bound_mps2": 0.14835801529118858,
+      "initial_velocity": [
+        0.7482338547706603,
+        -0.6524605154991148
+      ],
+      "terminal_velocity": [
+        0.0,
+        0.0
+      ],
+      "chord_count": 74
+    },
+    "status": "candidate_found"
+  },
+  {
+    "file": "flight_route_replay_05.json.gz",
+    "coarse": {
+      "duration_s": 13.827840111077816,
+      "speed_bound_mps": 0.9259789386395213,
+      "acceleration_bound_mps2": 0.29156656799403263,
+      "initial_velocity": [
+        -0.30520996451377885,
+        -0.8742333054542547
+      ],
+      "terminal_velocity": [
+        0.0,
+        0.0
+      ],
+      "chord_count": 75
+    },
+    "refined": {
+      "duration_s": 9.218560074051878,
+      "speed_bound_mps": 0.9902936752754281,
+      "acceleration_bound_mps2": 0.2543447741178025,
+      "initial_velocity": [
+        -0.30520996451378013,
+        -0.874233305454254
+      ],
+      "terminal_velocity": [
+        0.0,
+        0.0
+      ],
+      "chord_count": 84
+    },
+    "status": "candidate_found"
+  },
+  {
+    "file": "flight_route_replay_06.json.gz",
+    "coarse": {
+      "duration_s": 13.874473796993122,
+      "speed_bound_mps": 0.9424040992363586,
+      "acceleration_bound_mps2": 0.2144903858568967,
+      "initial_velocity": [
+        0.909645140171052,
+        -0.24631525576114757
+      ],
+      "terminal_velocity": [
+        0.0,
+        0.0
+      ],
+      "chord_count": 72
+    },
+    "refined": {
+      "duration_s": 9.249649197995415,
+      "speed_bound_mps": 0.9991926399235961,
+      "acceleration_bound_mps2": 0.24044183315548434,
+      "initial_velocity": [
+        0.9096451401710495,
+        -0.2463152557611463
+      ],
+      "terminal_velocity": [
+        0.0,
+        0.0
+      ],
+      "chord_count": 82
+    },
+    "status": "candidate_found"
+  },
+  {
+    "file": "flight_route_replay_07.json.gz",
+    "coarse": null,
+    "refined": null,
+    "status": "not_certified"
+  },
+  {
+    "file": "flight_route_replay_08.json.gz",
+    "coarse": null,
+    "refined": null,
+    "status": "insufficient_preview_or_velocity"
+  }
+]

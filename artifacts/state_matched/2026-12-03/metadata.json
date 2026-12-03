@@ -1,0 +1,12 @@
+{
+  "base_commit": "c01acc3",
+  "offline_only": true,
+  "online_permission": false,
+  "production_modules_modified": false,
+  "tests": 63,
+  "source_sha256": {
+    "planners/state_matched_trajectory.py": "908e40234e3e0012bba63953f48bd08bff87b79ff01e8b060aa8cf81bd2ec972",
+    "scripts/analyze_state_matched_routes.py": "0de180ca66ad63e935a71c13605922bea9f890e2376d3b01774038fdaf87968e"
+  },
+  "limitation": "Assumed zero initial acceleration and frozen observed 2D scene; no hardware/controller or moving-peer guarantee"
+}

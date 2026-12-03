@@ -1,0 +1,1014 @@
+{
+  "offline_only": true,
+  "execution_changed": false,
+  "online_permission": false,
+  "statuses": {
+    "not_certified": 2,
+    "candidate_found": 5,
+    "insufficient_preview_or_velocity": 1
+  },
+  "cases": [
+    {
+      "execution_changed": false,
+      "online_permission": false,
+      "trials": [
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 9.167692503842483,
+          "bounds": {
+            "speed_mps": 1.0292992296364938,
+            "acceleration_mps2": 0.3043892423022281,
+            "jerk_mps3": 0.31061150507235763,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "speed_hull_bound",
+          "controls": [
+            [
+              0.22863970696926117,
+              -0.11731088161468506
+            ],
+            [
+              1.2185898842335174,
+              -0.6258554777050332
+            ],
+            [
+              2.2085400614977737,
+              -1.1344000737953814
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 11.001231004610979,
+          "bounds": {
+            "speed_mps": 0.8347256590248862,
+            "acceleration_mps2": 0.1956201744713637,
+            "jerk_mps3": 0.1612959045547424,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "unknown_or_occupied_body_tube",
+          "controls": [
+            [
+              0.22863970696926117,
+              -0.11731088161468506
+            ],
+            [
+              1.4165799196863686,
+              -0.7275643969231028
+            ],
+            [
+              2.604520132403476,
+              -1.3378179122315206
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 13.751538755763725,
+          "bounds": {
+            "speed_mps": 0.660842097981994,
+            "acceleration_mps2": 0.11173420688952843,
+            "jerk_mps3": 0.06885195833987716,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "unknown_or_occupied_body_tube",
+          "controls": [
+            [
+              0.22863970696926117,
+              -0.11731088161468506
+            ],
+            [
+              1.7135649728656457,
+              -0.8801277757502074
+            ],
+            [
+              3.19849023876203,
+              -1.6429446698857297
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 18.335385007684966,
+          "bounds": {
+            "speed_mps": 0.6069862148701397,
+            "acceleration_mps2": 0.052941500493722704,
+            "jerk_mps3": 0.020363299446567774,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "unknown_or_occupied_body_tube",
+          "controls": [
+            [
+              0.22863970696926117,
+              -0.11731088161468506
+            ],
+            [
+              2.2085400614977737,
+              -1.1344000737953814
+            ],
+            [
+              4.188440416026286,
+              -2.151489265976078
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 22.919231259606207,
+          "bounds": {
+            "speed_mps": 0.6069862148701397,
+            "acceleration_mps2": 0.04588293096648185,
+            "jerk_mps3": 0.014126839282163678,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "unknown_or_occupied_body_tube",
+          "controls": [
+            [
+              0.22863970696926117,
+              -0.11731088161468506
+            ],
+            [
+              2.7035151501299017,
+              -1.3886723718405556
+            ],
+            [
+              5.178390593290542,
+              -2.660033862066426
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ],
+            [
+              4.826621352645482,
+              -4.1437985494664344
+            ]
+          ]
+        }
+      ],
+      "selected": null,
+      "limitation": "First passing duration on a finite grid, not time optimal; zero initial acceleration assumed",
+      "file": "flight_route_replay_01.json.gz",
+      "analysis_ms": 7.9130999999961205,
+      "status": "not_certified",
+      "initial_velocity": [
+        0.5399124026298523,
+        -0.27735692262649536
+      ],
+      "target": [
+        4.826621352645482,
+        -4.1437985494664344
+      ],
+      "model_reference": "smooth_reference",
+      "source_snapshot_changed": true
+    },
+    {
+      "execution_changed": false,
+      "online_permission": false,
+      "trials": [
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 8.59718421960579,
+          "bounds": {
+            "speed_mps": 1.0145619337912186,
+            "acceleration_mps2": 0.250686935748772,
+            "jerk_mps3": 0.2309800277596787,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "speed_hull_bound",
+          "controls": [
+            [
+              2.287912368774414,
+              -1.3601744174957275
+            ],
+            [
+              3.659098914925077,
+              -2.356779751773278
+            ],
+            [
+              5.03028546107574,
+              -3.3533850860508285
+            ],
+            [
+              6.3240965934354065,
+              -5.429425756839161
+            ],
+            [
+              6.3240965934354065,
+              -5.429425756839161
+            ],
+            [
+              6.3240965934354065,
+              -5.429425756839161
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": true,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 10.316621063526947,
+          "bounds": {
+            "speed_mps": 0.9858478780469448,
+            "acceleration_mps2": 0.1569099498184084,
+            "jerk_mps3": 0.1003001812893431,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "bounded_frozen_model",
+          "chord_count": 72,
+          "max_curve_deviation_m": 0.0005660192377712032,
+          "initial_velocity": [
+            0.7974625825881957,
+            -0.5796114802360534
+          ],
+          "terminal_velocity": [
+            0.0,
+            0.0
+          ],
+          "controls": [
+            [
+              2.287912368774414,
+              -1.3601744174957275
+            ],
+            [
+              3.9333362241552097,
+              -2.5561008186287877
+            ],
+            [
+              5.578760079536005,
+              -3.7520272197618483
+            ],
+            [
+              6.3240965934354065,
+              -5.429425756839161
+            ],
+            [
+              6.3240965934354065,
+              -5.429425756839161
+            ],
+            [
+              6.3240965934354065,
+              -5.429425756839161
+            ]
+          ]
+        }
+      ],
+      "selected": 1,
+      "limitation": "First passing duration on a finite grid, not time optimal; zero initial acceleration assumed",
+      "file": "flight_route_replay_02.json.gz",
+      "analysis_ms": 2.906499999880907,
+      "status": "candidate_found",
+      "initial_velocity": [
+        0.7974625825881958,
+        -0.5796114802360535
+      ],
+      "target": [
+        6.3240965934354065,
+        -5.429425756839161
+      ],
+      "model_reference": "smooth_reference",
+      "source_snapshot_changed": true
+    },
+    {
+      "execution_changed": false,
+      "online_permission": false,
+      "trials": [
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 8.558819238153289,
+          "bounds": {
+            "speed_mps": 1.2485808460942536,
+            "acceleration_mps2": 0.4525921539401841,
+            "jerk_mps3": 0.5449324797905578,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "speed_hull_bound",
+          "controls": [
+            [
+              10.364836692810059,
+              -8.659879684448242
+            ],
+            [
+              10.380077614455207,
+              -8.672965031426285
+            ],
+            [
+              10.395318536100353,
+              -8.686050378404328
+            ],
+            [
+              15.189736858991536,
+              -5.613997355011609
+            ],
+            [
+              15.189736858991536,
+              -5.613997355011609
+            ],
+            [
+              15.189736858991536,
+              -5.613997355011609
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 10.270583085783946,
+          "bounds": {
+            "speed_mps": 1.0402492428165233,
+            "acceleration_mps2": 0.31419491874899524,
+            "jerk_mps3": 0.31522684578791127,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "speed_hull_bound",
+          "controls": [
+            [
+              10.364836692810059,
+              -8.659879684448242
+            ],
+            [
+              10.383125798784235,
+              -8.675582100821893
+            ],
+            [
+              10.401414904758413,
+              -8.691284517195546
+            ],
+            [
+              15.189736858991536,
+              -5.613997355011609
+            ],
+            [
+              15.189736858991536,
+              -5.613997355011609
+            ],
+            [
+              15.189736858991536,
+              -5.613997355011609
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": true,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 12.838228857229932,
+          "bounds": {
+            "speed_mps": 0.8319185060345826,
+            "acceleration_mps2": 0.20098423484363842,
+            "jerk_mps3": 0.16129870317406436,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "bounded_frozen_model",
+          "chord_count": 70,
+          "max_curve_deviation_m": 0.008042676425781482,
+          "initial_velocity": [
+            0.008903635665774047,
+            -0.007644364610314493
+          ],
+          "terminal_velocity": [
+            0.0,
+            0.0
+          ],
+          "controls": [
+            [
+              10.364836692810059,
+              -8.659879684448242
+            ],
+            [
+              10.387698075277779,
+              -8.679507704915308
+            ],
+            [
+              10.410559457745501,
+              -8.699135725382373
+            ],
+            [
+              15.189736858991536,
+              -5.613997355011609
+            ],
+            [
+              15.189736858991536,
+              -5.613997355011609
+            ],
+            [
+              15.189736858991536,
+              -5.613997355011609
+            ]
+          ]
+        }
+      ],
+      "selected": 2,
+      "limitation": "First passing duration on a finite grid, not time optimal; zero initial acceleration assumed",
+      "file": "flight_route_replay_03.json.gz",
+      "analysis_ms": 3.2128000000284374,
+      "status": "candidate_found",
+      "initial_velocity": [
+        0.008903635665774345,
+        -0.007644364610314369
+      ],
+      "target": [
+        15.189736858991536,
+        -5.613997355011609
+      ],
+      "model_reference": "smooth_reference",
+      "source_snapshot_changed": true
+    },
+    {
+      "execution_changed": false,
+      "online_permission": false,
+      "trials": [
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 9.016025936995849,
+          "bounds": {
+            "speed_mps": 1.0206833709744372,
+            "acceleration_mps2": 0.23503759250987602,
+            "jerk_mps3": 0.19936687638070508,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "speed_hull_bound",
+          "controls": [
+            [
+              30.200754165649414,
+              -12.691278457641602
+            ],
+            [
+              31.549973333959546,
+              -13.867798643762741
+            ],
+            [
+              32.89919250226968,
+              -15.044318829883883
+            ],
+            [
+              34.5975397220435,
+              -16.789643792016957
+            ],
+            [
+              34.5975397220435,
+              -16.789643792016957
+            ],
+            [
+              34.5975397220435,
+              -16.789643792016957
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": true,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 10.819231124395019,
+          "bounds": {
+            "speed_mps": 0.9927530537401192,
+            "acceleration_mps2": 0.14835801529118858,
+            "jerk_mps3": 0.08161119607045604,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "bounded_frozen_model",
+          "chord_count": 74,
+          "max_curve_deviation_m": 0.00013243627428327772,
+          "initial_velocity": [
+            0.7482338547706603,
+            -0.6524605154991148
+          ],
+          "terminal_velocity": [
+            0.0,
+            0.0
+          ],
+          "controls": [
+            [
+              30.200754165649414,
+              -12.691278457641602
+            ],
+            [
+              31.819817167621572,
+              -14.10310268098697
+            ],
+            [
+              33.43888016959373,
+              -15.514926904332338
+            ],
+            [
+              34.5975397220435,
+              -16.789643792016957
+            ],
+            [
+              34.5975397220435,
+              -16.789643792016957
+            ],
+            [
+              34.5975397220435,
+              -16.789643792016957
+            ]
+          ]
+        }
+      ],
+      "selected": 1,
+      "limitation": "First passing duration on a finite grid, not time optimal; zero initial acceleration assumed",
+      "file": "flight_route_replay_04.json.gz",
+      "analysis_ms": 2.981999999974505,
+      "status": "candidate_found",
+      "initial_velocity": [
+        0.7482338547706604,
+        -0.652460515499115
+      ],
+      "target": [
+        34.5975397220435,
+        -16.789643792016957
+      ],
+      "model_reference": "smooth_reference",
+      "source_snapshot_changed": true
+    },
+    {
+      "execution_changed": false,
+      "online_permission": false,
+      "trials": [
+        {
+          "model_certificate_passed": true,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 9.218560074051878,
+          "bounds": {
+            "speed_mps": 0.9902936752754281,
+            "acceleration_mps2": 0.2543447741178025,
+            "jerk_mps3": 0.24053193553491994,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "bounded_frozen_model",
+          "chord_count": 84,
+          "max_curve_deviation_m": 0.0003471993165518467,
+          "initial_velocity": [
+            -0.30520996451378013,
+            -0.874233305454254
+          ],
+          "terminal_velocity": [
+            0.0,
+            0.0
+          ],
+          "controls": [
+            [
+              36.47422409057617,
+              -25.086549758911133
+            ],
+            [
+              35.91150481196227,
+              -26.69838420792453
+            ],
+            [
+              35.34878553334837,
+              -28.310218656937927
+            ],
+            [
+              36.5,
+              -31.232202420915876
+            ],
+            [
+              36.5,
+              -31.232202420915876
+            ],
+            [
+              36.5,
+              -31.232202420915876
+            ]
+          ]
+        }
+      ],
+      "selected": 0,
+      "limitation": "First passing duration on a finite grid, not time optimal; zero initial acceleration assumed",
+      "file": "flight_route_replay_05.json.gz",
+      "analysis_ms": 3.9001999998617976,
+      "status": "candidate_found",
+      "initial_velocity": [
+        -0.3052099645137787,
+        -0.8742333054542542
+      ],
+      "target": [
+        36.5,
+        -31.232202420915876
+      ],
+      "model_reference": "smooth_reference",
+      "source_snapshot_changed": true
+    },
+    {
+      "execution_changed": false,
+      "online_permission": false,
+      "trials": [
+        {
+          "model_certificate_passed": true,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 9.249649197995415,
+          "bounds": {
+            "speed_mps": 0.9991926399235961,
+            "acceleration_mps2": 0.24044183315548434,
+            "jerk_mps3": 0.21205222157466086,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "bounded_frozen_model",
+          "chord_count": 82,
+          "max_curve_deviation_m": 0.00020202706419232384,
+          "initial_velocity": [
+            0.9096451401710495,
+            -0.2463152557611463
+          ],
+          "terminal_velocity": [
+            0.0,
+            0.0
+          ],
+          "controls": [
+            [
+              38.2358283996582,
+              -45.23460388183594
+            ],
+            [
+              39.91860808790692,
+              -45.69026982341696
+            ],
+            [
+              41.60138777615564,
+              -46.145935764997986
+            ],
+            [
+              44.376482435607144,
+              -45.79786356547955
+            ],
+            [
+              44.376482435607144,
+              -45.79786356547955
+            ],
+            [
+              44.376482435607144,
+              -45.79786356547955
+            ]
+          ]
+        }
+      ],
+      "selected": 0,
+      "limitation": "First passing duration on a finite grid, not time optimal; zero initial acceleration assumed",
+      "file": "flight_route_replay_06.json.gz",
+      "analysis_ms": 3.7311000000954664,
+      "status": "candidate_found",
+      "initial_velocity": [
+        0.909645140171051,
+        -0.24631525576114655
+      ],
+      "target": [
+        44.376482435607144,
+        -45.79786356547955
+      ],
+      "model_reference": "smooth_reference",
+      "source_snapshot_changed": true
+    },
+    {
+      "execution_changed": false,
+      "online_permission": false,
+      "trials": [
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 8.10968466710995,
+          "bounds": {
+            "speed_mps": 0.9952917523874781,
+            "acceleration_mps2": 0.31158554930156596,
+            "jerk_mps3": 0.34586840438915445,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "braking_clearance_or_curve_deviation",
+          "controls": [
+            [
+              58.09423065185547,
+              -49.462066650390625
+            ],
+            [
+              59.334986377153086,
+              -49.33122648577226
+            ],
+            [
+              60.575742102450704,
+              -49.20038632115391
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 9.73162160053194,
+          "bounds": {
+            "speed_mps": 0.8268401738946238,
+            "acceleration_mps2": 0.19707358902467653,
+            "jerk_mps3": 0.17213691503581294,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "braking_clearance_or_curve_deviation",
+          "controls": [
+            [
+              58.09423065185547,
+              -49.462066650390625
+            ],
+            [
+              59.58313752221261,
+              -49.30505845284859
+            ],
+            [
+              61.07204439256975,
+              -49.148050255306565
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 12.164527000664924,
+          "bounds": {
+            "speed_mps": 0.7692255506617783,
+            "acceleration_mps2": 0.10961871099120288,
+            "jerk_mps3": 0.068583053623875,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "braking_clearance_or_curve_deviation",
+          "controls": [
+            [
+              58.09423065185547,
+              -49.462066650390625
+            ],
+            [
+              59.955364239801895,
+              -49.26580640346309
+            ],
+            [
+              61.81649782774832,
+              -49.069546156535544
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 16.2193693342199,
+          "bounds": {
+            "speed_mps": 0.7692255506617783,
+            "acceleration_mps2": 0.08446577570406553,
+            "jerk_mps3": 0.037878894098006155,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "braking_clearance_or_curve_deviation",
+          "controls": [
+            [
+              58.09423065185547,
+              -49.462066650390625
+            ],
+            [
+              60.575742102450704,
+              -49.20038632115391
+            ],
+            [
+              63.05725355304593,
+              -48.93870599191719
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ]
+          ]
+        },
+        {
+          "model_certificate_passed": false,
+          "online_permission": false,
+          "execution_changed": false,
+          "duration_s": 20.27421166777487,
+          "bounds": {
+            "speed_mps": 0.7692255506617783,
+            "acceleration_mps2": 0.08188354851812443,
+            "jerk_mps3": 0.031608770718169706,
+            "refinement_depth": 4
+          },
+          "certificate_scope": "specified boundary state and frozen observed 2D scene",
+          "initial_acceleration_assumed_zero": true,
+          "jerk_limit_checked": false,
+          "reason": "braking_clearance_or_curve_deviation",
+          "controls": [
+            [
+              58.09423065185547,
+              -49.462066650390625
+            ],
+            [
+              61.19611996509951,
+              -49.134966238844726
+            ],
+            [
+              64.29800927834356,
+              -48.807865827298826
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ],
+            [
+              63.42732540697289,
+              -50.34968797832803
+            ]
+          ]
+        }
+      ],
+      "selected": null,
+      "limitation": "First passing duration on a finite grid, not time optimal; zero initial acceleration assumed",
+      "file": "flight_route_replay_07.json.gz",
+      "analysis_ms": 10.042399999974805,
+      "status": "not_certified",
+      "initial_velocity": [
+        0.7649839520454407,
+        0.08066908270120621
+      ],
+      "target": [
+        63.42732540697289,
+        -50.34968797832803
+      ],
+      "model_reference": "smooth_reference",
+      "source_snapshot_changed": true
+    },
+    {
+      "file": "flight_route_replay_08.json.gz",
+      "status": "insufficient_preview_or_velocity",
+      "execution_changed": false,
+      "online_permission": false
+    }
+  ],
+  "limitation": "Sufficient frozen 2D bounds with assumed zero initial acceleration; not a live safety or speedup result"
+}
