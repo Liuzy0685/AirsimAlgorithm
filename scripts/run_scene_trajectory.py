@@ -20,10 +20,12 @@ def _write_result(path, result):
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('settings-json','mission-profile','blocks-project','flight-config'):p.add_argument('--'+name,required=True)
+    p.add_argument('--prefer-checked-motion',action='store_true',help='Experimental continuation of a fresh checked forward trajectory')
     p.add_argument('--speed-envelope',action='store_true',help='Experimental path-progress speed caps, with legacy fallback')
     p.add_argument('--fly',action='store_true');p.add_argument('--confirm-simulation-clearance',action='store_true')
     p.add_argument('--log-file');p.add_argument('--result-json');p.add_argument('--stop-file')
     args=p.parse_args(argv);_configure_logging(log_file=args.log_file)
+    if args.speed_envelope and args.prefer_checked_motion:p.error('Evaluate city motion experiments separately')
     if args.fly and not args.confirm_simulation_clearance:p.error('--fly requires --confirm-simulation-clearance')
     mission=SceneMission.load(args.mission_profile,args.blocks_project,args.settings_json)
     params=AutomaticModeParams.from_yaml(args.flight_config,geofence_limit_m=mission.radius)
@@ -58,9 +60,13 @@ def main(argv=None):
                 mission_start_actor='PlayerStart',mission_end_actor='MissionEnd',goal_x=goal[0],goal_y=goal[1],
                 trajectory_config_path=str(ROOT/'configs/city/modular_low_poly_city/trajectory_1.yaml'))
             if args.speed_envelope:cli['trajectory_speed_envelope_enabled']=True
+            if args.prefer_checked_motion:cli['trajectory_prefer_checked_motion']=True
             auto=AutomaticMode(session,perception_config_path=str(ROOT/'configs/perception.yaml'),
                 flight_config_path=args.flight_config,params=params,cli_overrides=cli)
             result=asdict(auto.run())
+            result['checked_motion_continued_frames']=getattr(auto,'_checked_motion_continued_frames',0)
+            result['prefer_checked_motion_enabled']=getattr(auto,'_prefer_checked_motion_enabled',False)
+            result['speed_envelope_enabled']=getattr(getattr(auto,'_traj_params',None),'speed_envelope_enabled',False)
     except Exception as exc:
         result=dict(success=False,termination_reason='scene_mission_error',error=str(exc))
         logging.exception('Scene mission rejected or failed')
@@ -69,6 +75,7 @@ def main(argv=None):
         prepare=getattr(session,'_scene_landing_prepare',None)
         if prepare is not None:result['landing_site']=prepare.result
         result['speed_envelope_requested']=args.speed_envelope
+        result['prefer_checked_motion_requested']=args.prefer_checked_motion
         result['flight_in_progress']=False
         result['final_phase']=session.state.phase.name
         if args.fly and result['final_phase']!='CONTROL_RELEASED':

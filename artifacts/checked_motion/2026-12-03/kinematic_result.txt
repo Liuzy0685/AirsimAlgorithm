@@ -1,0 +1,3 @@
+runtime_heading_alignment  state=start  error_deg=-61.0  distance=1.76  action=hover_and_turn
+runtime_heading_alignment  state=start  error_deg=-61.0  distance=1.76  action=hover_and_turn
+{"offline_kinematic_only": true, "baseline": {"reached": true, "model_time_s": 24.400000000000002, "min_point_clearance": 0.9713563143992662, "turn_frames": 29, "continued_frames": 0}, "candidate": {"reached": true, "model_time_s": 24.400000000000002, "min_point_clearance": 0.9713563143992662, "turn_frames": 29, "continued_frames": 0}}

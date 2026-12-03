@@ -2,12 +2,14 @@
 param(
     [switch]$Fly,
     [switch]$SpeedEnvelope,
+    [switch]$PreferCheckedMotion,
     [string]$Project = (Join-Path $PSScriptRoot '..\..\Map\CityAirSimSandbox\Blocks.uproject'),
     [string]$EditorExe = 'D:\30817\UE_4.27\Engine\Binaries\Win64\UE4Editor.exe',
     [string]$PythonExe = (Join-Path $env:LOCALAPPDATA 'Python\pythoncore-3.14-64\python.exe'),
     [string]$Dependencies = (Join-Path $PSScriptRoot '..\..\AirsimAlgorithm-feature-wang\tmp\c_frontend_integration\runs\c_integration\venv\Lib\site-packages')
 )
 $ErrorActionPreference = 'Stop'
+if ($SpeedEnvelope -and $PreferCheckedMotion) { throw 'Evaluate city motion experiments separately.' }
 $repo = Split-Path $PSScriptRoot -Parent
 $Project = (Resolve-Path -LiteralPath $Project).Path
 $profile = Join-Path $repo 'configs\city\modular_low_poly_city\mission.json'
@@ -50,6 +52,7 @@ $cmdArgs = @((Join-Path $repo 'scripts\run_scene_trajectory.py'),
     '--flight-config',$flight,'--log-file',(Join-Path $run 'flight.log'),
     '--result-json',(Join-Path $run 'result.json'),'--stop-file',(Join-Path $run 'STOP'))
 if ($SpeedEnvelope) { $cmdArgs += '--speed-envelope' }
+if ($PreferCheckedMotion) { $cmdArgs += '--prefer-checked-motion' }
 if ($Fly) { $cmdArgs += @('--fly','--confirm-simulation-clearance') }
 Write-Host "Logs: $run"
 if ($Fly) { Write-Host "Current trajectory obstacle avoidance: PlayerStart -> MissionEnd. Stop request: create $run\STOP" }

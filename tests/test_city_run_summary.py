@@ -40,3 +40,13 @@ def test_regressed_sensor_clock_cannot_produce_fake_speedup(tmp_path):
     assert report['lidar_sim_span_s'] is None
     assert report['lidar_span_mean_rtf'] is None
     assert parse_values('dt=nan count=inf')['dt'] is None
+
+
+
+def test_grouping_uses_actual_enabled_policy_not_only_requested_cli_flag(tmp_path):
+    run,result=make_run(tmp_path)
+    result.update(prefer_checked_motion_enabled=True,prefer_checked_motion_requested=False,
+                  speed_envelope_enabled=False,speed_envelope_requested=True)
+    (run/'result.json').write_text(json.dumps(result))
+    assert summarize(run,feature='checked-motion')['enhanced']
+    assert not summarize(run)['enhanced']

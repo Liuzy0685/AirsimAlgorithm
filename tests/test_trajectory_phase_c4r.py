@@ -187,7 +187,14 @@ class TestSameLidarFrameDedup:
 
 class TestStaleMapResultIgnored:
     def test_stale_map_version_does_not_overwrite(self):
-        w = _mapping_worker()  # not started
+        w = _mapping_worker()  # not started: this test exercises ready-result draining.
+        # multiprocessing.Queue.put() uses an asynchronous feeder; the result
+        # is not guaranteed to be readable immediately. Cross-process delivery
+        # is covered by A/E/F; use a synchronous queue for this ordering unit.
+        import queue
+        w._res_queue.close()
+        w._req_queue.close()
+        w._res_queue = queue.Queue()
         w._res_queue.put({
             "request_id": 1, "map_version": 5, "occupied_points": [[1.0, 2.0]],
             "compute_ms": 1.0, "obstacle_count": 1, "cells_updated": 10,

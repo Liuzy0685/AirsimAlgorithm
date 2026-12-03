@@ -1785,6 +1785,11 @@ class AutomaticMode:
         self._runtime_goal_behind_min_forward_m = max(
             0.1, float(_ha_cfg.get("runtime_goal_behind_min_forward_m", 0.5))
         )
+        self._prefer_checked_motion_enabled = self._cli_overrides.get(
+            "trajectory_prefer_checked_motion",_ha_cfg.get("prefer_checked_motion_enabled",False))
+        if type(self._prefer_checked_motion_enabled) is not bool:
+            raise ValueError("prefer_checked_motion_enabled must be boolean")
+        self._checked_motion_continued_frames = 0
         self._runtime_heading_alignment_active = False
         self._runtime_heading_alignment_started_mono: Optional[float] = None
 
@@ -1799,6 +1804,8 @@ class AutomaticMode:
         if "trajectory_speed_envelope_enabled" in self._cli_overrides:
             _traj_cfg.setdefault("trajectory_planner",{})["speed_envelope_enabled"] = self._cli_overrides["trajectory_speed_envelope_enabled"]
         self._traj_params = _build_trajectory_params(_traj_cfg)
+        if self._prefer_checked_motion_enabled and self._traj_params.speed_envelope_enabled:
+            raise ValueError("city motion experiments must be evaluated separately")
         self._traj_route_guidance = None
         if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
             # The local map is horizontal; never project a 3D overflight route
@@ -1938,6 +1945,7 @@ class AutomaticMode:
         self._traj_cached_family: Optional[str] = None
         self._traj_cached_speed_limit: Optional[float] = None
         self._traj_cached_speed_envelope = None
+        self._traj_cached_checked_route_version = None
         self._traj_narrow_passage_active: bool = False
         self._traj_force_replan: bool = True
 
@@ -3438,7 +3446,58 @@ class AutomaticMode:
         return bool(guide and guide.valid and guide.terminal_visible
                     and guide.route_version == self._traj_global_path_version)
 
-    def _navigation_heading_alignment_command(self, state, mission_goal, now):
+    def _can_keep_checked_motion(self, state, mission_goal, now, translation_command):
+        """Optional continuation of an already admitted path, never new steering.
+
+        Final collision, perception, command-clearance and ownership gates still
+        run. Terminal capture and an already active in-place turn are unchanged.
+        """
+        if (not getattr(self,"_prefer_checked_motion_enabled",False)
+                or getattr(self,"_runtime_heading_alignment_active",False)
+                or not getattr(self,"_trajectory_yaw_enabled",False)
+                or translation_command is None):
+            return False
+        guide = getattr(self,"_traj_route_guidance",None)
+        version = getattr(self,"_traj_global_path_version",None)
+        if (not guide or not guide.valid or guide.route_version != version
+                or getattr(self,"_traj_cached_checked_route_version",None) != version):
+            return False
+        try:
+            position = tuple(float(v) for v in state.position_ned_m[:2])
+            target = tuple(float(v) for v in guide.target_xy[:2])
+            vx,vy = (float(v) for v in translation_command)
+            yaw = float(state.yaw_rad)
+            age = now-getattr(self,"_traj_last_apply_time",-float('inf'))
+            cap = getattr(self,"_traj_cached_speed_limit",None)
+            if (not all(math.isfinite(v) for v in (*position,*target,vx,vy,yaw,age))
+                    or cap is None or not math.isfinite(cap) or cap <= .1
+                    or not 0 <= age <= .25 or vx <= .05 or math.hypot(vx,vy) <= .1
+                    or math.hypot(vx,vy) > cap+1e-6
+                    or math.dist(position,mission_goal[:2]) <= 3.
+                    or (getattr(self,"_traj_cached_family","") or "").startswith("REVERSE_")):
+                return False
+            dx,dy = target[0]-position[0],target[1]-position[1]
+            distance = math.hypot(dx,dy)
+            forward = dx*math.cos(yaw)+dy*math.sin(yaw)
+            behind = distance > 1. and forward < -getattr(self,"_runtime_goal_behind_min_forward_m",.5)
+            error = abs(self._wrapped_heading_error(state.position_ned_m,yaw,target))
+            # Only count cases where the original policy WOULD start a turn.
+            if ((distance > self._runtime_heading_alignment_max_distance_m and not behind)
+                    or (error < self._runtime_heading_alignment_trigger_rad and not behind)):
+                return False
+            points = self._traj_cached_points
+            if (not 3 <= len(points) <= 129
+                    or not all(math.isfinite(v) for p in points for v in p[:2])
+                    or sum(math.dist(a,b) for a,b in zip(points,points[1:])) < 1.5
+                    or self._rejoin_path_error(position,points) > .25
+                    or distance-math.dist(points[-1],target) < .2):
+                return False
+            ahead = self._traj_tracker._lookahead_point(points,state.position_ned_m)
+            return (ahead[0]-position[0])*math.cos(yaw)+(ahead[1]-position[1])*math.sin(yaw) > .25
+        except (ValueError,TypeError,AttributeError,ArithmeticError):
+            return False
+
+    def _navigation_heading_alignment_command(self, state, mission_goal, now, *, translation_command=None):
         """Continue yaw alignment without requiring the cache it invalidates.
 
         A checked current route admits a turn; the translational cache only
@@ -3461,6 +3520,12 @@ class AutomaticMode:
                 return False, False, None
             if not self._runtime_heading_alignment_active and not self._traj_cached_points:
                 return False, False, None
+            if self._can_keep_checked_motion(state,mission_goal,now,translation_command):
+                self._checked_motion_continued_frames = getattr(self,"_checked_motion_continued_frames",0)+1
+                self._log_throttled("checked_motion_continuation",1.,
+                    "runtime_heading_alignment policy=keep_checked_motion route_version=%s cache_age=%.3f",
+                    guide.route_version,now-self._traj_last_apply_time)
+                return False,False,None
         return self._runtime_heading_alignment_command(
             state, self._route_heading_target(mission_goal), now)
 
@@ -6060,6 +6125,9 @@ class AutomaticMode:
                             self._traj_cached_family = _sel.family
                             self._traj_cached_speed_limit = traj_result.speed_limit_mps
                             self._traj_cached_speed_envelope = getattr(traj_result,"speed_envelope",None)
+                            self._traj_cached_checked_route_version = (
+                                getattr(traj_result.route_guidance,"route_version",None)
+                                if getattr(_sel,"valid",False) else None)
                             if self._traj_params.speed_envelope_enabled:
                                 logger.info("path_speed_envelope status=%s start_cap=%s",traj_result.speed_envelope_status,traj_result.speed_limit_mps)
                             self._traj_narrow_passage_active = bool(
@@ -6829,6 +6897,7 @@ class AutomaticMode:
                         _runtime_yaw_rate,
                     ) = self._navigation_heading_alignment_command(
                         st, _mission_goal, time.monotonic(),
+                        translation_command=((selected_vx,selected_vy) if command_source=="trajectory" else None),
                     )
                     if _runtime_align_active:
                         selected_vx = selected_vy = 0.0

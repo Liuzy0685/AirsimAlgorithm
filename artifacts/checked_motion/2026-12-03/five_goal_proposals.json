@@ -1,0 +1,110 @@
+{
+  "scope": "offline_developer_goal_proposals_only",
+  "flight_authorized": false,
+  "canonical_goal_unchanged": true,
+  "map_runtime_verified": false,
+  "proposals": [
+    {
+      "leader_goal_ned_m": [
+        10.5,
+        -6.0,
+        -2.0
+      ],
+      "flight_authorized": false,
+      "valid": true,
+      "terminal_targets": {
+        "Drone2": [
+          7.5,
+          -3.0,
+          -2.0
+        ],
+        "Drone3": [
+          7.5,
+          -9.0,
+          -2.0
+        ],
+        "Drone4": [
+          4.5,
+          0.0,
+          -2.0
+        ],
+        "Drone5": [
+          4.5,
+          -12.0,
+          -2.0
+        ],
+        "Drone1": [
+          10.5,
+          -6.0,
+          -2.0
+        ]
+      }
+    },
+    {
+      "leader_goal_ned_m": [
+        10.5,
+        -26.0,
+        -2.0
+      ],
+      "flight_authorized": false,
+      "valid": false,
+      "reason": "goal_out_of_bounds",
+      "message": "Target is outside the map editing extent"
+    },
+    {
+      "leader_goal_ned_m": [
+        0.5,
+        -26.0,
+        -2.0
+      ],
+      "flight_authorized": false,
+      "valid": false,
+      "reason": "goal_out_of_bounds",
+      "message": "Target is outside the map editing extent"
+    },
+    {
+      "leader_goal_ned_m": [
+        20.5,
+        -26.0,
+        -2.0
+      ],
+      "flight_authorized": false,
+      "valid": false,
+      "reason": "goal_out_of_bounds",
+      "message": "Target is outside the map editing extent"
+    },
+    {
+      "leader_goal_ned_m": [
+        0.5,
+        -36.0,
+        -2.0
+      ],
+      "flight_authorized": false,
+      "valid": false,
+      "reason": "goal_out_of_bounds",
+      "message": "Target is outside the map editing extent"
+    },
+    {
+      "leader_goal_ned_m": [
+        15.5,
+        -36.0,
+        -2.0
+      ],
+      "flight_authorized": false,
+      "valid": false,
+      "reason": "goal_out_of_bounds",
+      "message": "Target is outside the map editing extent"
+    },
+    {
+      "leader_goal_ned_m": [
+        -4.5,
+        -21.0,
+        -2.0
+      ],
+      "flight_authorized": false,
+      "valid": false,
+      "reason": "goal_out_of_bounds",
+      "message": "Target is outside the map editing extent"
+    }
+  ]
+}
