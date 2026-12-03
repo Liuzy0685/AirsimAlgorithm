@@ -10,7 +10,7 @@ param(
     [string]$Dependencies = (Join-Path $PSScriptRoot '..\..\AirsimAlgorithm-feature-wang\tmp\c_frontend_integration\runs\c_integration\venv\Lib\site-packages')
 )
 $ErrorActionPreference = 'Stop'
-if (([int]$SpeedEnvelope+[int]$PreferCheckedMotion+[int]$GeometricTracking) -gt 1) { throw 'Evaluate city motion experiments separately.' }
+if (([int]$SpeedEnvelope.IsPresent+[int]$PreferCheckedMotion.IsPresent+[int]$GeometricTracking.IsPresent) -gt 1) { throw 'Evaluate city motion experiments separately.' }
 $repo = Split-Path $PSScriptRoot -Parent
 $Project = (Resolve-Path -LiteralPath $Project).Path
 $profile = Join-Path $repo 'configs\city\modular_low_poly_city\mission.json'
