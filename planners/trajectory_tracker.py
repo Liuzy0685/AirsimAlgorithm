@@ -25,6 +25,7 @@ class TrackerResult:
     curvature: float = 0.0
     lateral_error_m: float = 0.0
     yaw_rate_radps: float = 0.0
+    effective_speed_limit_mps: Optional[float] = None
 
 
 class TrajectoryTracker:
@@ -82,6 +83,8 @@ class TrajectoryTracker:
         goal_xy: Optional[Tuple[float, float]] = None,
         goal_ned: Optional[Tuple[float, float, float]] = None,
         speed_limit_mps: Optional[float] = None,
+        speed_envelope=None,
+        profile_age_s: float = 0.,
     ) -> TrackerResult:
         """Compute a body-frame velocity to track the cached trajectory.
 
@@ -214,6 +217,15 @@ class TrajectoryTracker:
             res.vx = goal_vx
             res.vy = goal_vy
 
+        if speed_envelope is not None:
+            from planners.path_speed_envelope import SpeedEnvelope,cap_at_position
+            if isinstance(speed_envelope,SpeedEnvelope):
+                if tuple(tuple(p) for p in trajectory_points) == speed_envelope.points:
+                    live_cap = cap_at_position(speed_envelope,drone_position_ned,plan_age_s=profile_age_s)
+                else:
+                    live_cap = speed_envelope.legacy_cap
+                speed_limit_mps = min(speed_limit_mps,live_cap) if speed_limit_mps is not None else live_cap
+        res.effective_speed_limit_mps = speed_limit_mps
         if speed_limit_mps is not None:
             # Also applies after terminal-goal blending; that branch must not
             # restore a faster command than the checked trajectory permits.

@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [switch]$Fly,
+    [switch]$SpeedEnvelope,
     [string]$Project = (Join-Path $PSScriptRoot '..\..\Map\CityAirSimSandbox\Blocks.uproject'),
     [string]$EditorExe = 'D:\30817\UE_4.27\Engine\Binaries\Win64\UE4Editor.exe',
     [string]$PythonExe = (Join-Path $env:LOCALAPPDATA 'Python\pythoncore-3.14-64\python.exe'),
@@ -48,6 +49,7 @@ $cmdArgs = @((Join-Path $repo 'scripts\run_scene_trajectory.py'),
     '--settings-json',$settings,'--mission-profile',$profile,'--blocks-project',$Project,
     '--flight-config',$flight,'--log-file',(Join-Path $run 'flight.log'),
     '--result-json',(Join-Path $run 'result.json'),'--stop-file',(Join-Path $run 'STOP'))
+if ($SpeedEnvelope) { $cmdArgs += '--speed-envelope' }
 if ($Fly) { $cmdArgs += @('--fly','--confirm-simulation-clearance') }
 Write-Host "Logs: $run"
 if ($Fly) { Write-Host "Current trajectory obstacle avoidance: PlayerStart -> MissionEnd. Stop request: create $run\STOP" }

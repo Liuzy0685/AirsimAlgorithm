@@ -151,6 +151,7 @@ class TrajectoryPlannerParams:
     adaptive_braking_accel_mps2: float = 0.35
     adaptive_lateral_accel_mps2: float = 0.40
 
+    speed_envelope_enabled: bool = False
     route_subgoals_enabled: bool = False
     route_time_shadow_enabled: bool = False
     route_time_replay_enabled: bool = False
@@ -264,6 +265,10 @@ class TrajectoryPlannerParams:
             raise ValueError("route_time_replay_enabled must be boolean")
         if type(self.route_time_shadow_enabled) is not bool:
             raise ValueError("route_time_shadow_enabled must be boolean")
+        if type(self.speed_envelope_enabled) is not bool:
+            raise ValueError("speed_envelope_enabled must be boolean")
+        if self.speed_envelope_enabled and not (self.adaptive_candidates_enabled and self.route_subgoals_enabled):
+            raise ValueError("speed envelope requires adaptive candidates and observed route subgoals")
         if type(self.route_subgoals_enabled) is not bool:
             raise ValueError("route_subgoals_enabled must be boolean")
         for name in ("route_lookahead_min_m", "route_lookahead_max_m", "route_lookahead_time_s", "route_max_deviation_m"):
@@ -428,6 +433,8 @@ class TrajectoryPlanResult:
     refinement_count: int = 0
     fallback_reason: str = ""
     speed_limit_mps: Optional[float] = None
+    speed_envelope: object = None
+    speed_envelope_status: str = "disabled"
     route_guidance: object = None
 
 
@@ -887,6 +894,30 @@ class LocalTrajectoryPlanner:
                                         max(0., best.min_clearance_m - p.hard_clearance_m))
             turn_speed = math.sqrt(p.adaptive_lateral_accel_mps2 / max(abs(best.curvature), 1e-9))
             result.speed_limit_mps = min(p.forward_speed_mps, clearance_speed, turn_speed)
+            if p.speed_envelope_enabled:
+                result.speed_envelope_status = "legacy_not_eligible"
+                nominal_cap = min(p.forward_speed_mps,turn_speed)
+                if (not best.is_reverse and result.speed_limit_mps < nominal_cap-1e-6
+                        and abs(best.curvature)*horizon_m < math.pi/2
+                        and speed_mps <= p.forward_speed_mps+1e-6):
+                    try:
+                        from planners.path_speed_envelope import build_envelope,cap_at_position
+                        optional_deadline = min(deadline,self._compute_clock()+.002)
+                        def envelope_budget():
+                            if self._compute_clock() >= optional_deadline:
+                                raise _PlanningDeadline()
+                        envelope = build_envelope(best.points,distance_field,
+                            legacy_cap=result.speed_limit_mps,nominal_cap=nominal_cap,
+                            hard_clearance=p.hard_clearance_m,
+                            braking_accel=p.adaptive_braking_accel_mps2,check_budget=envelope_budget)
+                        envelope_budget()
+                        result.speed_envelope = envelope
+                        result.speed_limit_mps = cap_at_position(envelope,drone_position_ned)
+                        result.speed_envelope_status = "active"
+                    except _PlanningDeadline:
+                        result.speed_envelope_status = "budget_fallback_legacy"
+                    except (ValueError,TypeError,AttributeError,ArithmeticError,RuntimeError):
+                        result.speed_envelope_status = "invalid_fallback_legacy"
             magnitude = math.hypot(cmd_vx, cmd_vy)
             if magnitude > result.speed_limit_mps:
                 scale = result.speed_limit_mps / magnitude

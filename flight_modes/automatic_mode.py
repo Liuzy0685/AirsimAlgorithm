@@ -1021,6 +1021,7 @@ def _build_trajectory_params(cfg: Dict[str, Any]):
         lateral_speed_mps=_f("lateral_speed_mps", 0.20),
         command_lookahead_m=_f("command_lookahead_m", 1.0),
         tracker_lookahead_m=_f("tracker_lookahead_m", 1.0),
+        speed_envelope_enabled=_b("speed_envelope_enabled",False),
         alignment_scale_m=_f("alignment_scale_m", 3.0),
         consistency_scale_m=_f("consistency_scale_m", 0.5),
         side_consistency_bonus=_f("side_consistency_bonus", 0.3),
@@ -1795,6 +1796,8 @@ class AutomaticMode:
         from mapping.occupancy_grid import OccupancyGridMap
         from mapping.distance_field import DistanceField
 
+        if "trajectory_speed_envelope_enabled" in self._cli_overrides:
+            _traj_cfg.setdefault("trajectory_planner",{})["speed_envelope_enabled"] = self._cli_overrides["trajectory_speed_envelope_enabled"]
         self._traj_params = _build_trajectory_params(_traj_cfg)
         self._traj_route_guidance = None
         if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False):
@@ -1934,6 +1937,7 @@ class AutomaticMode:
         self._traj_cached_points: list = []
         self._traj_cached_family: Optional[str] = None
         self._traj_cached_speed_limit: Optional[float] = None
+        self._traj_cached_speed_envelope = None
         self._traj_narrow_passage_active: bool = False
         self._traj_force_replan: bool = True
 
@@ -6055,6 +6059,9 @@ class AutomaticMode:
                             self._traj_cached_points = list(_sel.points)
                             self._traj_cached_family = _sel.family
                             self._traj_cached_speed_limit = traj_result.speed_limit_mps
+                            self._traj_cached_speed_envelope = getattr(traj_result,"speed_envelope",None)
+                            if self._traj_params.speed_envelope_enabled:
+                                logger.info("path_speed_envelope status=%s start_cap=%s",traj_result.speed_envelope_status,traj_result.speed_limit_mps)
                             self._traj_narrow_passage_active = bool(
                                 getattr(traj_result, "narrow_passage_active", False)
                             )
@@ -6592,6 +6599,8 @@ class AutomaticMode:
                             goal_xy=((_mission_goal[0], _mission_goal[1]) if self._route_terminal_visible() else None),
                             goal_ned=(_mission_goal if self._route_terminal_visible() else None),
                             speed_limit_mps=getattr(self, "_traj_cached_speed_limit", None),
+                            speed_envelope=getattr(self,"_traj_cached_speed_envelope",None),
+                            profile_age_s=_traj_age_s,
                         )
                         _tracker_ms = (time.perf_counter() - _track_t0) * 1000.0
                         selected_vx = _track.vx
@@ -6613,7 +6622,7 @@ class AutomaticMode:
                             fr.filtered_points_sensor,
                             preserve_centerline=self._traj_narrow_passage_active,
                         )
-                        _speed_cap = getattr(self, "_traj_cached_speed_limit", None)
+                        _speed_cap = getattr(_track,"effective_speed_limit_mps",getattr(self, "_traj_cached_speed_limit", None))
                         if _speed_cap is not None:
                             _speed = math.hypot(selected_vx, selected_vy)
                             if _speed > _speed_cap and _speed > 0:
