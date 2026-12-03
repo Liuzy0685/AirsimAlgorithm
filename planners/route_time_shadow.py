@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 from planners.route_time_cost import estimate_route_time, fastest_observed_route
+from planners.route_preview import observed_preview, preview_candidates, evaluate_preview_route
 
 
 def write_shadow_record(report, log_file, request_id, route_version):
@@ -54,7 +55,9 @@ def propose_local_routes(start, target):
 
 def compare_local_routes(start, target, yaw, field, known_free, *,
                          hard_clearance=.9, max_speed=1., braking_accel=.35,
-                         budget_ms=12., clock=time.perf_counter, batch_clearance=True):
+                         budget_ms=12., clock=time.perf_counter, batch_clearance=True,
+                         reference_route=None, progress_m=0., initial_speed=0., lateral_accel=.4,
+                         field_radius_m=None):
     """No recommendation on partial comparison; use an injected clock in tests."""
     began = clock()
     report = dict(mode="shadow", execution_changed=False, status="invalid_input",
@@ -70,21 +73,61 @@ def compare_local_routes(start, target, yaw, field, known_free, *,
             raise TimeoutError("shadow_budget")
 
     try:
-        routes = propose_local_routes(start, target)
+        report["execution_target_xy"] = target
+        report["preview_enabled"] = reference_route is not None
+        report["cost_model"] = "sampled_motion_v2" if reference_route is not None else "clearance_yaw_v1"
+        if reference_route is not None:
+            preview_limit = 8.
+            if field_radius_m is not None:
+                # Reserve the maximum lateral proposal plus the clearance at
+                # which speed saturates. Historical points outside the local
+                # field radius must not be implicitly treated as absent.
+                speed_clearance = hard_clearance + max(max_speed,initial_speed)**2/(2*braking_accel)
+                preview_limit = min(preview_limit,field_radius_m-1.5-speed_clearance)
+            report["preview_horizon_cap_m"] = preview_limit
+            if not math.isfinite(preview_limit) or preview_limit < .5:
+                report["status"] = "preview_unavailable"
+                report["preview_stop_reason"] = "insufficient_field_coverage"
+                return report
+            reference, stop_reason = observed_preview(start,reference_route,progress_m,
+                field,known_free,clearance=hard_clearance,horizon_m=preview_limit,
+                join_distance_m=max(1.25,min(2.5,initial_speed**2/(2*braking_accel)+.5)),
+                check_budget=check_budget)
+            report["preview_stop_reason"] = stop_reason
+            if not reference:
+                report["status"] = "preview_unavailable"
+                return report
+            report["preview_target_xy"] = reference[-1]
+            report["preview_arc_length_m"] = sum(math.dist(a,b) for a,b in zip(reference,reference[1:]))
+            routes = preview_candidates(reference,check_budget)
+        else:
+            routes = propose_local_routes(start, target)
         report["routes"] = routes
         if not routes:
             return report
         estimates = {}
         for name, points in routes.items():
             check_budget()
-            estimate = estimate_route_time(points, field, known_free,
-                hard_clearance=hard_clearance, max_speed=max_speed,
-                braking_accel=braking_accel, sample_spacing=.125,
-                initial_yaw_rad=yaw, check_budget=check_budget, batch_clearance=batch_clearance)
+            dynamics = None
+            if reference_route is not None:
+                estimate,dynamics = evaluate_preview_route(points,field,known_free,
+                    hard_clearance=hard_clearance,max_speed=max_speed,
+                    braking_accel=braking_accel,lateral_accel=lateral_accel,
+                    initial_speed=initial_speed,yaw=yaw,check_budget=check_budget)
+            else:
+                estimate = estimate_route_time(points, field, known_free,
+                    hard_clearance=hard_clearance, max_speed=max_speed,
+                    braking_accel=braking_accel, sample_spacing=.125,
+                    initial_yaw_rad=yaw, check_budget=check_budget, batch_clearance=batch_clearance)
             estimates[name] = estimate
             report["estimates"][name] = dict(complete=estimate.complete,
                 reason=estimate.reason, distance_m=estimate.known_distance_m,
                 time_s=estimate.estimated_time_s)
+            if dynamics is not None:
+                report["estimates"][name]["motion_screen"] = dynamics
+            if name == "reference" and not estimate.complete:
+                report["status"] = "reference_unavailable"
+                return report
         check_budget()
         reference = estimates["reference"]
         if not reference.complete:
@@ -93,6 +136,9 @@ def compare_local_routes(start, target, yaw, field, known_free, *,
             report["status"] = "reference_unavailable"
             return report
         winner = fastest_observed_route(estimates)
+        if winner is None:
+            report["status"] = "endpoint_mismatch"
+            return report
         report["status"] = "compared"
         report["recommended"] = winner
         report["estimated_saving_s"] = (
@@ -125,7 +171,8 @@ class RouteTimeShadowObserver:
             return dict(mode="shadow", execution_changed=False,
                         status="guidance_unavailable", recommended=None)
         report = compare_local_routes(position, guidance.target_xy, yaw, field,
-                                      known_free, clock=self._clock, **kwargs)
+                                      known_free, clock=self._clock,
+                                      progress_m=getattr(guidance,"progress_m",0.), **kwargs)
         selected = getattr(result, "selected", None)
         report["production_family"] = getattr(selected, "family", None)
         return report

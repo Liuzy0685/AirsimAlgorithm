@@ -1,0 +1,16 @@
+{
+  "base_commit": "c1bacab",
+  "final_run": "city_trajectory_20261203_112934",
+  "cost_model": "sampled_motion_v2",
+  "execution_changed": false,
+  "source_sha256": {
+    "planners/route_preview.py": "d4b3284a3616008405587db6f7da15cc20659f47df1d95b7294e3389ad3f389c",
+    "planners/route_time_shadow.py": "9914d7620e24307a1c0a55ed5785a9e689d00b9c7bbfb4eeb7e6295d6c5343d8",
+    "planners/process_workers.py": "ec01af8efd6f1db36a3f2a0ff057b072c04928c63da4f03ed30ebcc29205cc7b",
+    "scripts/summarize_route_time_shadow.py": "da654a893168b282c8dc5506c97c6306bca03c925375c72449df8a72e73adf24"
+  },
+  "final_targeted_tests": 82,
+  "full_regression_before_endpoint_and_sampling_revision": 2182,
+  "full_regression_subtests": 6,
+  "limits": "Initial speed magnitude only; no initial velocity-vector matching or continuous dynamics proof; model suggestions are not measured flight speedup"
+}

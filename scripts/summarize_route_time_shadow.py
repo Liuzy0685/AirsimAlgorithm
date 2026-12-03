@@ -7,7 +7,8 @@ from pathlib import Path
 
 
 def summarize(lines):
-    statuses, rejection_reasons = Counter(), Counter()
+    statuses, rejection_reasons, models = Counter(), Counter(), Counter()
+    preview_lengths = []
     latencies, suggestions, savings = [], [], []
     malformed = changed = records = compared = non_reference = 0
     for line in lines:
@@ -22,6 +23,10 @@ def summarize(lines):
             continue
         records += 1
         statuses[record['status']] += 1
+        models[record.get('cost_model', 'legacy_unspecified')] += 1
+        preview = record.get('preview_arc_length_m')
+        if type(preview) in (int,float) and math.isfinite(preview):
+            preview_lengths.append(preview)
         changed += record.get('execution_changed') is not False
         latency = record.get('compute_ms')
         if type(latency) in (float, int) and math.isfinite(latency) and latency >= 0:
@@ -44,6 +49,9 @@ def summarize(lines):
     return dict(records=records, malformed=malformed, statuses=dict(statuses),
         execution_change_or_missing_flag_count=changed,
         complete_comparisons=compared, non_reference_recommendations=non_reference,
+        cost_models=dict(models),
+        preview_length_mean_m=sum(preview_lengths)/len(preview_lengths) if preview_lengths else None,
+        preview_length_max_m=max(preview_lengths) if preview_lengths else None,
         rejection_reasons=dict(rejection_reasons),
         compute_p95_ms=latencies[max(0, math.ceil(.95 * len(latencies)) - 1)] if latencies else None,
         compute_max_ms=max(latencies) if latencies else None,

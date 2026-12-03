@@ -1,0 +1,116 @@
+{
+  "budget_ms": 12.0,
+  "scenarios": [
+    {
+      "scenario": "long_wall_50",
+      "obstacle_count": 50,
+      "backend": "scalar",
+      "repeats": 8,
+      "statuses": {
+        "compared": 8
+      },
+      "median_ms": 5.979300000035437,
+      "max_ms": 6.2904000001253735
+    },
+    {
+      "scenario": "long_wall_50",
+      "obstacle_count": 50,
+      "backend": "batch",
+      "repeats": 8,
+      "statuses": {
+        "compared": 8
+      },
+      "median_ms": 0.6980499999826861,
+      "max_ms": 0.7974999998623389
+    },
+    {
+      "scenario": "long_wall_500",
+      "obstacle_count": 500,
+      "backend": "scalar",
+      "repeats": 8,
+      "statuses": {
+        "compared": 8
+      },
+      "median_ms": 9.406600000147591,
+      "max_ms": 10.53749999982756
+    },
+    {
+      "scenario": "long_wall_500",
+      "obstacle_count": 500,
+      "backend": "batch",
+      "repeats": 8,
+      "statuses": {
+        "compared": 8
+      },
+      "median_ms": 2.3287500000606087,
+      "max_ms": 2.730200000314653
+    },
+    {
+      "scenario": "long_wall_2000",
+      "obstacle_count": 2000,
+      "backend": "scalar",
+      "repeats": 8,
+      "statuses": {
+        "budget_exhausted": 8
+      },
+      "median_ms": 12.013450000267767,
+      "max_ms": 12.04360000019733
+    },
+    {
+      "scenario": "long_wall_2000",
+      "obstacle_count": 2000,
+      "backend": "batch",
+      "repeats": 8,
+      "statuses": {
+        "compared": 8
+      },
+      "median_ms": 2.574450000111028,
+      "max_ms": 3.749599999991915
+    },
+    {
+      "scenario": "long_wall_8000",
+      "obstacle_count": 8000,
+      "backend": "scalar",
+      "repeats": 8,
+      "statuses": {
+        "budget_exhausted": 8
+      },
+      "median_ms": 12.026849999983824,
+      "max_ms": 12.033599999995204
+    },
+    {
+      "scenario": "long_wall_8000",
+      "obstacle_count": 8000,
+      "backend": "batch",
+      "repeats": 8,
+      "statuses": {
+        "compared": 8
+      },
+      "median_ms": 2.903450000076191,
+      "max_ms": 3.2118000003720226
+    },
+    {
+      "scenario": "dense_near_8000",
+      "obstacle_count": 8000,
+      "backend": "scalar",
+      "repeats": 8,
+      "statuses": {
+        "reference_unavailable": 8
+      },
+      "median_ms": 0.5665000001044973,
+      "max_ms": 0.6438000000343891
+    },
+    {
+      "scenario": "dense_near_8000",
+      "obstacle_count": 8000,
+      "backend": "batch",
+      "repeats": 8,
+      "statuses": {
+        "reference_unavailable": 8
+      },
+      "median_ms": 6.3734000000295055,
+      "max_ms": 6.5495000003465975
+    }
+  ],
+  "limitation": "Synthetic geometry, fully-known query, same inputs; not flight time or a worst-case bound"
+}

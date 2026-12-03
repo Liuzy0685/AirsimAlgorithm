@@ -1,0 +1,30 @@
+{
+  "records": 178,
+  "malformed": 0,
+  "statuses": {
+    "guidance_unavailable": 3,
+    "reference_unavailable": 160,
+    "budget_exhausted": 13,
+    "compared": 1,
+    "preview_unavailable": 1
+  },
+  "execution_change_or_missing_flag_count": 0,
+  "complete_comparisons": 1,
+  "non_reference_recommendations": 0,
+  "cost_models": {
+    "legacy_unspecified": 3,
+    "sampled_motion_v1": 175
+  },
+  "preview_length_mean_m": 5.835574821099041,
+  "preview_length_max_m": 6.17142857142858,
+  "rejection_reasons": {
+    "initial_braking_infeasible": 163,
+    "blocked": 1,
+    "map_unknown": 1
+  },
+  "compute_p95_ms": 12.052399999447516,
+  "compute_max_ms": 12.539399999695888,
+  "mean_estimated_saving_s": null,
+  "limitation": "Local geometric proposals and approximate cost, not measured speedup or flight commands",
+  "recommendation_examples_saved_separately": "full *_shadow.jsonl.gz and final_sample.jsonl"
+}

@@ -575,7 +575,10 @@ def _local_worker_main(
                 dfield, lambda x,y: occ_grid.state_at(x,y) == FREE,
                 hard_clearance=params.hard_clearance_m,
                 max_speed=params.forward_speed_mps,
-                braking_accel=params.adaptive_braking_accel_mps2)
+                braking_accel=params.adaptive_braking_accel_mps2,
+                lateral_accel=params.adaptive_lateral_accel_mps2,
+                initial_speed=float(req.get("speed_mps",0.)), reference_route=global_path,
+                field_radius_m=dfield_radius_m)
             if shadow is not None:
                 import json
                 write_shadow_record(shadow, os.environ.get("AIRSIM_FLIGHT_LOG_FILE"),

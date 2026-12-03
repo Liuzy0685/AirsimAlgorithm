@@ -1,0 +1,14 @@
+{
+  "recommendations": {
+    "smooth_reference": 99,
+    "right_0.75": 7,
+    "reference": 4,
+    "left_0.75": 3
+  },
+  "profiles_checked": 612,
+  "max_lateral_accel": 0.40000000000000013,
+  "max_longitudinal_accel": 0.3500000000000012,
+  "profiles_with_initial_overspeed": 0,
+  "largest_initial_speed": 0.9942286879049546,
+  "mean_offset_saving_over_best_reference_s": 0.30067391484966716
+}
