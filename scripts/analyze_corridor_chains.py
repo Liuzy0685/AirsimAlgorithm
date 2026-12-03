@@ -1,0 +1,50 @@
+"""Offline route-preserving C2 chain replay; no AirSim connection."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import sys
+import time
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from planners.route_replay import read_snapshot,replay_snapshot,restore_snapshot
+from planners.corridor_chain import compact_route,propose_corridor_chain
+
+
+def analyze(path):
+    data=read_snapshot(path)
+    replay=replay_snapshot(data,functional=True)
+    route=replay['comparison'].get('routes',{}).get('reference')
+    result=dict(file=path.name,online_permission=False,execution_changed=False)
+    if not route or data['request'].get('velocity_xy') is None:
+        return dict(result,status='insufficient_preview_or_velocity')
+    try:
+        points=compact_route(route)
+    except ValueError as exc:
+        return dict(result,status='route_budget_rejected',reason=str(exc))
+    grid,field=restore_snapshot(data)
+    started=time.perf_counter()
+    report=propose_corridor_chain(points,data['request']['velocity_xy'],grid,field,**data['limits'])
+    result.update(report,status=report['reason'],route=points,
+                  initial_acceleration_assumed_zero=True,
+                  source_snapshot_changed=replay['source_code_changed'],
+                  analysis_ms=(time.perf_counter()-started)*1000)
+    return result
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--snapshot',type=Path,nargs='+',required=True)
+    p.add_argument('--output-json',type=Path,required=True)
+    args=p.parse_args()
+    if len(args.snapshot)>32:p.error('At most 32 snapshots')
+    rows=[analyze(path) for path in args.snapshot]
+    output=dict(offline_only=True,online_permission=False,execution_changed=False,
+                statuses=dict(Counter(r['status'] for r in rows)),cases=rows)
+    args.output_json.parent.mkdir(parents=True,exist_ok=True)
+    args.output_json.write_text(json.dumps(output,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    print(json.dumps([dict(file=r['file'],status=r['status'],legs=len(r.get('route',[]))-1,
+        selected=r.get('selected'),analysis_ms=r.get('analysis_ms'),
+        reasons=r.get('check_reason_counts',{})) for r in rows]))
+
+
+if __name__=='__main__':main()
