@@ -1,0 +1,27 @@
+{
+  "success": false,
+  "termination_reason": "coordinated_stop",
+  "frames_completed": 2261,
+  "flight_duration_s": 113.27805850000004,
+  "api_control_acquired": true,
+  "armed": true,
+  "takeoff_completed": true,
+  "airborne": true,
+  "landing_confirmed": true,
+  "disarmed": true,
+  "api_control_released": true,
+  "startup_floor_contact_baseline": false,
+  "landing_site": {
+    "status": "ready",
+    "target_xy": [
+      38.518096923828125,
+      -23.309431076049805
+    ],
+    "ground": "Object_13",
+    "surface_z": 0.9749939473470053
+  },
+  "flight_in_progress": false,
+  "final_phase": "CONTROL_RELEASED",
+  "cleanup_verified": true,
+  "final_airborne": false
+}

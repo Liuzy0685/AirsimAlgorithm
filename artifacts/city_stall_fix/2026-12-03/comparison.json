@@ -1,0 +1,82 @@
+{
+  "city_trajectory_20261202_212319": {
+    "result": {
+      "success": true,
+      "termination_reason": "mission_complete",
+      "frames_completed": 4241,
+      "flight_duration_s": 212.20900749999964,
+      "api_control_acquired": true,
+      "armed": true,
+      "takeoff_completed": true,
+      "airborne": true,
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "startup_floor_contact_baseline": false,
+      "landing_site": {
+        "status": "ready",
+        "target_xy": [
+          72.103759765625,
+          -62.07899856567383
+        ],
+        "ground": "Object_138",
+        "surface_z": 0.9599966684977214
+      },
+      "flight_in_progress": false,
+      "final_phase": "CONTROL_RELEASED",
+      "cleanup_verified": true,
+      "final_airborne": false
+    },
+    "path_length_m": 126.35911305906208,
+    "trace_duration_s": 211.94887539999945,
+    "command_frame_counts": {
+      "trajectory_no_feasible": 56,
+      "trajectory": 3524,
+      "runtime_heading_alignment": 651,
+      "runtime_heading_alignment_settle": 9
+    },
+    "non_trajectory_command_time_s": 35.75678659999994,
+    "slow_trajectory_time_s": 5.8312779999996565,
+    "heading_start_count": 10
+  },
+  "city_trajectory_20261203_101427": {
+    "result": {
+      "success": true,
+      "termination_reason": "mission_complete",
+      "frames_completed": 4261,
+      "flight_duration_s": 213.21733040000004,
+      "api_control_acquired": true,
+      "armed": true,
+      "takeoff_completed": true,
+      "airborne": true,
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "startup_floor_contact_baseline": false,
+      "landing_site": {
+        "status": "ready",
+        "target_xy": [
+          72.22000122070312,
+          -62.02614974975586
+        ],
+        "ground": "Object_138",
+        "surface_z": 0.9599966684977214
+      },
+      "flight_in_progress": false,
+      "final_phase": "CONTROL_RELEASED",
+      "cleanup_verified": true,
+      "final_airborne": false
+    },
+    "path_length_m": 122.39992244028768,
+    "trace_duration_s": 212.95055920000004,
+    "command_frame_counts": {
+      "trajectory_no_feasible": 79,
+      "trajectory": 3525,
+      "runtime_heading_alignment": 647,
+      "runtime_heading_alignment_settle": 9
+    },
+    "non_trajectory_command_time_s": 36.69907219999993,
+    "slow_trajectory_time_s": 5.741602599999965,
+    "heading_start_count": 10
+  }
+}

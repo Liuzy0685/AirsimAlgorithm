@@ -149,6 +149,7 @@ def _cbmba_worker_main(req_q, res_q, planner_config: dict, poll_interval_s: floa
               planner.params.resolution)
 
     failure_samples = 0
+    last_failure_snapshot = -float('inf')
     while True:
         req = None
         # Drain the queue, keeping only the latest request (latest-request-wins).
@@ -183,6 +184,9 @@ def _cbmba_worker_main(req_q, res_q, planner_config: dict, poll_interval_s: floa
                 "reason": req["reason"],
                 "success": res.success,
                 "failure_reason": res.failure_reason,
+                "start_connector": getattr(res,"start_connector",[]),
+                "corridor_retry_used": getattr(res,"corridor_retry_used",False),
+                "search_corridor_m": getattr(res,"search_corridor_m",0.0),
                 "start": req["start"],
                 "goal": req["goal"],
                 "path_world": res.path_world,
@@ -221,6 +225,21 @@ def _cbmba_worker_main(req_q, res_q, planner_config: dict, poll_interval_s: floa
                     json.dump(diagnostic, f, ensure_ascii=False)
             except Exception as exc:
                 wlog.warning("route_failure_sample_error: %s", exc)
+        if (planner.params.horizontal_only and not result["success"]
+                and os.environ.get("AIRSIM_FLIGHT_LOG_FILE")
+                and time.monotonic()-last_failure_snapshot>=5.):
+            try:
+                from pathlib import Path
+                import json
+                folder=Path(os.environ["AIRSIM_FLIGHT_LOG_FILE"]).resolve().parent
+                sample=dict(planner_config=planner_config,
+                    request=dict(req,obstacles=req["obstacles"][:4096]),result=result,
+                    obstacles_truncated=len(req["obstacles"])>4096)
+                temporary=folder/'route_search_latest_failure.json.tmp'
+                temporary.write_text(json.dumps(sample,ensure_ascii=False),encoding='utf-8')
+                temporary.replace(folder/'route_search_latest_failure.json')
+                last_failure_snapshot=time.monotonic()
+            except Exception as exc:wlog.warning('route_latest_failure_sample_error: %s',exc)
         res_q.put(result)
 
 

@@ -1799,6 +1799,8 @@ class AutomaticMode:
             # The local map is horizontal; never project a 3D overflight route
             # into a fictitious clear route through a building.
             self._cbmba.params.horizontal_only = True
+            self._cbmba.params.exact_start_connector = _cbmba_cfg.get("exact_start_connector",False) is True
+            self._cbmba.params.retry_corridor_xy_m = float(_cbmba_cfg.get("retry_corridor_xy_m",0.0))
             self._recovery_sm.params.vertical_climb_enabled = False
         self._goal_term_params = _build_goal_termination_params(_traj_cfg)
         self._occ_grid_params = _build_occupancy_grid_params(_traj_cfg)
@@ -3210,6 +3212,13 @@ class AutomaticMode:
                     len(_wres.get("path_world", [])) if _wres.get("success") else 0,
                     _wres.get("planning_time_ms", 0.0),
                 )
+                if _wres.get("start_connector"):
+                    logger.info("route_start_connector request_id=%s points=%s admission=local_checks_required",
+                        _wres["request_id"],_wres["start_connector"])
+                if _wres.get("corridor_retry_used"):
+                    logger.info("route_corridor_retry request_id=%s width_m=%s success=%s nodes=%s time_ms=%.2f",
+                        _wres["request_id"],_wres["search_corridor_m"],_wres["success"],
+                        _wres["nodes_expanded"],_wres["planning_time_ms"])
                 if not _wres["success"]:
                     logger.warning("route_search_failed request_id=%s reason=%s nodes=%s start=%s goal=%s",
                         _wres["request_id"], _wres.get("failure_reason", "unspecified"),

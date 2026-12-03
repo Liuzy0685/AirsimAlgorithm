@@ -154,6 +154,8 @@ occupancy_grid:
   ray_sample_spacing_m: 0.25
   self_filter_radius_m: 1.5
 cbmba:
+  exact_start_connector: true
+  retry_corridor_xy_m: 30.0
   global_replan_hz: 1.5
   max_compute_ms: 150.0
   path_switch_min_improvement_ratio: 0.1
