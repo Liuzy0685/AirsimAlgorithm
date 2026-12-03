@@ -106,6 +106,7 @@ trajectory_planner:
     unknown_penalty: 0.5
   route_subgoals:
     time_shadow_enabled: true
+    replay_enabled: true
     enabled: true
     lookahead_min_m: 2.0
     lookahead_max_m: 4.0

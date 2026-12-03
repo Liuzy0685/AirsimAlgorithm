@@ -1,0 +1,90 @@
+[
+  {
+    "file": "flight_route_replay_01.json.gz",
+    "before": "compared",
+    "after": "compared",
+    "reference": "smooth_reference",
+    "recommended": "smooth_reference",
+    "saving_s": 0.0,
+    "checked_candidates": 6,
+    "safety_result_mismatches": [],
+    "max_cost_difference_s": 0.0
+  },
+  {
+    "file": "flight_route_replay_02.json.gz",
+    "before": "reference_unavailable",
+    "after": "compared",
+    "reference": "smooth_reference",
+    "recommended": "smooth_reference",
+    "saving_s": 0.0,
+    "checked_candidates": 6,
+    "safety_result_mismatches": [],
+    "max_cost_difference_s": 0.0
+  },
+  {
+    "file": "flight_route_replay_03.json.gz",
+    "before": "compared",
+    "after": "compared",
+    "reference": "smooth_reference",
+    "recommended": "smooth_reference",
+    "saving_s": 0.0,
+    "checked_candidates": 6,
+    "safety_result_mismatches": [],
+    "max_cost_difference_s": 0.0
+  },
+  {
+    "file": "flight_route_replay_04.json.gz",
+    "before": "compared",
+    "after": "compared",
+    "reference": "smooth_reference",
+    "recommended": "smooth_reference",
+    "saving_s": 0.0,
+    "checked_candidates": 6,
+    "safety_result_mismatches": [],
+    "max_cost_difference_s": 0.0
+  },
+  {
+    "file": "flight_route_replay_05.json.gz",
+    "before": "compared",
+    "after": "compared",
+    "reference": "smooth_reference",
+    "recommended": "left_0.75",
+    "saving_s": 0.35476281447654223,
+    "checked_candidates": 6,
+    "safety_result_mismatches": [],
+    "max_cost_difference_s": 0.0
+  },
+  {
+    "file": "flight_route_replay_06.json.gz",
+    "before": "compared",
+    "after": "compared",
+    "reference": "smooth_reference",
+    "recommended": "left_0.75",
+    "saving_s": 0.23407771897407414,
+    "checked_candidates": 6,
+    "safety_result_mismatches": [],
+    "max_cost_difference_s": 0.0
+  },
+  {
+    "file": "flight_route_replay_07.json.gz",
+    "before": "compared",
+    "after": "compared",
+    "reference": "smooth_reference",
+    "recommended": "smooth_reference",
+    "saving_s": 0.0,
+    "checked_candidates": 6,
+    "safety_result_mismatches": [],
+    "max_cost_difference_s": 0.0
+  },
+  {
+    "file": "flight_route_replay_08.json.gz",
+    "before": "preview_unavailable",
+    "after": "preview_unavailable",
+    "reference": "reference",
+    "recommended": null,
+    "saving_s": null,
+    "checked_candidates": 0,
+    "safety_result_mismatches": [],
+    "max_cost_difference_s": 0.0
+  }
+]

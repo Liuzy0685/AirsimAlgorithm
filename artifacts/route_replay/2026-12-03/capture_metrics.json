@@ -1,0 +1,58 @@
+[
+  {
+    "status": "saved",
+    "kind": "compared",
+    "file": "flight_route_replay_01.json.gz",
+    "bytes": 42933,
+    "capture_ms": 4.117800000130956
+  },
+  {
+    "status": "saved",
+    "kind": "reference_unavailable",
+    "file": "flight_route_replay_02.json.gz",
+    "bytes": 39391,
+    "capture_ms": 4.891600000519247
+  },
+  {
+    "status": "saved",
+    "kind": "budget_exhausted",
+    "file": "flight_route_replay_03.json.gz",
+    "bytes": 50653,
+    "capture_ms": 7.399199999781558
+  },
+  {
+    "status": "saved",
+    "kind": "progress_3",
+    "file": "flight_route_replay_04.json.gz",
+    "bytes": 84214,
+    "capture_ms": 8.419099999628088
+  },
+  {
+    "status": "saved",
+    "kind": "offset",
+    "file": "flight_route_replay_05.json.gz",
+    "bytes": 101541,
+    "capture_ms": 11.749500000405533
+  },
+  {
+    "status": "saved",
+    "kind": "progress_5",
+    "file": "flight_route_replay_06.json.gz",
+    "bytes": 135654,
+    "capture_ms": 11.18289999976696
+  },
+  {
+    "status": "saved",
+    "kind": "progress_6",
+    "file": "flight_route_replay_07.json.gz",
+    "bytes": 159228,
+    "capture_ms": 12.907299999824318
+  },
+  {
+    "status": "saved",
+    "kind": "preview_unavailable",
+    "file": "flight_route_replay_08.json.gz",
+    "bytes": 183580,
+    "capture_ms": 18.717500000093423
+  }
+]

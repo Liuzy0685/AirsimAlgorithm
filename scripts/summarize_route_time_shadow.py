@@ -9,6 +9,7 @@ from pathlib import Path
 def summarize(lines):
     statuses, rejection_reasons, models = Counter(), Counter(), Counter()
     preview_lengths = []
+    baseline_policies, recommendation_kinds = Counter(), Counter()
     latencies, suggestions, savings = [], [], []
     malformed = changed = records = compared = non_reference = 0
     for line in lines:
@@ -37,8 +38,10 @@ def summarize(lines):
         if record['status'] != 'compared':
             continue  # Partial comparisons never count as recommendations.
         compared += 1
+        baseline_policies[record.get('baseline_policy','legacy_unspecified')] += 1
+        recommendation_kinds[record.get('recommendation_kind','legacy_unspecified')] += 1
         winner = record.get('recommended')
-        if winner and winner != 'reference':
+        if winner and winner != record.get('reference','reference'):
             non_reference += 1
             if len(suggestions) < 20:
                 suggestions.append(record)
@@ -49,7 +52,8 @@ def summarize(lines):
     return dict(records=records, malformed=malformed, statuses=dict(statuses),
         execution_change_or_missing_flag_count=changed,
         complete_comparisons=compared, non_reference_recommendations=non_reference,
-        cost_models=dict(models),
+        cost_models=dict(models), baseline_policies=dict(baseline_policies),
+        recommendation_kinds=dict(recommendation_kinds),
         preview_length_mean_m=sum(preview_lengths)/len(preview_lengths) if preview_lengths else None,
         preview_length_max_m=max(preview_lengths) if preview_lengths else None,
         rejection_reasons=dict(rejection_reasons),

@@ -1,0 +1,36 @@
+{
+  "records": 166,
+  "malformed": 0,
+  "statuses": {
+    "guidance_unavailable": 3,
+    "compared": 115,
+    "reference_unavailable": 43,
+    "budget_exhausted": 4,
+    "preview_unavailable": 1
+  },
+  "execution_change_or_missing_flag_count": 0,
+  "complete_comparisons": 115,
+  "non_reference_recommendations": 112,
+  "cost_models": {
+    "legacy_unspecified": 3,
+    "sampled_motion_v2": 163
+  },
+  "baseline_policies": {
+    "legacy_unspecified": 115
+  },
+  "recommendation_kinds": {
+    "legacy_unspecified": 115
+  },
+  "preview_length_mean_m": 5.3950833861906675,
+  "preview_length_max_m": 6.171428571428573,
+  "rejection_reasons": {
+    "initial_braking_infeasible": 47,
+    "blocked": 46,
+    "map_unknown": 4
+  },
+  "compute_p95_ms": 11.506699999699777,
+  "compute_max_ms": 12.208099999952537,
+  "mean_estimated_saving_s": 1.8865523257771724,
+  "limitation": "Local geometric proposals and approximate cost, not measured speedup or flight commands",
+  "scope": "Actual capture flight before reference-bundle calibration"
+}

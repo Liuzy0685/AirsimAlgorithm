@@ -106,6 +106,8 @@ def compare_local_routes(start, target, yaw, field, known_free, *,
         if not routes:
             return report
         estimates = {}
+        baseline_names = ("reference","smooth_reference") if reference_route is not None else ("reference",)
+        report["baseline_policy"] = "best_feasible_reference_bundle_v1" if reference_route is not None else "legacy_raw_reference"
         for name, points in routes.items():
             check_budget()
             dynamics = None
@@ -125,11 +127,18 @@ def compare_local_routes(start, target, yaw, field, known_free, *,
                 time_s=estimate.estimated_time_s)
             if dynamics is not None:
                 report["estimates"][name]["motion_screen"] = dynamics
-            if name == "reference" and not estimate.complete:
-                report["status"] = "reference_unavailable"
-                return report
+            if name == baseline_names[-1]:
+                feasible = [key for key in baseline_names if estimates[key].complete]
+                if not feasible:
+                    report["status"] = "reference_unavailable"
+                    return report
+                baseline = feasible[0]
+                for key in feasible[1:]:
+                    if estimates[key].estimated_time_s < estimates[baseline].estimated_time_s-1e-6:
+                        baseline = key
+                report["reference"] = baseline
         check_budget()
-        reference = estimates["reference"]
+        reference = estimates[report["reference"]]
         if not reference.complete:
             # A new route cannot be presented as a saving against an invalid
             # reference; this may instead be input to later recovery research.
@@ -139,7 +148,12 @@ def compare_local_routes(start, target, yaw, field, known_free, *,
         if winner is None:
             report["status"] = "endpoint_mismatch"
             return report
+        # Smoothing the current corridor is a baseline representation, not a
+        # new-channel gain. Ignore insignificant round-off-only differences.
+        if winner in baseline_names or reference.estimated_time_s-estimates[winner].estimated_time_s <= 1e-6:
+            winner = report["reference"]
         report["status"] = "compared"
+        report["recommendation_kind"] = "reference_corridor" if winner in baseline_names else "offset_corridor"
         report["recommended"] = winner
         report["estimated_saving_s"] = (
             reference.estimated_time_s - estimates[winner].estimated_time_s)

@@ -153,6 +153,7 @@ class TrajectoryPlannerParams:
 
     route_subgoals_enabled: bool = False
     route_time_shadow_enabled: bool = False
+    route_time_replay_enabled: bool = False
     route_lookahead_min_m: float = 2.0
     route_lookahead_max_m: float = 4.0
     route_lookahead_time_s: float = 2.5
@@ -259,6 +260,8 @@ class TrajectoryPlannerParams:
     def __post_init__(self):
         if self.route_subgoals_enabled and self.enable_distance_field_refinement:
             raise ValueError("route mode requires the segment-checked candidate backend; legacy point refinement is unsupported")
+        if type(self.route_time_replay_enabled) is not bool:
+            raise ValueError("route_time_replay_enabled must be boolean")
         if type(self.route_time_shadow_enabled) is not bool:
             raise ValueError("route_time_shadow_enabled must be boolean")
         if type(self.route_subgoals_enabled) is not bool:

@@ -432,6 +432,9 @@ def _local_worker_main(
     params = TrajectoryPlannerParams(**traj_config)
     from planners.route_time_shadow import RouteTimeShadowObserver, write_shadow_record
     time_shadow = RouteTimeShadowObserver()
+    from planners.route_replay import RouteReplayRecorder
+    replay_recorder = (RouteReplayRecorder(os.environ.get("AIRSIM_FLIGHT_LOG_FILE"))
+                       if params.route_time_replay_enabled else None)
     memory = TrajectoryMemory(history_length=memory_history_length)
     planner = LocalTrajectoryPlanner(params=params, memory=memory)
     # Mirror occupancy grid — kept in sync read-before-write so the worker's
@@ -585,6 +588,16 @@ def _local_worker_main(
                                     req["request_id"], gv)
                 wlog.info("route_time_shadow request_id=%s route_version=%s %s",
                     req["request_id"],gv,json.dumps(shadow,allow_nan=False,separators=(",",":")))
+                if replay_recorder is not None:
+                    capture = replay_recorder.capture(req,envelope.get("result"),shadow,
+                        occ_grid,dfield,dict(hard_clearance=params.hard_clearance_m,
+                        max_speed=params.forward_speed_mps,
+                        braking_accel=params.adaptive_braking_accel_mps2,
+                        lateral_accel=params.adaptive_lateral_accel_mps2,
+                        field_radius_m=dfield_radius_m))
+                    if capture is not None:
+                        wlog.info("route_replay_capture request_id=%s %s",req["request_id"],
+                                  json.dumps(capture,allow_nan=False))
 
         # ── write step: integrate current lidar into the mirror map ──
         try:

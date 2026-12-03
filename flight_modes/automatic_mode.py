@@ -1001,6 +1001,7 @@ def _build_trajectory_params(cfg: Dict[str, Any]):
         max_compute_ms=_f("max_compute_ms", 20.0),
         route_subgoals_enabled=route.get("enabled", False),
         route_time_shadow_enabled=route.get("time_shadow_enabled", False),
+        route_time_replay_enabled=route.get("replay_enabled", False),
         route_lookahead_min_m=route.get("lookahead_min_m", 2.0),
         route_lookahead_max_m=route.get("lookahead_max_m", 4.0),
         route_lookahead_time_s=route.get("lookahead_time_s", 2.5),
@@ -3339,6 +3340,8 @@ class AutomaticMode:
             "global_path_version": int(self._traj_global_path_version),
             "speed_mps": (math.hypot(*st.linear_velocity_ned_mps[:2])
                           if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False) else 0.0),
+            "velocity_xy": [float(v) for v in st.linear_velocity_ned_mps[:2]]
+                if getattr(getattr(self, "_traj_params", None), "route_subgoals_enabled", False) else None,
             "lidar_points": filtered_points,
         }
         self._traj_snapshot_build_ms = (time.perf_counter() - _prep_t0) * 1000.0
