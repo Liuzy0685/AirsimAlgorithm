@@ -104,4 +104,3 @@ def test_planner_opt_in_preserves_same_checked_path_and_deadline_fallback(monkey
 def test_invalid_configuration_cannot_silently_activate_profile():
     with pytest.raises(ValueError):TrajectoryPlannerParams(speed_envelope_enabled=True)
     assert not TrajectoryPlannerParams().speed_envelope_enabled
-
