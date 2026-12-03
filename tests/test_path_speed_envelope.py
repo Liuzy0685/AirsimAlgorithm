@@ -104,3 +104,15 @@ def test_planner_opt_in_preserves_same_checked_path_and_deadline_fallback(monkey
 def test_invalid_configuration_cannot_silently_activate_profile():
     with pytest.raises(ValueError):TrajectoryPlannerParams(speed_envelope_enabled=True)
     assert not TrajectoryPlannerParams().speed_envelope_enabled
+
+
+def test_failure_after_geometry_check_cannot_publish_a_partial_enhancement(monkeypatch):
+    import planners.path_speed_envelope as module
+    baseline=plan(False)
+    def failed_cap(*a,**k):raise RuntimeError('injected_cap_failure')
+    monkeypatch.setattr(module,'cap_at_position',failed_cap)
+    fallback=plan(True)
+    assert fallback.selected is not None
+    assert fallback.speed_envelope is None
+    assert fallback.speed_limit_mps == baseline.speed_limit_mps
+    assert fallback.speed_envelope_status == 'invalid_fallback_legacy'

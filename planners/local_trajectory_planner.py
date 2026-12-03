@@ -910,9 +910,12 @@ class LocalTrajectoryPlanner:
                             legacy_cap=result.speed_limit_mps,nominal_cap=nominal_cap,
                             hard_clearance=p.hard_clearance_m,
                             braking_accel=p.adaptive_braking_accel_mps2,check_budget=envelope_budget)
+                        updated_cap = cap_at_position(envelope,drone_position_ned)
                         envelope_budget()
+                        # Publish enhancement atomically only after ALL optional
+                        # computation succeeds; errors retain the legacy cap.
                         result.speed_envelope = envelope
-                        result.speed_limit_mps = cap_at_position(envelope,drone_position_ned)
+                        result.speed_limit_mps = updated_cap
                         result.speed_envelope_status = "active"
                     except _PlanningDeadline:
                         result.speed_envelope_status = "budget_fallback_legacy"

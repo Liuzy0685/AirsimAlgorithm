@@ -1,0 +1,49 @@
+{
+  "source_commit": "918936148400c131e4afd3ed9246c2a9b4327e39",
+  "hashes": {
+    "flight_modes/automatic_mode.py": "8a2a71c608cf0f6229ac44a828c0bff09673c607b5dccdadd4c44dd97b3fd289",
+    "planners/local_trajectory_planner.py": "6f55d1c19947b8b3de5e109c9ffc8422eb501a772aebc79119fb85642fa2b669",
+    "planners/trajectory_tracker.py": "46ee921187422cf61fa80233644d6289c8f615ded996eb8910d1558cd88d3184",
+    "planners/path_speed_envelope.py": "1968964936a8811280d5c168a2debcf3e6f6809b54ff6135e0ecabc7e2d23e50",
+    "scripts/run_scene_trajectory.py": "fc6fa1729a75f697352b017332843c6c2a9543c4be6536051a8718855a813409",
+    "scripts/run_modular_city.ps1": "aaa8dc6966ad69613a3984b25aec713b8ce2653e05442472f17aa83a773abd28",
+    "configs/city/modular_low_poly_city/settings_1.json": "dfdd868b3ba6065cd9c0b1142f5ca181d3a7d273dc53750142432de0088508a2",
+    "configs/city/modular_low_poly_city/mission.json": "fc58e1a38e966ffbd6d8963ad9504d3a7bea7f274a93ef7e0ee395885d275819",
+    "configs/city/modular_low_poly_city/flight_1.yaml": "614d58326fbdcfe92c6e9e99194074e6620f2766413e724c128be236fb624042",
+    "configs/city/modular_low_poly_city/trajectory_1.yaml": "4d7558882a0148b7a29655cddc16730d8addd4854a6bd05cd543767eade20e15",
+    "configs/perception.yaml": "615653a6d482010bf08845b072c772018193e3c6ae345e7402095e2e508083d9"
+  },
+  "run_groups": {
+    "A1": "city_trajectory_20261203_171450",
+    "B1": "city_trajectory_20261203_172012",
+    "A2": "city_trajectory_20261203_172507",
+    "B2": "city_trajectory_20261203_173114"
+  },
+  "modification": "Same runtime source/configuration; only -SpeedEnvelope differs",
+  "simulations_closed_after_verified_cleanup": [
+    "A1",
+    "B1",
+    "A2",
+    "B2"
+  ],
+  "default_enable_decision": "rejected_no_observed_repeatable_time_gain",
+  "implementation_full_regression": "2252 passed, 6 subtests passed",
+  "raw_files": {
+    "A1": {
+      "run": "city_trajectory_20261203_171450",
+      "flight_log_sha256": "95b610040fcdf1478ad3dd2c55ba0659343cc0530f7f3f9089f3b90460423138"
+    },
+    "B1": {
+      "run": "city_trajectory_20261203_172012",
+      "flight_log_sha256": "1c8e3ad3806b25da18cdf4efa6b7639c354b4461917e1f96cebbfa0bb1d8700e"
+    },
+    "A2": {
+      "run": "city_trajectory_20261203_172507",
+      "flight_log_sha256": "f6d5a643ff8bc453bbd2348b074462cd93aa754676c899ca0734a886f68a5670"
+    },
+    "B2": {
+      "run": "city_trajectory_20261203_173114",
+      "flight_log_sha256": "b5a3a6b4cb9e5fe604ad4d4595d821542732754130caef5d2ba3daa1fbf2d953"
+    }
+  }
+}
