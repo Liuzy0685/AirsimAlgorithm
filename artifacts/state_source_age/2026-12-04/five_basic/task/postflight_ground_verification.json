@@ -1,0 +1,101 @@
+{
+  "lifecycle_cleanup_verified": true,
+  "read_only_frames": [
+    {
+      "Drone1": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508722434048
+      },
+      "Drone2": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508722434048
+      },
+      "Drone3": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508722434048
+      },
+      "Drone4": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508722434048
+      },
+      "Drone5": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508722434048
+      }
+    },
+    {
+      "Drone1": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508791435520
+      },
+      "Drone2": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508791435520
+      },
+      "Drone3": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508791435520
+      },
+      "Drone4": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508791435520
+      },
+      "Drone5": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508791435520
+      }
+    },
+    {
+      "Drone1": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508893437696
+      },
+      "Drone2": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508893437696
+      },
+      "Drone3": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508893437696
+      },
+      "Drone4": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508893437696
+      },
+      "Drone5": {
+        "landed": 0,
+        "speed": 0.0,
+        "api": false,
+        "timestamp": 1796391508893437696
+      }
+    }
+  ]
+}

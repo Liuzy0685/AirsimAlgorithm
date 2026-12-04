@@ -1,0 +1,20 @@
+{
+  "scope": "formal_plugin_five_basic_source_age_fix_not_complex_avoidance",
+  "source_commit": "12d5d06567509381b5dddc0d0cc37ecbf801b420",
+  "elapsed_s": 264.16894560000014,
+  "minimum_sampled_separation_m": 2.999523808101924,
+  "non_ground_collision_events": 0,
+  "terminal_dwell_s": 14.32483400000001,
+  "terminal_distinct_frames": 71,
+  "mean_control_hz": {
+    "Drone1": 19.97329771766265,
+    "Drone2": 19.97395765442687,
+    "Drone3": 19.974524323613974,
+    "Drone4": 19.937312442437847,
+    "Drone5": 19.97408259982728
+  },
+  "all_five_cleanup_verified": true,
+  "owned_instance_normally_closed": true,
+  "extra_frontend_camera_or_pointcloud_load": false,
+  "performance_comparison_claimed": false
+}

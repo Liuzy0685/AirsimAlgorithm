@@ -1,0 +1,43 @@
+{
+  "valid": true,
+  "scope": "offline_known_map_endpoint_check_only",
+  "flight_authorized": false,
+  "runtime_map_verified": false,
+  "map_id": "flying_example",
+  "map_revision": "0a2c3cf505e71477b99cb35f40ef6028a7608633a50a485d10b80b4cd10d6b18",
+  "expected_map_asset_sha256": "a0fa58a356583f8642dba9585315a670e86f719af5358a8fbb1120a067068a84",
+  "mission_mode": "formation",
+  "leader_goal_ned_m": [
+    10.5,
+    -6.0,
+    -2.0
+  ],
+  "terminal_targets": {
+    "Drone2": [
+      7.5,
+      -3.0,
+      -2.0
+    ],
+    "Drone3": [
+      7.5,
+      -9.0,
+      -2.0
+    ],
+    "Drone4": [
+      4.5,
+      0.0,
+      -2.0
+    ],
+    "Drone5": [
+      4.5,
+      -12.0,
+      -2.0
+    ],
+    "Drone1": [
+      10.5,
+      -6.0,
+      -2.0
+    ]
+  },
+  "reason": "known_endpoint_checks_passed_not_flight_clearance"
+}
