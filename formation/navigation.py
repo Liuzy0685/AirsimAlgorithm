@@ -27,10 +27,14 @@ class FormationNavigation:
             safety_distance_m+2*max_speed_mps*prediction_horizon_s+.5)
         self.history=[];self.trailing=False;self.clear_since=None;self.join_holds={}
         self.mode='nominal'
+        self.passage_phase='CLEAR';self.passage_reason=''
+        self.blocked_since={};self.status_reasons={}
 
     def reset(self):
         self.feedback.clear();self.previous.clear();self.obstacles.clear()
         self.history.clear();self.trailing=False;self.clear_since=None;self.join_holds.clear();self.mode='nominal'
+        self.passage_phase='CLEAR';self.passage_reason=''
+        self.blocked_since.clear();self.status_reasons.clear()
 
     def _trail_goals(self,snapshot,nominal,leader,points,clearance,now):
         position=tuple(snapshot.states[leader].position_ned_m)
@@ -40,21 +44,46 @@ class FormationNavigation:
         end_clear=all(segment_clear(p,p,points,clearance) for p in nominal.values())
         direct_clear=end_clear and all(segment_clear(snapshot.states[n].position_ned_m,p,points,clearance)
             for n,p in nominal.items())
-        blocked=any((nav['goal_blocked'] or (not nav['path_available'] and nav['tracking_error_m']>1.))
-            for nav,_ in self.feedback.values())
-        at_goal=(self.feedback[leader][0]['tracking_error_m']<.35 and
-            sum(v*v for v in snapshot.states[leader].linear_velocity_ned_mps)<.1**2)
-        if (not direct_clear or blocked) and not at_goal:
+        blocked_names=[name for name in nominal if (
+            self.feedback[name][0]['goal_blocked'] or
+            (not self.feedback[name][0]['path_available'] and
+             self.feedback[name][0]['tracking_error_m']>1.))]
+        blocked=bool(blocked_names)
+        for name in nominal:
+            if name in blocked_names:self.blocked_since.setdefault(name,now)
+            else:self.blocked_since.pop(name,None)
+        if not direct_clear or blocked:
             if not self.trailing:
                 self.join_holds={name:tuple(snapshot.states[name].position_ned_m) for name in nominal}
             self.trailing=True;self.clear_since=None
         elif self.trailing:
-            if direct_clear or (at_goal and end_clear):
+            if direct_clear and not blocked:
                 if self.clear_since is None:self.clear_since=now
                 if now-self.clear_since>=2.:
                     self.trailing=False;self.join_holds.clear()
             else:self.clear_since=None
         self.mode='trail' if self.trailing else 'nominal'
+        if not self.trailing:
+            if 'leader_wait' in self.status_reasons.get(leader,'').lower():
+                self.passage_phase='LEADER_WAITING'
+                self.passage_reason='leader_waiting_for_formation'
+            else:
+                self.passage_phase='CLEAR';self.passage_reason=''
+        elif blocked_names:
+            yielding=[name for name in blocked_names if any(
+                token in self.status_reasons.get(name,'').lower()
+                for token in ('passage_wait','passage_retreat','inter_uav_yield','orca_fallback_hold'))]
+            timed_out=[name for name in blocked_names
+                if now-self.blocked_since[name]>=8.]
+            self.passage_phase=('BLOCKED_TIMEOUT' if timed_out else
+                                'YIELDING' if yielding else 'OCCUPYING')
+            self.passage_reason=('blocked_timeout:' if timed_out else
+                                 'peer_yielding:' if yielding else 'route_unavailable:') + (
+                                 timed_out or yielding or blocked_names)[0]
+        elif self.clear_since is not None:
+            self.passage_phase='EXITING';self.passage_reason='verifying_clearance'
+        else:
+            self.passage_phase='ENTERING';self.passage_reason='obstacle_constrained'
         if not self.trailing:return nominal
         # Follow arc length along actual leader history, not a straight offset
         # behind its current yaw. Unavailable history stages later joins at
@@ -79,7 +108,11 @@ class FormationNavigation:
         previous=self.feedback.get(name)
         # Repeated status frames must never refresh the age of an old scan.
         if previous is not None and nav['observation_id']<=previous[0]['observation_id']:return False
+        if previous is not None and received_at-previous[1]>=self.cfg.feedback_max_age_s:
+            self.blocked_since.pop(name,None)
         self.feedback[name]=(nav,received_at)
+        reason=payload.get('reason','')
+        self.status_reasons[name]=reason[:128] if isinstance(reason,str) else ''
         h=nav.get('obstacle_resolution_m',.6)
         for p in nav['obstacle_points_xy_m']:self.obstacles[(*p,h)]=received_at
         self.obstacles={p:at for p,at in self.obstacles.items() if 0<=received_at-at<self.cfg.obstacle_ttl_s}
@@ -97,10 +130,17 @@ class FormationNavigation:
         if not self.cfg.adaptive_slots:return nominal
         if (set(self.feedback)!=self.names or
                 any(not 0<=now-at<self.cfg.feedback_max_age_s for _,at in self.feedback.values())):
+            self.blocked_since.clear()
+            self.passage_phase='HOLDING'
+            self.passage_reason='navigation_feedback_unavailable'
             return None
         sim_time=max(s.timestamp for s in snapshot.states.values())
         if any(abs(nav['observation_id']-sim_time)>int(self.cfg.feedback_max_age_s*1e9)
-               for nav,_ in self.feedback.values()):return None
+               for nav,_ in self.feedback.values()):
+            self.blocked_since.clear()
+            self.passage_phase='HOLDING'
+            self.passage_reason='navigation_feedback_unavailable'
+            return None
         self.obstacles={p:at for p,at in self.obstacles.items() if 0<=now-at<self.cfg.obstacle_ttl_s}
         points=np.asarray([(p[0],p[1]) for p in self.obstacles],float).reshape(-1,2)
         # Include the maximum reported cell displacement, not an exact-surface
