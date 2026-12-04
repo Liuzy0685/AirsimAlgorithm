@@ -74,3 +74,52 @@ def test_barrier_rejects_wrong_task_and_duplicate_ready(monkeypatch,tmp_path):
     b=StartupBarrier(tmp_path,'new',['Drone1'],'Drone1',15.)
     with pytest.raises(RuntimeError,match='mismatched'):b.ready()
     with pytest.raises(RuntimeError,match='duplicate'):b.publish()
+
+
+def test_marker_published_during_file_read_is_not_misclassified_as_future(monkeypatch,tmp_path):
+    from pathlib import Path
+    import coordination.startup_barrier as module
+    clock=NS(now=10.)
+    monkeypatch.setattr(module,'local_simulator_identity',lambda:dict(pid=1))
+    monkeypatch.setattr(module.time,'monotonic',lambda:clock.now)
+    a=StartupBarrier(tmp_path,'task',['Drone1','Drone2'],'Drone1',15.)
+    b=StartupBarrier(tmp_path,'task',['Drone1','Drone2'],'Drone2',15.)
+    a.publish();original=Path.read_text
+    def read(path,*args,**kwargs):
+        if path.name=='Drone2.json' and not path.exists():
+            clock.now+=.001;b.publish();clock.now+=.001
+        return original(path,*args,**kwargs)
+    monkeypatch.setattr(Path,'read_text',read)
+    assert a.ready()
+
+
+@pytest.mark.parametrize('interleaving',['expires','aborts'])
+def test_marker_expiry_or_abort_during_file_reads_still_rejects(monkeypatch,tmp_path,interleaving):
+    from pathlib import Path
+    import coordination.startup_barrier as module
+    clock=NS(now=10.)
+    monkeypatch.setattr(module,'local_simulator_identity',lambda:dict(pid=1))
+    monkeypatch.setattr(module.time,'monotonic',lambda:clock.now)
+    a=StartupBarrier(tmp_path,'task',['Drone1','Drone2'],'Drone1',15.)
+    b=StartupBarrier(tmp_path,'task',['Drone1','Drone2'],'Drone2',15.)
+    a.publish();b.publish();original=Path.read_text
+    def read(path,*args,**kwargs):
+        value=original(path,*args,**kwargs)
+        if path.name=='Drone2.json':
+            if interleaving=='expires':clock.now+=15.
+            else:b.abort()
+        return value
+    monkeypatch.setattr(Path,'read_text',read)
+    with pytest.raises(RuntimeError,match='expired' if interleaving=='expires' else 'aborted'):a.ready()
+
+
+@pytest.mark.parametrize('stamp',[11.,-6.,float('nan'),float('inf'),True,'10'])
+def test_genuinely_future_expired_or_invalid_marker_still_rejects(monkeypatch,tmp_path,stamp):
+    import json
+    import coordination.startup_barrier as module
+    monkeypatch.setattr(module,'local_simulator_identity',lambda:dict(pid=1))
+    monkeypatch.setattr(module.time,'monotonic',lambda:10.)
+    a=StartupBarrier(tmp_path,'task',['Drone1'],'Drone1',15.);a.publish()
+    path=tmp_path/'Drone1.json';value=json.loads(path.read_text());value['ready_at']=stamp
+    path.write_text(json.dumps(value))
+    with pytest.raises(RuntimeError,match='vehicle=Drone1 reason='):a.ready()

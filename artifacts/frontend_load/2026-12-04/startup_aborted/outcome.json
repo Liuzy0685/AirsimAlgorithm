@@ -1,0 +1,11 @@
+{
+  "source_commit": "7c9be4f",
+  "flight_acceptance_passed": false,
+  "mapping_load_test_executed": false,
+  "reason": "Startup barrier aborted; Drone5 crossed while other four rejected",
+  "drone5_automatic_cleanup_verified": true,
+  "four_other_vehicles_never_submitted_control": true,
+  "independent_all_vehicle_release_verified": true,
+  "observer_and_simulator_closed": true,
+  "note": "Mapping remained WAITING with revision=0; WS message totals include status messages, not proof of point data"
+}
