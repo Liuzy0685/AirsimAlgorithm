@@ -1,0 +1,1 @@
+Virtual physics steps=340 unchanged; legacy_wall_ns=2490000000 bounded_wall_ns=1681800000; pause/regression/overflow/burst bounds passed

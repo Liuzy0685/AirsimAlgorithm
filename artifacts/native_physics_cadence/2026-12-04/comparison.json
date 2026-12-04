@@ -1,0 +1,112 @@
+{
+  "scope": "ground_only_not_flight_accepted",
+  "promoted": false,
+  "interrupted_trial": "PhysicsCadencePerceptionLoad_20261204/on_B1 (no final report or normal-close proof)",
+  "trials": {
+    "PhysicsCadenceGround_20261204/off_A1": {
+      "median_sim_to_wall_ratio": 0.4263907311491066,
+      "normal_close_proven": true
+    },
+    "PhysicsCadenceGround_20261204/off_A2": {
+      "median_sim_to_wall_ratio": 0.4151674997292327,
+      "normal_close_proven": true
+    },
+    "PhysicsCadenceGround_20261204/on_B1": {
+      "median_sim_to_wall_ratio": 0.6239963979067032,
+      "normal_close_proven": true
+    },
+    "PhysicsCadenceGround_20261204/on_B2": {
+      "median_sim_to_wall_ratio": 0.6846627056190876,
+      "normal_close_proven": true
+    },
+    "PhysicsCadencePerceptionLoad_20261204_resume_2106/off_A1": {
+      "state_frames": 472,
+      "state_incomplete": 0,
+      "max_state_collection_s": 0.3273709999999994,
+      "max_oldest_state_request_age_s": 0.3273963999999978,
+      "max_observed_scan_age_s": 0.40250120000001743,
+      "invalid_raw_observations": 0,
+      "all_workers_stopped": true,
+      "normal_close_proven": true
+    },
+    "PhysicsCadencePerceptionLoad_20261204_resume_2106/off_A2": {
+      "state_frames": 472,
+      "state_incomplete": 0,
+      "max_state_collection_s": 0.16826950000000807,
+      "max_oldest_state_request_age_s": 0.16829300000000558,
+      "max_observed_scan_age_s": 0.38766509999999244,
+      "invalid_raw_observations": 0,
+      "all_workers_stopped": true,
+      "normal_close_proven": true
+    },
+    "PhysicsCadencePerceptionLoad_20261204_resume_2106/on_B1": {
+      "state_frames": 242,
+      "state_incomplete": 0,
+      "max_state_collection_s": 0.3480059000000324,
+      "max_oldest_state_request_age_s": 0.3480236999999988,
+      "max_observed_scan_age_s": 0.299103099999968,
+      "invalid_raw_observations": 0,
+      "all_workers_stopped": true,
+      "normal_close_proven": true
+    },
+    "PhysicsCadencePerceptionLoad_20261204_resume_2106/on_B2": {
+      "state_frames": 262,
+      "state_incomplete": 0,
+      "max_state_collection_s": 0.325698100000011,
+      "max_oldest_state_request_age_s": 0.325725900000009,
+      "max_observed_scan_age_s": 0.3018220000000156,
+      "invalid_raw_observations": 0,
+      "all_workers_stopped": true,
+      "normal_close_proven": true
+    },
+    "PhysicsCadence16PerceptionLoad_20261204/off_A1": {
+      "state_frames": 481,
+      "state_incomplete": 0,
+      "max_state_collection_s": 0.33093730000007326,
+      "max_oldest_state_request_age_s": 0.3309540999999854,
+      "max_observed_scan_age_s": 0.387919800000077,
+      "invalid_raw_observations": 0,
+      "all_workers_stopped": true,
+      "normal_close_proven": true
+    },
+    "PhysicsCadence16PerceptionLoad_20261204/off_A2": {
+      "state_frames": 489,
+      "state_incomplete": 0,
+      "max_state_collection_s": 0.22738029999993614,
+      "max_oldest_state_request_age_s": 0.22739790000002813,
+      "max_observed_scan_age_s": 0.3956160999999838,
+      "invalid_raw_observations": 0,
+      "all_workers_stopped": true,
+      "normal_close_proven": true
+    },
+    "PhysicsCadence16PerceptionLoad_20261204/on_B1": {
+      "state_frames": 332,
+      "state_incomplete": 0,
+      "max_state_collection_s": 0.32346110000003137,
+      "max_oldest_state_request_age_s": 0.32348400000000765,
+      "max_observed_scan_age_s": 0.3044625999999653,
+      "invalid_raw_observations": 0,
+      "all_workers_stopped": true,
+      "normal_close_proven": true
+    },
+    "PhysicsCadence16PerceptionLoad_20261204/on_B2": {
+      "state_frames": 377,
+      "state_incomplete": 0,
+      "max_state_collection_s": 0.3238089999999829,
+      "max_oldest_state_request_age_s": 0.3238321999999698,
+      "max_observed_scan_age_s": 0.3036491999999953,
+      "invalid_raw_observations": 0,
+      "all_workers_stopped": true,
+      "normal_close_proven": true
+    },
+    "PhysicsCadencePerceptionLoad_20261204/off_A1": {
+      "state_frames": 651,
+      "state_incomplete": 0,
+      "max_state_collection_s": 0.16287150000016481,
+      "max_observed_scan_age_s": 0.3047781999998733,
+      "invalid_raw_observations": 0,
+      "all_workers_stopped": true,
+      "normal_close_proven": true
+    }
+  }
+}
