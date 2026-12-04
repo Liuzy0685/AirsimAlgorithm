@@ -57,6 +57,26 @@ def test_scan_freshness_also_bounds_the_motion_duration():
     assert 0<args[3]<=.05
 
 
+@pytest.mark.parametrize('reason',['stale','rpc_error','missing_sensor'])
+def test_invalid_raw_scan_diagnostic_preserves_rejection_and_cached_scan_age(reason,caplog):
+    from test_swarm_wiring import bridge_fixture
+    b,raw,_=bridge_fixture()
+    good=scan(2_000_000_000)
+    b.update_lidar(good,navigation=False)
+    invalid=scan(2_100_000_000)
+    invalid.frame_valid=False;invalid.invalid_reason=reason
+    b.raw_lidar_supplier=lambda:invalid
+    with caplog.at_level('ERROR',logger='swarm_gateway'):
+        with pytest.raises(VelocityCommandRejected,match='invalid_lidar_frame_at_gateway'):
+            b.proxy.moveByVelocityAsync(0.,0.,0.,.15,vehicle_name=b.name)
+    assert not raw.calls and b._unverified_emergency
+    assert b._gateway_scan_id==good.raw_timestamp_ns
+    assert b.points_at==good.request_started_monotonic_seconds
+    assert 'invalid_reason='+reason in caplog.text
+    assert 'raw_timestamp_ns=2100000000' in caplog.text
+    assert 'cached_scan_id=2000000000' in caplog.text
+
+
 def test_replayed_processed_frame_cannot_replace_newer_gateway_scan():
     from test_swarm_wiring import bridge_fixture
     b,_,_=bridge_fixture()

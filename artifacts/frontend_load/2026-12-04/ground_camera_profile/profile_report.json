@@ -1,0 +1,150 @@
+{
+  "scope": "ground_only_scan_progression_not_flight_acceptance",
+  "duration_per_phase_s": 40,
+  "phases": [
+    {
+      "label": "no_camera",
+      "cameras": 0,
+      "capture_utilization": 0.5,
+      "vehicles": {
+        "Drone1": {
+          "polls": 367,
+          "changed": 161,
+          "max_observed_change_gap_s": 0.3336683000006815,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.2312999991481774
+        },
+        "Drone2": {
+          "polls": 367,
+          "changed": 161,
+          "max_observed_change_gap_s": 0.33290690000012546,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.1946999996725935
+        },
+        "Drone3": {
+          "polls": 367,
+          "changed": 161,
+          "max_observed_change_gap_s": 0.33209009999973205,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.145699999455246
+        },
+        "Drone4": {
+          "polls": 367,
+          "changed": 162,
+          "max_observed_change_gap_s": 0.33260900000004767,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.209100000181934
+        },
+        "Drone5": {
+          "polls": 367,
+          "changed": 162,
+          "max_observed_change_gap_s": 0.4379359000004115,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.1324999998978456
+        }
+      }
+    },
+    {
+      "label": "ten_cameras_half_budget",
+      "cameras": 10,
+      "capture_utilization": 0.5,
+      "vehicles": {
+        "Drone1": {
+          "polls": 366,
+          "changed": 160,
+          "max_observed_change_gap_s": 0.33407979999992676,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.261100000505394
+        },
+        "Drone2": {
+          "polls": 366,
+          "changed": 160,
+          "max_observed_change_gap_s": 0.3350148999998055,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.388500000161002
+        },
+        "Drone3": {
+          "polls": 366,
+          "changed": 160,
+          "max_observed_change_gap_s": 0.3329945999994379,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.326300000386254
+        },
+        "Drone4": {
+          "polls": 366,
+          "changed": 159,
+          "max_observed_change_gap_s": 0.33223480000015115,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.488399999601825
+        },
+        "Drone5": {
+          "polls": 366,
+          "changed": 159,
+          "max_observed_change_gap_s": 0.33514480000030744,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.374900000286289
+        }
+      }
+    },
+    {
+      "label": "ten_cameras_quarter_budget",
+      "cameras": 10,
+      "capture_utilization": 0.25,
+      "vehicles": {
+        "Drone1": {
+          "polls": 366,
+          "changed": 161,
+          "max_observed_change_gap_s": 0.3331404000000475,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.047799999782001
+        },
+        "Drone2": {
+          "polls": 366,
+          "changed": 161,
+          "max_observed_change_gap_s": 0.333642300000065,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.198199999947974
+        },
+        "Drone3": {
+          "polls": 366,
+          "changed": 161,
+          "max_observed_change_gap_s": 0.3327939000000697,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.178100000601262
+        },
+        "Drone4": {
+          "polls": 366,
+          "changed": 161,
+          "max_observed_change_gap_s": 0.3337375000000975,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.257799999933923
+        },
+        "Drone5": {
+          "polls": 366,
+          "changed": 161,
+          "max_observed_change_gap_s": 0.33387490000041,
+          "gaps_over_half_second": 0,
+          "rpc_p95_ms": 7.0482999999512685
+        }
+      }
+    }
+  ],
+  "runtime_scene_capture_counts": {
+    "before": {
+      "bCaptureEveryFrame": 3,
+      "bCaptureOnMovement": 3,
+      "bIsActive": 3
+    },
+    "after_ten_requests": {
+      "bCaptureEveryFrame": 3,
+      "bCaptureOnMovement": 3,
+      "bIsActive": 10
+    }
+  },
+  "limitations": [
+    "Ground only; not a five-drone flight acceptance or browser rendering benchmark",
+    "Sequential phases in one instance; one approximately 2-second targeted regression ran during the half-budget phase",
+    "One 40-second sample per phase; no causal attribution or universal stability claim",
+    "Probe first attempt used the wrong per-vehicle sensor name and aborted; preserved separately; second attempt reads actual shared settings names"
+  ]
+}

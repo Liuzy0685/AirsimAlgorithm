@@ -272,7 +272,16 @@ class SwarmFlightBridge:
         if self.raw_lidar_supplier is None:return
         frame=self.raw_lidar_supplier()
         if frame is None:self.fail('lidar_unavailable_at_gateway')
-        if not frame.frame_valid:self.fail('invalid_lidar_frame_at_gateway')
+        if not frame.frame_valid:
+            logging.getLogger('swarm_gateway').error(
+                'gateway_invalid_lidar vehicle=%s invalid_reason=%s raw_timestamp_ns=%s '
+                'point_count=%s request_started_monotonic_seconds=%s '
+                'received_monotonic_seconds=%s observed_monotonic_seconds=%.6f cached_scan_id=%s',
+                self.name,getattr(frame,'invalid_reason','unknown'),
+                getattr(frame,'raw_timestamp_ns',None),getattr(frame,'point_count',None),
+                getattr(frame,'request_started_monotonic_seconds',None),
+                getattr(frame,'received_monotonic_seconds',None),time.monotonic(),self._gateway_scan_id)
+            self.fail('invalid_lidar_frame_at_gateway')
         if type(frame.raw_timestamp_ns) is not int or frame.raw_timestamp_ns<0:
             self.fail('invalid_lidar_timestamp_at_gateway')
         self.update_lidar(frame,navigation=False)
