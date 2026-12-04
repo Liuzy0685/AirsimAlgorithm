@@ -1,0 +1,6 @@
+{
+  "valid": false,
+  "code": "vehicle_not_released",
+  "message": "Drone1 must be landed, stationary and API released",
+  "flight_started": false
+}
