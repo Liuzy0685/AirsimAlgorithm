@@ -1,0 +1,133 @@
+{
+  "scope": "measured_simulation_timestamp_progress_not_cpu_cause",
+  "runs": {
+    "five_load_c0_20261204_125411_live": {
+      "Drone1": {
+        "window_wall_s": 29.77502759999993,
+        "sim_elapsed_s": 8.454180352,
+        "real_time_factor": 0.2839352650003931,
+        "minimum_three_second_factor": 0.2567708438647262
+      },
+      "Drone2": {
+        "window_wall_s": 29.77502759999993,
+        "sim_elapsed_s": 8.454180352,
+        "real_time_factor": 0.2839352650003931,
+        "minimum_three_second_factor": 0.2567708438647262
+      },
+      "Drone3": {
+        "window_wall_s": 29.77502759999993,
+        "sim_elapsed_s": 8.454180352,
+        "real_time_factor": 0.2839352650003931,
+        "minimum_three_second_factor": 0.25865886477549627
+      },
+      "Drone4": {
+        "window_wall_s": 29.77502759999993,
+        "sim_elapsed_s": 8.454180352,
+        "real_time_factor": 0.2839352650003931,
+        "minimum_three_second_factor": 0.25960287523088127
+      },
+      "Drone5": {
+        "window_wall_s": 29.77502759999993,
+        "sim_elapsed_s": 8.451180288,
+        "real_time_factor": 0.2838345072768302,
+        "minimum_three_second_factor": 0.25960287523088127
+      }
+    },
+    "five_load_c2_20261204_130111_live": {
+      "Drone1": {
+        "window_wall_s": 29.70229909999989,
+        "sim_elapsed_s": 8.16017408,
+        "real_time_factor": 0.27473206880473544,
+        "minimum_three_second_factor": 0.24209078830632455
+      },
+      "Drone2": {
+        "window_wall_s": 29.70229909999989,
+        "sim_elapsed_s": 8.16017408,
+        "real_time_factor": 0.27473206880473544,
+        "minimum_three_second_factor": 0.24209078830632455
+      },
+      "Drone3": {
+        "window_wall_s": 29.70229909999989,
+        "sim_elapsed_s": 8.16017408,
+        "real_time_factor": 0.27473206880473544,
+        "minimum_three_second_factor": 0.24209078830632455
+      },
+      "Drone4": {
+        "window_wall_s": 29.70229909999989,
+        "sim_elapsed_s": 8.16017408,
+        "real_time_factor": 0.27473206880473544,
+        "minimum_three_second_factor": 0.24209078830632455
+      },
+      "Drone5": {
+        "window_wall_s": 29.70229909999989,
+        "sim_elapsed_s": 8.16017408,
+        "real_time_factor": 0.27473206880473544,
+        "minimum_three_second_factor": 0.24209078830632455
+      }
+    },
+    "five_load_c10_20261204_132132_live": {
+      "Drone1": {
+        "window_wall_s": 29.75791479999998,
+        "sim_elapsed_s": 8.67018496,
+        "real_time_factor": 0.2913572748047523,
+        "minimum_three_second_factor": 0.18985175889928624
+      },
+      "Drone2": {
+        "window_wall_s": 29.75791479999998,
+        "sim_elapsed_s": 8.67018496,
+        "real_time_factor": 0.2913572748047523,
+        "minimum_three_second_factor": 0.19076891715483832
+      },
+      "Drone3": {
+        "window_wall_s": 29.75791479999998,
+        "sim_elapsed_s": 8.67018496,
+        "real_time_factor": 0.2913572748047523,
+        "minimum_three_second_factor": 0.19076891715483832
+      },
+      "Drone4": {
+        "window_wall_s": 29.75791479999998,
+        "sim_elapsed_s": 8.67018496,
+        "real_time_factor": 0.2913572748047523,
+        "minimum_three_second_factor": 0.19168607541039043
+      },
+      "Drone5": {
+        "window_wall_s": 29.75791479999998,
+        "sim_elapsed_s": 8.67018496,
+        "real_time_factor": 0.2913572748047523,
+        "minimum_three_second_factor": 0.19168607541039043
+      }
+    },
+    "five_load_c10_20261204_134014_live": {
+      "Drone1": {
+        "window_wall_s": 29.836081499999636,
+        "sim_elapsed_s": 8.139173632,
+        "real_time_factor": 0.2727963332584441,
+        "minimum_three_second_factor": 0.21051000797988678
+      },
+      "Drone2": {
+        "window_wall_s": 29.836081499999636,
+        "sim_elapsed_s": 8.142173696,
+        "real_time_factor": 0.272896884800375,
+        "minimum_three_second_factor": 0.211493699605961
+      },
+      "Drone3": {
+        "window_wall_s": 29.836081499999636,
+        "sim_elapsed_s": 8.142173696,
+        "real_time_factor": 0.272896884800375,
+        "minimum_three_second_factor": 0.211493699605961
+      },
+      "Drone4": {
+        "window_wall_s": 29.836081499999636,
+        "sim_elapsed_s": 8.142173696,
+        "real_time_factor": 0.272896884800375,
+        "minimum_three_second_factor": 0.211493699605961
+      },
+      "Drone5": {
+        "window_wall_s": 29.836081499999636,
+        "sim_elapsed_s": 8.142173696,
+        "real_time_factor": 0.272896884800375,
+        "minimum_three_second_factor": 0.21247739123203524
+      }
+    }
+  }
+}

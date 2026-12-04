@@ -1,0 +1,11 @@
+{
+  "flight_acceptance_passed": false,
+  "source_commit": "f388ecaf1492b635d132acb0b16ece1cf12d1319",
+  "capture_utilization": 0.25,
+  "elapsed_s": 109.34116449999965,
+  "min_sampled_separation_m": 2.9997610249790756,
+  "non_ground_collisions": 0,
+  "trigger": "Drone1 raw timestamp unchanged for 0.503s over 5 polls; invalid_reason=stale",
+  "explicit_recovery_cleanup_verified": true,
+  "owned_simulator_normally_closed": true
+}

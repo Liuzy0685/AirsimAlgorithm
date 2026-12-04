@@ -1,0 +1,2 @@
+Observer ready: D:\30817\Adrone\AirsimAlgorithm-git\runs\five_load_c10_20261204_134014_task\frontend_load
+Observer stopped; frames={"mapping": 150, "telemetry": 1016}
