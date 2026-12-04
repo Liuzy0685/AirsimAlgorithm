@@ -251,9 +251,15 @@ def test_stop_immediately_after_takeoff_collects_perception_before_cleanup(tmp_p
         frame.sensor_pose['position']=dict(x=0.,y=0.,z=-1.)
         mocks[0].return_value.read.return_value=frame
         mode=AutomaticMode(session,params=AutomaticModeParams(max_flight_duration_s=2.))
-        with patch.object(session,'takeoff_and_climb'):
-            result=mode.run()
+        try:
+            with patch.object(session,'takeoff_and_climb'):
+                result=mode.run()
+        finally:
+            # Production closes this worker after the lifecycle handoff;
+            # this test uses a MagicMock bridge instead of that callback.
+            mode.close_cleanup_perception()
     assert result.termination_reason=='coordinated_stop'
+    assert mode._perception_worker._thread is None
     bridge.update_lidar.assert_called_once()
 
 

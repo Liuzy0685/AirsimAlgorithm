@@ -25,7 +25,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class OperatorProfile:
     def __init__(self, settings_json, swarm_config, formation_config, map_manifest,
-                 *, blocks_project=None, allow_flight=False, engine_log=None):
+                 *, blocks_project=None, allow_flight=False, engine_log=None, mission_mode='formation'):
+        require(mission_mode in ('formation','independent_goals'),
+                'unsupported_profile','Unknown mission mode')
+        self.mission_mode=mission_mode
         self.settings_path = Path(settings_json).resolve()
         self.swarm_path = Path(swarm_config).resolve()
         self.formation_path = Path(formation_config).resolve()
@@ -36,8 +39,11 @@ class OperatorProfile:
                 'unsupported_profile','Operator v1 uses the local AirSim SDK endpoint on port41451')
         self.swarm, self.service = load_config(swarm_config)
         self.swarm = copy.deepcopy(self.swarm)
-        require(not self.swarm.get('navigation', {}).get('independent_goals', False),
+        independent=self.swarm.get('navigation', {}).get('independent_goals', False)
+        require(mission_mode=='independent_goals' or not independent,
                 'unsupported_profile', 'Operator formation tasks cannot use independent-goal profiles')
+        require(mission_mode!='independent_goals' or independent is True,
+                'unsupported_profile','Independent mode requires navigation.independent_goals=true')
         self.formation = load_formation_config(formation_config)
         self.map = OperatorMap(read_json(map_manifest))
         self.blocks_project = Path(blocks_project).resolve() if blocks_project else None
@@ -66,6 +72,8 @@ class OperatorProfile:
         self.safety_distance = self.swarm['coordination']['safety_distance_m']
 
     def validate_config(self, body):
+        require(self.mission_mode=='formation','unsupported_profile',
+                'Operator formation requests cannot use an independent-goal profile')
         from coordination.operator_common import identifier, number
         required = {'request_id', 'map_id', 'map_revision', 'vehicle_names', 'leader',
                     'leader_goal_ned_m', 'formation'}
@@ -211,7 +219,8 @@ class SubprocessMissionBackend:
             formation_config=str(p.formation_path),map_manifest=str(p.map_path),
             blocks_project=str(p.blocks_project) if p.blocks_project else None,
             engine_log=str(p.engine_log) if p.engine_log else None,
-            ground_reference=mission.get('_ground_reference',{}),lifecycle_histories=histories))
+            ground_reference=mission.get('_ground_reference',{}),lifecycle_histories=histories,
+            mission_mode=self.profile.mission_mode))
         with (directory/'worker.log').open('w',encoding='utf-8') as log:
             return subprocess.Popen([sys.executable,str(ROOT/'scripts/operator_recovery_runner.py'),
                 '--directory',str(directory)],cwd=ROOT,stdout=log,stderr=log,

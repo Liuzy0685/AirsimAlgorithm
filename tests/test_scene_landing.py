@@ -65,8 +65,8 @@ def landing(monkeypatch):
     from sensors.state_reader import StateReader
     from control.velocity_controller import VelocityController
     clock=[10.];pos=[0.,1.99,-2.];stamp=[100];sent=[]
-    monkeypatch.setattr(module.time,'monotonic',lambda:clock[0])
-    monkeypatch.setattr(module.time,'sleep',lambda t:clock.__setitem__(0,clock[0]+t))
+    monkeypatch.setattr(module,'time',NS(monotonic=lambda:clock[0],
+        sleep=lambda t:clock.__setitem__(0,clock[0]+t)))
     session=SharedFlightSession('fake')
     session._adapter=NS(vehicle_name='Drone1',lidar_name='LidarSensor1');session._owns_lock=True;session._startup_floor_ts=10
     collision=NS(has_collided=False,time_stamp=10)
@@ -133,8 +133,8 @@ def vector(x=0,y=0,z=0):return NS(x_val=x,y_val=y,z_val=z)
 def test_actual_landing_poll_requires_local_support_stability_and_new_event(monkeypatch,kind):
     import flight_modes.shared_flight_session as module
     clock=[10.];stamp=[100]
-    monkeypatch.setattr(module.time,'monotonic',lambda:clock[0])
-    monkeypatch.setattr(module.time,'sleep',lambda t:clock.__setitem__(0,clock[0]+t))
+    monkeypatch.setattr(module,'time',NS(monotonic=lambda:clock[0],
+        sleep=lambda t:clock.__setitem__(0,clock[0]+t)))
     session=SharedFlightSession('fake');session._scene_landing_surfaces=surfaces();session._startup_floor_ts=10
     st=NS(timestamp=100,landed_state=1,kinematics_estimated=NS(position=vector(0,4,.425),linear_velocity=vector()))
     col=NS(has_collided=False,time_stamp=11,object_name='Raised',normal=vector(0,0,-1),penetration_depth=0.)

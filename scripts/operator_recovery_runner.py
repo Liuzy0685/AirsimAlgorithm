@@ -19,7 +19,8 @@ def main():
         from coordination.operator_runtime import OperatorProfile
         profile=OperatorProfile(request['settings_json'],request['swarm_config'],request['formation_config'],
             request['map_manifest'],blocks_project=request['blocks_project'],
-            engine_log=request['engine_log'],allow_flight=True)
+            engine_log=request['engine_log'],allow_flight=True,
+            mission_mode=request.get('mission_mode','formation'))
         from adapters.airsim_client import AirSimClientAdapter
         AirSimClientAdapter._ensure_airsim_importable()
         import airsim

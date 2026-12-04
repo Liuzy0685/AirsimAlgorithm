@@ -248,9 +248,14 @@ def test_lightweight_control_loop_uses_snapshot_and_never_requests_legacy_work()
         mode._tick_global_replan=MagicMock(side_effect=AssertionError('legacy global work'))
         mode._request_local_plan=MagicMock(side_effect=AssertionError('legacy local work'))
         mode._request_map_update=MagicMock(side_effect=AssertionError('legacy map work'))
-        with patch.object(session,'takeoff_and_climb'):
-            result=mode.run()
+        try:
+            with patch.object(session,'takeoff_and_climb'):
+                result=mode.run()
+        finally:
+            # The fake bridge has no real lifecycle cleanup callback.
+            mode.close_cleanup_perception()
     assert result.termination_reason=='time_limit'
+    assert mode._perception_worker._thread is None
     assert bridge.select.call_count>0
     assert mocks[1].return_value.read.call_count==counts[0]
     mode._tick_global_replan.assert_not_called()
