@@ -1,0 +1,224 @@
+{
+  "scope": "matched_build_sequential_ground_trials_not_flight_acceptance",
+  "trials": {
+    "value_A1": {
+      "median_sim_to_wall_ratio": 0.4348046517157436,
+      "max_observed_scan_change_gap_s": 0.3344895999998698,
+      "observed_gaps_over_half_second": 0,
+      "loaded_dll_sha256": "5C0841A0BAFC4D2FFABCC3487C89A9A233E0A75E062C53C2D930377FCF0692D5",
+      "vehicles": {
+        "Drone1": {
+          "polls": 368,
+          "unique_scans": 172,
+          "sim_elapsed_s": 17.442372096,
+          "wall_elapsed_s": 39.88578849999976,
+          "sim_to_wall_ratio": 0.4373079423013062,
+          "change_gap_p95_s": 0.32744650000040565,
+          "change_gap_max_s": 0.33098210000025574,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10236.0,
+          "rpc_p95_ms": 4.999300000235962
+        },
+        "Drone2": {
+          "polls": 367,
+          "unique_scans": 171,
+          "sim_elapsed_s": 17.34036992,
+          "wall_elapsed_s": 39.890957999999955,
+          "sim_to_wall_ratio": 0.4346942462499903,
+          "change_gap_p95_s": 0.3268097999998645,
+          "change_gap_max_s": 0.330089200000657,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10293,
+          "rpc_p95_ms": 6.820900000093388
+        },
+        "Drone3": {
+          "polls": 367,
+          "unique_scans": 171,
+          "sim_elapsed_s": 17.34036992,
+          "wall_elapsed_s": 39.89495100000022,
+          "sim_to_wall_ratio": 0.4346507386360722,
+          "change_gap_p95_s": 0.32748129999981757,
+          "change_gap_max_s": 0.3344895999998698,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10147,
+          "rpc_p95_ms": 6.516500000543601
+        },
+        "Drone4": {
+          "polls": 368,
+          "unique_scans": 171,
+          "sim_elapsed_s": 17.34036992,
+          "wall_elapsed_s": 39.88082890000078,
+          "sim_to_wall_ratio": 0.4348046517157436,
+          "change_gap_p95_s": 0.326850800000102,
+          "change_gap_max_s": 0.3301255000005767,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10296,
+          "rpc_p95_ms": 5.041399999754503
+        },
+        "Drone5": {
+          "polls": 367,
+          "unique_scans": 171,
+          "sim_elapsed_s": 17.34036992,
+          "wall_elapsed_s": 39.78214690000004,
+          "sim_to_wall_ratio": 0.43588321071731756,
+          "change_gap_p95_s": 0.3280032000002393,
+          "change_gap_max_s": 0.33155899999928806,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10031,
+          "rpc_p95_ms": 6.727399999363115
+        }
+      }
+    },
+    "reference_B1": {
+      "median_sim_to_wall_ratio": 0.35025060761068394,
+      "max_observed_scan_change_gap_s": 0.4414435999997295,
+      "observed_gaps_over_half_second": 0,
+      "loaded_dll_sha256": "FD78ECA11E92982F4F2503AD45EF121121651A2CC4702284D8D42443DF305C92",
+      "vehicles": {
+        "Drone1": {
+          "polls": 367,
+          "unique_scans": 138,
+          "sim_elapsed_s": 13.974298112,
+          "wall_elapsed_s": 39.673954400000184,
+          "sim_to_wall_ratio": 0.35222851675203654,
+          "change_gap_p95_s": 0.4298774000008052,
+          "change_gap_max_s": 0.440006099999664,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10235.0,
+          "rpc_p95_ms": 9.723099999973783
+        },
+        "Drone2": {
+          "polls": 367,
+          "unique_scans": 138,
+          "sim_elapsed_s": 13.974298112,
+          "wall_elapsed_s": 39.900096100000155,
+          "sim_to_wall_ratio": 0.3502321918467747,
+          "change_gap_p95_s": 0.43130870000004506,
+          "change_gap_max_s": 0.44049939999968046,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10291.0,
+          "rpc_p95_ms": 9.721099999296712
+        },
+        "Drone3": {
+          "polls": 367,
+          "unique_scans": 138,
+          "sim_elapsed_s": 13.974298112,
+          "wall_elapsed_s": 39.897998200000075,
+          "sim_to_wall_ratio": 0.35025060761068394,
+          "change_gap_p95_s": 0.43201959999987594,
+          "change_gap_max_s": 0.4414435999997295,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10147.0,
+          "rpc_p95_ms": 9.659399999691232
+        },
+        "Drone4": {
+          "polls": 367,
+          "unique_scans": 138,
+          "sim_elapsed_s": 13.974298112,
+          "wall_elapsed_s": 39.90573980000045,
+          "sim_to_wall_ratio": 0.35018265998917386,
+          "change_gap_p95_s": 0.43133729999954085,
+          "change_gap_max_s": 0.43900399999984074,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10296.0,
+          "rpc_p95_ms": 7.199599999694328
+        },
+        "Drone5": {
+          "polls": 367,
+          "unique_scans": 138,
+          "sim_elapsed_s": 13.974298112,
+          "wall_elapsed_s": 39.791250299999774,
+          "sim_to_wall_ratio": 0.3511902241483495,
+          "change_gap_p95_s": 0.43248640000001615,
+          "change_gap_max_s": 0.4361368999998376,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10030.0,
+          "rpc_p95_ms": 7.1027999993020785
+        }
+      }
+    },
+    "value_A2": {
+      "median_sim_to_wall_ratio": 0.3789773813771945,
+      "max_observed_scan_change_gap_s": 0.3356341999997312,
+      "observed_gaps_over_half_second": 0,
+      "loaded_dll_sha256": "5C0841A0BAFC4D2FFABCC3487C89A9A233E0A75E062C53C2D930377FCF0692D5",
+      "vehicles": {
+        "Drone1": {
+          "polls": 368,
+          "unique_scans": 149,
+          "sim_elapsed_s": 15.096322048,
+          "wall_elapsed_s": 39.844228799999655,
+          "sim_to_wall_ratio": 0.3788835297522468,
+          "change_gap_p95_s": 0.33026389999940875,
+          "change_gap_max_s": 0.3332437999997637,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10236,
+          "rpc_p95_ms": 10.803999999552616
+        },
+        "Drone2": {
+          "polls": 368,
+          "unique_scans": 149,
+          "sim_elapsed_s": 15.096322048,
+          "wall_elapsed_s": 39.83436159999928,
+          "sim_to_wall_ratio": 0.3789773813771945,
+          "change_gap_p95_s": 0.33172970000032365,
+          "change_gap_max_s": 0.3355023000003712,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10293,
+          "rpc_p95_ms": 10.7412999996086
+        },
+        "Drone3": {
+          "polls": 368,
+          "unique_scans": 149,
+          "sim_elapsed_s": 15.096322048,
+          "wall_elapsed_s": 39.84022349999941,
+          "sim_to_wall_ratio": 0.3789216204572804,
+          "change_gap_p95_s": 0.330531599999631,
+          "change_gap_max_s": 0.33535759999995207,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10147,
+          "rpc_p95_ms": 10.841700000128185
+        },
+        "Drone4": {
+          "polls": 368,
+          "unique_scans": 149,
+          "sim_elapsed_s": 15.096322048,
+          "wall_elapsed_s": 39.83283069999925,
+          "sim_to_wall_ratio": 0.3789919466607299,
+          "change_gap_p95_s": 0.3306511999999202,
+          "change_gap_max_s": 0.33422020000034536,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10297,
+          "rpc_p95_ms": 10.721900000135065
+        },
+        "Drone5": {
+          "polls": 368,
+          "unique_scans": 149,
+          "sim_elapsed_s": 15.096322048,
+          "wall_elapsed_s": 39.71471659999952,
+          "sim_to_wall_ratio": 0.3801190928805515,
+          "change_gap_p95_s": 0.33092190000024857,
+          "change_gap_max_s": 0.3356341999997312,
+          "observed_gaps_over_half_second": 0,
+          "new_scan_point_count_median": 10031,
+          "rpc_p95_ms": 10.59259999965434
+        }
+      }
+    }
+  },
+  "reference_relative_to_mean_baseline": -0.13920289864476898,
+  "matched_native_source_file_count": 1275,
+  "native_source_differences": [
+    "Plugins/AirSim/Source/UnrealSensors/UnrealLidarSensor.cpp",
+    "Plugins/AirSim/Source/UnrealSensors/UnrealLidarSensor.h"
+  ],
+  "default_plugin_changed": false,
+  "settings_changed": false,
+  "flight_accepted": false,
+  "limitations": [
+    "One A/B/A ground sequence; no randomized repeats or thermal isolation",
+    "Observed scan update gaps include observer scheduling; not a direct native execution-time profile",
+    "No A/B flight controllers, mapping subscribers, additional camera requests or browser rendering",
+    "No clearance, collision, raw reader or gateway deadline changes"
+  ]
+}
