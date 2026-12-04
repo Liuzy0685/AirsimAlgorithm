@@ -200,6 +200,8 @@ def test_trail_uses_leader_history_through_corner_and_stages_missing_history():
     # expired, followers recover their requested nominal shape.
     goals=update(4.,4.,10_000_000_000,[],9.,at_goal=True)
     assert nav.trailing
+    for now in (9.7,10.4):
+        update(4.,4.,int((1.+now)*1e9),[],now,at_goal=True)
     goals=update(4.,4.,12_000_000_000,[],11.1,at_goal=True)
     assert not nav.trailing and goals['Drone2']==(4.,7.,-2.)
 
@@ -231,6 +233,8 @@ def test_B_passage_reports_yield_timeout_and_stable_exit_from_fresh_A_feedback()
     assert nav.passage_reason=='blocked_timeout:Drone2'
     update(8.2,False)
     assert nav.passage_phase=='EXITING' and nav.trailing
+    for now in (8.8,9.4,10.0):
+        update(now,False)
     update(10.3,False)
     assert nav.passage_phase=='CLEAR' and not nav.trailing
     assert nav.passage_reason==''
@@ -334,3 +338,65 @@ def test_finer_feedback_does_not_erase_quantization_uncertainty_of_remembered_co
         nav.ingest(dict(vehicle_name=name,task_id='mission',navigation=fine),received_at=.2)
     goals=nav.targets(snap,{'Drone2':(0.,3.,-2.)},leader='Drone1',now=.3)
     assert goals is not None and goals['Drone2']!=(0.,3.,-2.)
+
+
+@pytest.mark.parametrize('interruption',['expired_feedback','receive_gap','sim_time_mismatch'])
+def test_passage_exit_requires_two_seconds_of_fresh_clear_feedback(interruption):
+    snap=snapshot(2,positions={2:(0.,3.,-2.)})
+    nav=FormationNavigation(NavigationConfig(enabled=True,adaptive_slots=True),
+        task_id='mission',vehicle_names=config().vehicle_names,safety_distance_m=2.)
+    nominal={'Drone2':(0.,3.,-2.)}
+    def update(now,blocked=False):
+        stamp=int((1.+now)*1e9)
+        for name in nav.names:
+            snap.states[name].timestamp=stamp
+            report=feedback(observation_id=stamp)
+            if name=='Drone2':report['path_available']=not blocked
+            assert nav.ingest(dict(vehicle_name=name,task_id='mission',navigation=report),received_at=now)
+        return nav.targets(snap,nominal,leader='Drone1',now=now+.01)
+    update(0.,True)
+    update(.1)
+    assert nav.passage_phase=='EXITING' and nav.trailing
+    restart=3.
+    if interruption=='expired_feedback':
+        assert nav.targets(snap,nominal,leader='Drone1',now=2.) is None
+        assert nav.passage_phase=='HOLDING'
+    elif interruption=='sim_time_mismatch':
+        for state in snap.states.values():state.timestamp=10_000_000_000
+        assert nav.targets(snap,nominal,leader='Drone1',now=.2) is None
+        restart=.3
+    update(restart)
+    assert nav.passage_phase=='EXITING' and nav.trailing
+    assert nav.clear_since==pytest.approx(restart+.01)
+    for offset in (.5,1.,1.5):
+        update(restart+offset)
+        assert nav.trailing
+    update(restart+2.1)
+    assert nav.passage_phase=='CLEAR' and not nav.trailing
+
+
+def test_B_logs_holding_before_skipping_unavailable_navigation(monkeypatch,capsys):
+    import asyncio,json
+    from types import SimpleNamespace as NS
+    from scripts import formation_service
+    from test_swarm_wiring import fixture
+    from coordination.wire import parse_envelope
+    from formation.controller import FormationController
+    _,names,publisher,_,_=fixture()
+    stopped=[False]
+    class Connection:
+        async def receive(self):
+            stopped[0]=True
+            return parse_envelope(json.dumps(publisher.latest_envelope))
+        async def send_frame(self,*args):pass
+        async def send(self,*args):pytest.fail('Missing navigation must not send new commands')
+        async def close(self):pass
+    async def connect(*args,**kwargs):return Connection()
+    monkeypatch.setattr(formation_service.SwarmConnection,'connect',connect)
+    planner=FormationController(config(),task_id='mission')
+    nav=FormationNavigation(NavigationConfig(enabled=True,adaptive_slots=True),
+        task_id='mission',vehicle_names=names,safety_distance_m=2.)
+    gate=NS(reset=lambda:None,state_for_snapshot=lambda **kw:'NORMAL')
+    asyncio.run(formation_service._run_swarm_loop(NS(url='unused',heartbeat_s=100.),
+        None,planner,'b',gate,nav,None,lambda:stopped[0]))
+    assert 'formation_passage phase=HOLDING reason=navigation_feedback_unavailable' in capsys.readouterr().out

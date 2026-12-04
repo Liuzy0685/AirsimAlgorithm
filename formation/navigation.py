@@ -110,6 +110,7 @@ class FormationNavigation:
         if previous is not None and nav['observation_id']<=previous[0]['observation_id']:return False
         if previous is not None and received_at-previous[1]>=self.cfg.feedback_max_age_s:
             self.blocked_since.pop(name,None)
+            self.clear_since=None
         self.feedback[name]=(nav,received_at)
         reason=payload.get('reason','')
         self.status_reasons[name]=reason[:128] if isinstance(reason,str) else ''
@@ -131,6 +132,7 @@ class FormationNavigation:
         if (set(self.feedback)!=self.names or
                 any(not 0<=now-at<self.cfg.feedback_max_age_s for _,at in self.feedback.values())):
             self.blocked_since.clear()
+            self.clear_since=None
             self.passage_phase='HOLDING'
             self.passage_reason='navigation_feedback_unavailable'
             return None
@@ -138,6 +140,7 @@ class FormationNavigation:
         if any(abs(nav['observation_id']-sim_time)>int(self.cfg.feedback_max_age_s*1e9)
                for nav,_ in self.feedback.values()):
             self.blocked_since.clear()
+            self.clear_since=None
             self.passage_phase='HOLDING'
             self.passage_reason='navigation_feedback_unavailable'
             return None
