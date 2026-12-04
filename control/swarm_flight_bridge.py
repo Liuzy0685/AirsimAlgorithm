@@ -840,13 +840,36 @@ class SwarmFlightBridge:
                 or abs(frame.raw_timestamp_ns-max(s.timestamp for s in snap.states.values()))>
                    int(self.cfg.snapshot_max_age_s*1e9)):
             return False
-        self.update_lidar(frame)
+        self.update_lidar(frame, navigation=False)
         return True
 
     def prepare_cleanup(self):
-        if (self._unverified_emergency or self.link.snapshot() is None
-                or (self.mode is not None and (self.points is None
-                    or time.monotonic() - self.points_at > self.cfg.snapshot_max_age_s))):
+        # Refresh from an actual new scan, never by renewing an old timestamp.
+        refreshed = False
+        refresh_error = None
+        if not self._unverified_emergency:
+            worker = getattr(self.mode, '_perception_worker', None)
+            if worker is not None:
+                try:
+                    latest = worker.get_latest_snapshot()
+                    if latest is not None:
+                        refreshed = self.cache_cleanup_lidar(latest.lf)
+                except Exception as exc:
+                    refresh_error = type(exc).__name__
+        snap = self.link.snapshot()
+        age = time.monotonic() - self.points_at if self.points is not None else None
+        reason = ('unverified_emergency' if self._unverified_emergency else
+                  'authoritative_snapshot_unavailable' if snap is None else
+                  'lidar_unavailable_at_cleanup' if self.mode is not None and self.points is None else
+                  'lidar_stale_at_cleanup' if self.mode is not None and not 0 <= age <= self.cfg.snapshot_max_age_s else
+                  'ready')
+        self.cleanup_diagnostic = dict(reason=reason, lidar_age_s=age if age is not None and math.isfinite(age) else None,
+            limit_s=self.cfg.snapshot_max_age_s, refresh_attempt_accepted=refreshed,
+            refresh_error=refresh_error, state_available=snap is not None,
+            state_age_s=time.monotonic()-snap.timestamp if snap is not None else None)
+        logging.getLogger('swarm_cleanup').info('cleanup_readiness vehicle=%s diagnostic=%s',
+            self.name, json.dumps(self.cleanup_diagnostic, allow_nan=False))
+        if reason != 'ready':
             from flight_modes.shared_flight_session import SessionPhase
             self.session.state.phase = SessionPhase.MANUAL_INTERVENTION_REQUIRED
             self.link.report("EMERGENCY", "no_verified_cleanup_action_manual_intervention_required")
@@ -857,6 +880,12 @@ class SwarmFlightBridge:
         self.proxy.final_motion_guard = None
 
     def close(self):
+        finish = getattr(self.mode, 'close_cleanup_perception', None)
+        if callable(finish):
+            try:
+                finish()
+            except Exception as exc:
+                logging.getLogger('swarm_cleanup').warning('cleanup_perception_close_error: %s', type(exc).__name__)
         if self.startup_barrier is not None:
             if self._initial_acquire_checked:self.startup_barrier.released=True
             self.startup_barrier.abort()

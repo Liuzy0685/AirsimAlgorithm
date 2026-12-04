@@ -1,0 +1,23 @@
+{
+  "scope": "explicit_developer_basic_formation_task",
+  "leader_goal_ned_m": [
+    10.5,
+    -6.0,
+    -2.0
+  ],
+  "reason": "Canonical endpoint is inside a known solid cube; this is a separately declared 10m advance task, not acceptance of that endpoint",
+  "settings_unchanged": true,
+  "formation_yaml_unchanged": true,
+  "canonical_swarm_unchanged": true,
+  "changes": {
+    "generated_swarm.drones.goal_x_goal_y": "World NED goal converted by the same spawn-offset rule as the operator task API"
+  },
+  "flight_authorized": false,
+  "runtime_checks_pending": true,
+  "base_config_hashes": {
+    "configs\\acceptance\\settings_5.json": "3eb0ba11c2475d3a653bb8033fab56938dd7bcfdc049654a3cfdba70d4a63453",
+    "configs\\acceptance\\swarm_5_navigation.yaml": "9e0994acfe68036ed0a9d5438d5886247d1be798333391d5d2ff73e0219e4c07",
+    "configs\\acceptance\\formation_5.yaml": "76bb08093e3e010eb3edd13c7c900fb8876338ff2ae4fe8fab1fc6c88a516a45",
+    "configs\\operator\\flying_example.json": "659603167339d6900fd9f1598182ebd700d67239e32873ffd0e5d8414a1f6c01"
+  }
+}

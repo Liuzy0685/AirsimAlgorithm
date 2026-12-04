@@ -7501,20 +7501,7 @@ class AutomaticMode:
                     "mapping_worker  state=stopped  updates=%d",
                     self._mapping_worker.update_count,
                 )
-            if self._perception_worker is not None:
-                self._perception_worker.shutdown()
-                if (self._swarm_bridge is not None and term in
-                        {"mission_complete","time_limit","coordinated_stop","ctrl_c"}):
-                    _cleanup_perception=self._perception_worker.get_latest_snapshot()
-                    if _cleanup_perception is not None:
-                        self._swarm_bridge.cache_cleanup_lidar(_cleanup_perception.lf)
-                logger.info(
-                    "perception_worker  state=stopped  polls=%d  errors=%d computed=%s reused=%s",
-                    self._perception_worker.poll_count,
-                    self._perception_worker.error_count,
-                    getattr(self._perception_worker,'perception_compute_count','unavailable'),
-                    getattr(self._perception_worker,'perception_reuse_count','unavailable'),
-                )
+            self._finish_perception_control_phase(term)
             logger.info("last_velocity_future_wait_started")
             if self._last_velocity_future is not None:
                 try:
@@ -7698,6 +7685,26 @@ class AutomaticMode:
             rk["success"] = (rk["termination_reason"] == "mission_complete")
 
         return AutomaticFlightResult(**rk)
+
+    def _finish_perception_control_phase(self, term):
+        worker = self._perception_worker
+        if worker is None:
+            return
+        defer = (self._swarm_bridge is not None and term in
+                 {"mission_complete", "time_limit", "coordinated_stop", "ctrl_c"})
+        if not defer:
+            worker.shutdown()
+        logger.info("perception_worker  state=%s  polls=%d  errors=%d computed=%s reused=%s",
+                    "running_for_cleanup" if defer else "stopped", worker.poll_count,
+                    worker.error_count, getattr(worker, "perception_compute_count", "unavailable"),
+                    getattr(worker, "perception_reuse_count", "unavailable"))
+
+    def close_cleanup_perception(self):
+        # Keep real scans advancing across final velocity waits / trace draining.
+        worker = self._perception_worker
+        if worker is not None:
+            worker.shutdown()
+            logger.info("perception_worker  state=stopped_after_cleanup")
 
     def stop(self) -> None:
         self._running = False

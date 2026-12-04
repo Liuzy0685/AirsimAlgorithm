@@ -1,0 +1,172 @@
+{
+  "valid": true,
+  "scope": "readonly_runtime_ground_preflight",
+  "states": {
+    "Drone1": {
+      "position_ned_m": [
+        0.5,
+        -6.0,
+        0.6792951822280884
+      ],
+      "velocity_ned_mps": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw_rad": 0.0,
+      "sim_timestamp_ns": 1796307525668599552,
+      "landed_state": 0,
+      "reference_kind": "airsim_ground_preflight_v1",
+      "reference_vehicle": "Drone1",
+      "reference_profile_sha256": "5304419e28f5308a4e3a772b7a886157d951ce0d1c0405b0db2136992f9368ff",
+      "reference_simulator_identity": {
+        "port": 41451,
+        "pid": 15696,
+        "process_start_filetime": 134407811122384259
+      },
+      "collision_timestamp_ns": 1796307520490489088,
+      "collision_has_collided": false,
+      "collision_object_name": "Ground_6",
+      "collision_normal_ned": [
+        0.0,
+        9.53642113193931e-13,
+        -1.0
+      ],
+      "collision_penetration_depth": 0.0,
+      "preflight_duplicate_reads": 0
+    },
+    "Drone2": {
+      "position_ned_m": [
+        0.5,
+        -3.0,
+        0.6792951822280884
+      ],
+      "velocity_ned_mps": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw_rad": 0.0,
+      "sim_timestamp_ns": 1796307525668599552,
+      "landed_state": 0,
+      "reference_kind": "airsim_ground_preflight_v1",
+      "reference_vehicle": "Drone2",
+      "reference_profile_sha256": "5304419e28f5308a4e3a772b7a886157d951ce0d1c0405b0db2136992f9368ff",
+      "reference_simulator_identity": {
+        "port": 41451,
+        "pid": 15696,
+        "process_start_filetime": 134407811122384259
+      },
+      "collision_timestamp_ns": 1796307520490489088,
+      "collision_has_collided": false,
+      "collision_object_name": "Ground_6",
+      "collision_normal_ned": [
+        0.0,
+        9.536422216141482e-13,
+        -1.0
+      ],
+      "collision_penetration_depth": 0.0,
+      "preflight_duplicate_reads": 0
+    },
+    "Drone3": {
+      "position_ned_m": [
+        0.5,
+        -9.0,
+        0.6792951822280884
+      ],
+      "velocity_ned_mps": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw_rad": 0.0,
+      "sim_timestamp_ns": 1796307525668599552,
+      "landed_state": 0,
+      "reference_kind": "airsim_ground_preflight_v1",
+      "reference_vehicle": "Drone3",
+      "reference_profile_sha256": "5304419e28f5308a4e3a772b7a886157d951ce0d1c0405b0db2136992f9368ff",
+      "reference_simulator_identity": {
+        "port": 41451,
+        "pid": 15696,
+        "process_start_filetime": 134407811122384259
+      },
+      "collision_timestamp_ns": 1796307520490489088,
+      "collision_has_collided": false,
+      "collision_object_name": "Ground_6",
+      "collision_normal_ned": [
+        0.0,
+        9.536422216141482e-13,
+        -1.0
+      ],
+      "collision_penetration_depth": 0.0,
+      "preflight_duplicate_reads": 0
+    },
+    "Drone4": {
+      "position_ned_m": [
+        0.5,
+        0.0,
+        0.6792951822280884
+      ],
+      "velocity_ned_mps": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw_rad": 0.0,
+      "sim_timestamp_ns": 1796307525668599552,
+      "landed_state": 0,
+      "reference_kind": "airsim_ground_preflight_v1",
+      "reference_vehicle": "Drone4",
+      "reference_profile_sha256": "5304419e28f5308a4e3a772b7a886157d951ce0d1c0405b0db2136992f9368ff",
+      "reference_simulator_identity": {
+        "port": 41451,
+        "pid": 15696,
+        "process_start_filetime": 134407811122384259
+      },
+      "collision_timestamp_ns": 1796307520490489088,
+      "collision_has_collided": false,
+      "collision_object_name": "Ground_5",
+      "collision_normal_ned": [
+        -9.536424384545827e-13,
+        -1.1920131453635154e-19,
+        -1.0
+      ],
+      "collision_penetration_depth": 0.0,
+      "preflight_duplicate_reads": 0
+    },
+    "Drone5": {
+      "position_ned_m": [
+        0.5,
+        -12.0,
+        0.6792953014373779
+      ],
+      "velocity_ned_mps": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw_rad": 0.0,
+      "sim_timestamp_ns": 1796307525668599552,
+      "landed_state": 0,
+      "reference_kind": "airsim_ground_preflight_v1",
+      "reference_vehicle": "Drone5",
+      "reference_profile_sha256": "5304419e28f5308a4e3a772b7a886157d951ce0d1c0405b0db2136992f9368ff",
+      "reference_simulator_identity": {
+        "port": 41451,
+        "pid": 15696,
+        "process_start_filetime": 134407811122384259
+      },
+      "collision_timestamp_ns": 1796307520490489088,
+      "collision_has_collided": false,
+      "collision_object_name": "Ground_6",
+      "collision_normal_ned": [
+        0.0,
+        9.536422216141482e-13,
+        -1.0
+      ],
+      "collision_penetration_depth": 0.0,
+      "preflight_duplicate_reads": 0
+    }
+  },
+  "flight_started": false
+}

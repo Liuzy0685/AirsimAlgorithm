@@ -404,6 +404,7 @@ def _run_auto(args: argparse.Namespace) -> int:
             output = Path(args.result_json)
             output.parent.mkdir(parents=True, exist_ok=True)
             result_data["cleanup"] = {"phase": session.state.phase.name,
+                "readiness": getattr(bridge, "cleanup_diagnostic", None),
                 "landing_attempted": bool(session._land_command_sent),
                 "landing_confirmed": session.state.phase.name in {"LANDED","DISARMED","CONTROL_RELEASED"},
                 "control_released": session.state.phase.name == "CONTROL_RELEASED",

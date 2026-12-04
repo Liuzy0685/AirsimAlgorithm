@@ -1,6 +1,6 @@
 """End-to-end A/B contract and final AirSim write boundary, without a simulator."""
 import asyncio
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 from types import SimpleNamespace
 import time
@@ -331,3 +331,50 @@ def test_background_controller_receives_permit_and_clears_command_on_b_disconnec
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize('failure',[None,'duplicate','old_request','old_receive','invalid','emergency','state'])
+def test_cleanup_uses_new_scan_after_slow_final_wait_without_renewing_old_data(monkeypatch,failure):
+    import control.swarm_flight_bridge as module
+    bridge,raw,_=bridge_fixture()
+    now=[1001.]
+    monkeypatch.setattr(module.time,'monotonic',lambda:now[0])
+    bridge.link.clock=lambda:now[0]
+    bridge.link._snapshot=replace(bridge.link._snapshot,timestamp=now[0])
+    stamp=max(s.timestamp for s in bridge.link._snapshot.states.values())
+    bridge.points_at=1000. # The last command / diagnostic drain took >0.6s.
+    frame=SimpleNamespace(frame_valid=failure!='invalid',raw_timestamp_ns=stamp,
+        received_monotonic_seconds=1000.98,request_started_monotonic_seconds=1000.95,
+        point_cloud_sensor=np.array([[20.,20.,0.]]),
+        sensor_pose={'position':dict(x=0.,y=0.,z=0.),'orientation':dict(x=0.,y=0.,z=0.,w=1.)})
+    if failure=='duplicate':bridge._gateway_scan_id=stamp
+    if failure=='old_request':frame.request_started_monotonic_seconds=1000.
+    if failure=='old_receive':frame.received_monotonic_seconds=1000.
+    if failure=='emergency':bridge._unverified_emergency=True
+    if failure=='state':bridge.link._connected=False
+    bridge.mode._perception_worker=SimpleNamespace(get_latest_snapshot=lambda:SimpleNamespace(lf=frame))
+    bridge.prepare_cleanup()
+    assert raw.calls==[] # Preparation cannot issue a flight command.
+    if failure is None:
+        assert bridge.cleanup_diagnostic['reason']=='ready'
+        assert bridge.points_at==1000.95 # Preserve the actual RPC start time.
+        assert bridge.session.state.phase is None
+    else:
+        assert bridge.session.state.phase.name=='MANUAL_INTERVENTION_REQUIRED'
+        assert bridge.cleanup_diagnostic['reason']!='ready'
+    assert bridge.cfg.snapshot_max_age_s==.6
+
+
+@pytest.mark.parametrize('term,swarm,defer',[
+    ('coordinated_stop',True,True),('mission_complete',True,True),('ctrl_c',True,True),
+    ('time_limit',True,True),('velocity_send_error',True,False),('mission_complete',False,False)])
+def test_control_exit_keeps_only_normal_swarm_cleanup_perception_running(term,swarm,defer):
+    from flight_modes.automatic_mode import AutomaticMode
+    calls=[];mode=object.__new__(AutomaticMode)
+    mode._swarm_bridge=object() if swarm else None
+    mode._perception_worker=SimpleNamespace(shutdown=lambda:calls.append('shutdown'),poll_count=3,error_count=0)
+    mode._finish_perception_control_phase(term)
+    assert calls==([] if defer else ['shutdown'])
+    if defer:
+        mode.close_cleanup_perception()
+        assert calls==['shutdown']
