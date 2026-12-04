@@ -1,0 +1,910 @@
+{
+  "evidence_type": "retimed_recorded_geometry_transport_benchmark_not_live_flight",
+  "baseline_git_commit": "d7d287c",
+  "input_geometry_count": 24,
+  "simulated_source_request_age_ms": 100,
+  "publication_interval_ms": 500,
+  "point_geometry_exactly_equal_after_each_scan": true,
+  "geometry_timings": [
+    {
+      "scan": 0,
+      "points": 1870,
+      "baseline_ms": 3.0549000002793036,
+      "candidate_ms": 3.460300000369898
+    },
+    {
+      "scan": 1,
+      "points": 3675,
+      "baseline_ms": 7.261799999469076,
+      "candidate_ms": 4.645699998945929
+    },
+    {
+      "scan": 2,
+      "points": 4962,
+      "baseline_ms": 12.742799999614363,
+      "candidate_ms": 5.528399999093381
+    },
+    {
+      "scan": 3,
+      "points": 6094,
+      "baseline_ms": 13.96279999971739,
+      "candidate_ms": 5.6036000005406095
+    },
+    {
+      "scan": 4,
+      "points": 7097,
+      "baseline_ms": 16.528000000107568,
+      "candidate_ms": 7.035900000119
+    },
+    {
+      "scan": 5,
+      "points": 7746,
+      "baseline_ms": 18.30100000006496,
+      "candidate_ms": 7.129300000087824
+    },
+    {
+      "scan": 6,
+      "points": 8556,
+      "baseline_ms": 20.325299999967683,
+      "candidate_ms": 7.920199999716715
+    },
+    {
+      "scan": 7,
+      "points": 9255,
+      "baseline_ms": 21.71270000144432,
+      "candidate_ms": 8.441999998467509
+    },
+    {
+      "scan": 8,
+      "points": 9992,
+      "baseline_ms": 22.754499999791733,
+      "candidate_ms": 8.967600000687526
+    },
+    {
+      "scan": 9,
+      "points": 10531,
+      "baseline_ms": 25.594900000214693,
+      "candidate_ms": 10.62169999931939
+    },
+    {
+      "scan": 10,
+      "points": 11200,
+      "baseline_ms": 26.355899999543908,
+      "candidate_ms": 10.009899999204208
+    },
+    {
+      "scan": 11,
+      "points": 11839,
+      "baseline_ms": 27.617300000201794,
+      "candidate_ms": 11.027100001228973
+    },
+    {
+      "scan": 12,
+      "points": 12281,
+      "baseline_ms": 30.238100000133272,
+      "candidate_ms": 10.895299999901908
+    },
+    {
+      "scan": 13,
+      "points": 12786,
+      "baseline_ms": 33.44649999962712,
+      "candidate_ms": 14.40309999998135
+    },
+    {
+      "scan": 14,
+      "points": 13150,
+      "baseline_ms": 33.203599999978906,
+      "candidate_ms": 12.248500001078355
+    },
+    {
+      "scan": 15,
+      "points": 13611,
+      "baseline_ms": 35.15060000063386,
+      "candidate_ms": 12.178400000266265
+    },
+    {
+      "scan": 16,
+      "points": 14077,
+      "baseline_ms": 34.553500001493376,
+      "candidate_ms": 13.243100000181585
+    },
+    {
+      "scan": 17,
+      "points": 14401,
+      "baseline_ms": 36.80290000011155,
+      "candidate_ms": 13.03130000087549
+    },
+    {
+      "scan": 18,
+      "points": 14752,
+      "baseline_ms": 35.21589999945718,
+      "candidate_ms": 13.335600000573322
+    },
+    {
+      "scan": 19,
+      "points": 15088,
+      "baseline_ms": 37.39539999878616,
+      "candidate_ms": 13.783200000034412
+    },
+    {
+      "scan": 20,
+      "points": 15422,
+      "baseline_ms": 37.07899999972142,
+      "candidate_ms": 14.177600000039092
+    },
+    {
+      "scan": 21,
+      "points": 15791,
+      "baseline_ms": 41.90740000012738,
+      "candidate_ms": 14.657600000646198
+    },
+    {
+      "scan": 22,
+      "points": 15997,
+      "baseline_ms": 43.573700000706594,
+      "candidate_ms": 14.9861999998393
+    },
+    {
+      "scan": 23,
+      "points": 16361,
+      "baseline_ms": 40.51090000029944,
+      "candidate_ms": 15.226800000164076
+    }
+  ],
+  "cases": [
+    {
+      "version": "baseline",
+      "case": 0,
+      "received_after_warmup": 18,
+      "receive_age_ms": {
+        "median": 671.9632568359375,
+        "p95": 729.75146484375,
+        "maximum": 741.285400390625
+      },
+      "rows": [
+        {
+          "sequence": 4,
+          "source_age_at_receive_ms": 627.45556640625,
+          "points": 7097,
+          "timing": null
+        },
+        {
+          "sequence": 5,
+          "source_age_at_receive_ms": 643.38525390625,
+          "points": 7746,
+          "timing": null
+        },
+        {
+          "sequence": 6,
+          "source_age_at_receive_ms": 644.875,
+          "points": 8556,
+          "timing": null
+        },
+        {
+          "sequence": 8,
+          "source_age_at_receive_ms": 147.93017578125,
+          "points": 9391,
+          "timing": null
+        },
+        {
+          "sequence": 9,
+          "source_age_at_receive_ms": 659.204345703125,
+          "points": 9942,
+          "timing": null
+        },
+        {
+          "sequence": 10,
+          "source_age_at_receive_ms": 667.702880859375,
+          "points": 10615,
+          "timing": null
+        },
+        {
+          "sequence": 11,
+          "source_age_at_receive_ms": 676.2236328125,
+          "points": 11270,
+          "timing": null
+        },
+        {
+          "sequence": 12,
+          "source_age_at_receive_ms": 684.341552734375,
+          "points": 11724,
+          "timing": null
+        },
+        {
+          "sequence": 13,
+          "source_age_at_receive_ms": 692.45556640625,
+          "points": 12245,
+          "timing": null
+        },
+        {
+          "sequence": 14,
+          "source_age_at_receive_ms": 711.232666015625,
+          "points": 12627,
+          "timing": null
+        },
+        {
+          "sequence": 15,
+          "source_age_at_receive_ms": 701.7373046875,
+          "points": 13119,
+          "timing": null
+        },
+        {
+          "sequence": 16,
+          "source_age_at_receive_ms": 717.167236328125,
+          "points": 13602,
+          "timing": null
+        },
+        {
+          "sequence": 17,
+          "source_age_at_receive_ms": 726.239990234375,
+          "points": 13946,
+          "timing": null
+        },
+        {
+          "sequence": 18,
+          "source_age_at_receive_ms": 727.716064453125,
+          "points": 14316,
+          "timing": null
+        },
+        {
+          "sequence": 19,
+          "source_age_at_receive_ms": 741.285400390625,
+          "points": 14662,
+          "timing": null
+        },
+        {
+          "sequence": 21,
+          "source_age_at_receive_ms": 242.687744140625,
+          "points": 15086,
+          "timing": null
+        },
+        {
+          "sequence": 22,
+          "source_age_at_receive_ms": 251.04345703125,
+          "points": 15329,
+          "timing": null
+        },
+        {
+          "sequence": 23,
+          "source_age_at_receive_ms": 256.7705078125,
+          "points": 15705,
+          "timing": null
+        }
+      ]
+    },
+    {
+      "version": "candidate",
+      "case": 1,
+      "received_after_warmup": 20,
+      "receive_age_ms": {
+        "median": 160.448486328125,
+        "p95": 181.69697265625,
+        "maximum": 186.019287109375
+      },
+      "rows": [
+        {
+          "sequence": 4,
+          "source_age_at_receive_ms": 133.742919921875,
+          "points": 7097,
+          "timing": {
+            "map_process_ms": 6.88830000035523,
+            "spool_read_ms": 7.629799998539966,
+            "source_to_read_ms": 116.218994140625,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 16.218994140625
+          }
+        },
+        {
+          "sequence": 5,
+          "source_age_at_receive_ms": 171.876708984375,
+          "points": 7746,
+          "timing": {
+            "map_process_ms": 6.442300000344403,
+            "spool_read_ms": 7.565400001112721,
+            "source_to_read_ms": 155.38232421875,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 55.38232421875
+          }
+        },
+        {
+          "sequence": 6,
+          "source_age_at_receive_ms": 151.844482421875,
+          "points": 8556,
+          "timing": {
+            "map_process_ms": 6.834199999502744,
+            "spool_read_ms": 7.823399999324465,
+            "source_to_read_ms": 134.7255859375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 34.7255859375
+          }
+        },
+        {
+          "sequence": 7,
+          "source_age_at_receive_ms": 127.356201171875,
+          "points": 9255,
+          "timing": {
+            "map_process_ms": 6.984199999351404,
+            "spool_read_ms": 7.400200000120094,
+            "source_to_read_ms": 110.120849609375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 10.120849609375
+          }
+        },
+        {
+          "sequence": 8,
+          "source_age_at_receive_ms": 161.998291015625,
+          "points": 9992,
+          "timing": {
+            "map_process_ms": 7.997099999556667,
+            "spool_read_ms": 7.496199999877717,
+            "source_to_read_ms": 143.548583984375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 43.548583984375
+          }
+        },
+        {
+          "sequence": 9,
+          "source_age_at_receive_ms": 146.2001953125,
+          "points": 10531,
+          "timing": {
+            "map_process_ms": 9.41669999883743,
+            "spool_read_ms": 8.571800000936491,
+            "source_to_read_ms": 124.9404296875,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 24.9404296875
+          }
+        },
+        {
+          "sequence": 10,
+          "source_age_at_receive_ms": 180.359375,
+          "points": 11200,
+          "timing": {
+            "map_process_ms": 10.612899999614456,
+            "spool_read_ms": 8.309099999678438,
+            "source_to_read_ms": 158.316650390625,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 58.316650390625
+          }
+        },
+        {
+          "sequence": 11,
+          "source_age_at_receive_ms": 164.275390625,
+          "points": 11839,
+          "timing": {
+            "map_process_ms": 9.812400001464994,
+            "spool_read_ms": 8.091199999398668,
+            "source_to_read_ms": 143.048583984375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 43.048583984375
+          }
+        },
+        {
+          "sequence": 12,
+          "source_age_at_receive_ms": 138.014892578125,
+          "points": 12281,
+          "timing": {
+            "map_process_ms": 9.911299999657786,
+            "spool_read_ms": 7.384700000329758,
+            "source_to_read_ms": 117.18505859375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 17.18505859375
+          }
+        },
+        {
+          "sequence": 13,
+          "source_age_at_receive_ms": 176.590087890625,
+          "points": 12786,
+          "timing": {
+            "map_process_ms": 10.527500000534928,
+            "spool_read_ms": 7.800999999744818,
+            "source_to_read_ms": 154.810302734375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 54.810302734375
+          }
+        },
+        {
+          "sequence": 14,
+          "source_age_at_receive_ms": 173.894287109375,
+          "points": 13150,
+          "timing": {
+            "map_process_ms": 11.080000000220025,
+            "spool_read_ms": 7.701700000325218,
+            "source_to_read_ms": 151.2294921875,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 51.2294921875
+          }
+        },
+        {
+          "sequence": 15,
+          "source_age_at_receive_ms": 152.95068359375,
+          "points": 13611,
+          "timing": {
+            "map_process_ms": 15.47740000023623,
+            "spool_read_ms": 8.254599999418133,
+            "source_to_read_ms": 124.5185546875,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 24.5185546875
+          }
+        },
+        {
+          "sequence": 16,
+          "source_age_at_receive_ms": 147.132080078125,
+          "points": 14077,
+          "timing": {
+            "map_process_ms": 12.697699999989709,
+            "spool_read_ms": 7.9894000009517185,
+            "source_to_read_ms": 122.18896484375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 22.18896484375
+          }
+        },
+        {
+          "sequence": 17,
+          "source_age_at_receive_ms": 175.651123046875,
+          "points": 14401,
+          "timing": {
+            "map_process_ms": 11.643499999991036,
+            "spool_read_ms": 8.223599999837461,
+            "source_to_read_ms": 151.607421875,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 51.607421875
+          }
+        },
+        {
+          "sequence": 18,
+          "source_age_at_receive_ms": 158.898681640625,
+          "points": 14752,
+          "timing": {
+            "map_process_ms": 12.431799999831128,
+            "spool_read_ms": 7.782099999531056,
+            "source_to_read_ms": 134.24072265625,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 34.24072265625
+          }
+        },
+        {
+          "sequence": 19,
+          "source_age_at_receive_ms": 151.588623046875,
+          "points": 15088,
+          "timing": {
+            "map_process_ms": 12.934099999256432,
+            "spool_read_ms": 8.033399999476387,
+            "source_to_read_ms": 125.579833984375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 25.579833984375
+          }
+        },
+        {
+          "sequence": 20,
+          "source_age_at_receive_ms": 141.4052734375,
+          "points": 15422,
+          "timing": {
+            "map_process_ms": 12.749699999403674,
+            "spool_read_ms": 8.39810000070429,
+            "source_to_read_ms": 115.920166015625,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 15.920166015625
+          }
+        },
+        {
+          "sequence": 21,
+          "source_age_at_receive_ms": 186.019287109375,
+          "points": 15791,
+          "timing": {
+            "map_process_ms": 13.630500001454493,
+            "spool_read_ms": 7.82930000059423,
+            "source_to_read_ms": 159.513916015625,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 59.513916015625
+          }
+        },
+        {
+          "sequence": 22,
+          "source_age_at_receive_ms": 181.469482421875,
+          "points": 15997,
+          "timing": {
+            "map_process_ms": 14.628599999923608,
+            "spool_read_ms": 9.052499999597785,
+            "source_to_read_ms": 152.391845703125,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 52.391845703125
+          }
+        },
+        {
+          "sequence": 23,
+          "source_age_at_receive_ms": 166.059326171875,
+          "points": 16361,
+          "timing": {
+            "map_process_ms": 16.293900000164285,
+            "spool_read_ms": 8.201300001019263,
+            "source_to_read_ms": 136.517578125,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 36.517578125
+          }
+        }
+      ]
+    },
+    {
+      "version": "candidate",
+      "case": 2,
+      "received_after_warmup": 20,
+      "receive_age_ms": {
+        "median": 155.2381591796875,
+        "p95": 185.9388671875,
+        "maximum": 192.71875
+      },
+      "rows": [
+        {
+          "sequence": 4,
+          "source_age_at_receive_ms": 142.91845703125,
+          "points": 7097,
+          "timing": {
+            "map_process_ms": 6.621900000027381,
+            "spool_read_ms": 7.340400001339731,
+            "source_to_read_ms": 126.265625,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 26.265625
+          }
+        },
+        {
+          "sequence": 5,
+          "source_age_at_receive_ms": 175.066162109375,
+          "points": 7746,
+          "timing": {
+            "map_process_ms": 6.445099999837112,
+            "spool_read_ms": 7.474300000467338,
+            "source_to_read_ms": 158.519775390625,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 58.519775390625
+          }
+        },
+        {
+          "sequence": 6,
+          "source_age_at_receive_ms": 151.71533203125,
+          "points": 8556,
+          "timing": {
+            "map_process_ms": 6.629800000155228,
+            "spool_read_ms": 7.588500000565546,
+            "source_to_read_ms": 134.6494140625,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 34.6494140625
+          }
+        },
+        {
+          "sequence": 7,
+          "source_age_at_receive_ms": 143.82861328125,
+          "points": 9255,
+          "timing": {
+            "map_process_ms": 7.073600001604063,
+            "spool_read_ms": 7.731800000328803,
+            "source_to_read_ms": 126.26904296875,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 26.26904296875
+          }
+        },
+        {
+          "sequence": 8,
+          "source_age_at_receive_ms": 127.630126953125,
+          "points": 9992,
+          "timing": {
+            "map_process_ms": 7.8365999997913605,
+            "spool_read_ms": 7.368599999608705,
+            "source_to_read_ms": 109.30029296875,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 9.30029296875
+          }
+        },
+        {
+          "sequence": 9,
+          "source_age_at_receive_ms": 153.810791015625,
+          "points": 10531,
+          "timing": {
+            "map_process_ms": 8.043100000577397,
+            "spool_read_ms": 7.967100000314531,
+            "source_to_read_ms": 134.8701171875,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 34.8701171875
+          }
+        },
+        {
+          "sequence": 10,
+          "source_age_at_receive_ms": 147.197265625,
+          "points": 11200,
+          "timing": {
+            "map_process_ms": 9.739600000102655,
+            "spool_read_ms": 8.01099999989674,
+            "source_to_read_ms": 126.092529296875,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 26.092529296875
+          }
+        },
+        {
+          "sequence": 11,
+          "source_age_at_receive_ms": 181.7646484375,
+          "points": 11839,
+          "timing": {
+            "map_process_ms": 9.57869999911054,
+            "spool_read_ms": 8.067399998253677,
+            "source_to_read_ms": 160.458251953125,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 60.458251953125
+          }
+        },
+        {
+          "sequence": 12,
+          "source_age_at_receive_ms": 170.1279296875,
+          "points": 12281,
+          "timing": {
+            "map_process_ms": 11.73660000131349,
+            "spool_read_ms": 8.516800000506919,
+            "source_to_read_ms": 145.534423828125,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 45.534423828125
+          }
+        },
+        {
+          "sequence": 13,
+          "source_age_at_receive_ms": 156.66552734375,
+          "points": 12786,
+          "timing": {
+            "map_process_ms": 10.524400000576861,
+            "spool_read_ms": 7.97450000027311,
+            "source_to_read_ms": 134.658935546875,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 34.658935546875
+          }
+        },
+        {
+          "sequence": 14,
+          "source_age_at_receive_ms": 149.492431640625,
+          "points": 13150,
+          "timing": {
+            "map_process_ms": 11.017099999662605,
+            "spool_read_ms": 8.190299999114359,
+            "source_to_read_ms": 126.73193359375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 26.73193359375
+          }
+        },
+        {
+          "sequence": 15,
+          "source_age_at_receive_ms": 132.020263671875,
+          "points": 13611,
+          "timing": {
+            "map_process_ms": 11.050500001147157,
+            "spool_read_ms": 7.754199999908451,
+            "source_to_read_ms": 109.4453125,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 9.4453125
+          }
+        },
+        {
+          "sequence": 16,
+          "source_age_at_receive_ms": 168.005859375,
+          "points": 14077,
+          "timing": {
+            "map_process_ms": 12.313200000789948,
+            "spool_read_ms": 8.0521999989287,
+            "source_to_read_ms": 143.029052734375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 43.029052734375
+          }
+        },
+        {
+          "sequence": 17,
+          "source_age_at_receive_ms": 168.567138671875,
+          "points": 14401,
+          "timing": {
+            "map_process_ms": 12.686300000495976,
+            "spool_read_ms": 8.152599999448285,
+            "source_to_read_ms": 143.093017578125,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 43.093017578125
+          }
+        },
+        {
+          "sequence": 18,
+          "source_age_at_receive_ms": 150.60888671875,
+          "points": 14752,
+          "timing": {
+            "map_process_ms": 12.137099998653866,
+            "spool_read_ms": 7.943399999930989,
+            "source_to_read_ms": 126.112060546875,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 26.112060546875
+          }
+        },
+        {
+          "sequence": 19,
+          "source_age_at_receive_ms": 192.71875,
+          "points": 15088,
+          "timing": {
+            "map_process_ms": 12.667099999816855,
+            "spool_read_ms": 7.990899999640533,
+            "source_to_read_ms": 167.216552734375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 67.216552734375
+          }
+        },
+        {
+          "sequence": 20,
+          "source_age_at_receive_ms": 144.1083984375,
+          "points": 15422,
+          "timing": {
+            "map_process_ms": 12.627099999008351,
+            "spool_read_ms": 7.920999998532352,
+            "source_to_read_ms": 118.89208984375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 18.89208984375
+          }
+        },
+        {
+          "sequence": 21,
+          "source_age_at_receive_ms": 185.58203125,
+          "points": 15791,
+          "timing": {
+            "map_process_ms": 13.502899999366491,
+            "spool_read_ms": 7.813199999873177,
+            "source_to_read_ms": 159.541015625,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 59.541015625
+          }
+        },
+        {
+          "sequence": 22,
+          "source_age_at_receive_ms": 177.3583984375,
+          "points": 15997,
+          "timing": {
+            "map_process_ms": 13.78850000037346,
+            "spool_read_ms": 7.7835000010963995,
+            "source_to_read_ms": 150.4375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 50.4375
+          }
+        },
+        {
+          "sequence": 23,
+          "source_age_at_receive_ms": 179.67724609375,
+          "points": 16361,
+          "timing": {
+            "map_process_ms": 14.702799999213312,
+            "spool_read_ms": 8.36669999989681,
+            "source_to_read_ms": 151.142333984375,
+            "export_queue_ms": 0,
+            "publish_to_read_ms": 51.142333984375
+          }
+        }
+      ]
+    },
+    {
+      "version": "baseline",
+      "case": 3,
+      "received_after_warmup": 18,
+      "receive_age_ms": {
+        "median": 696.1973876953125,
+        "p95": 746.5387573242188,
+        "maximum": 761.14501953125
+      },
+      "rows": [
+        {
+          "sequence": 4,
+          "source_age_at_receive_ms": 643.244140625,
+          "points": 7097,
+          "timing": null
+        },
+        {
+          "sequence": 5,
+          "source_age_at_receive_ms": 651.45703125,
+          "points": 7746,
+          "timing": null
+        },
+        {
+          "sequence": 6,
+          "source_age_at_receive_ms": 659.704833984375,
+          "points": 8556,
+          "timing": null
+        },
+        {
+          "sequence": 7,
+          "source_age_at_receive_ms": 667.148193359375,
+          "points": 9255,
+          "timing": null
+        },
+        {
+          "sequence": 9,
+          "source_age_at_receive_ms": 173.8203125,
+          "points": 10015,
+          "timing": null
+        },
+        {
+          "sequence": 10,
+          "source_age_at_receive_ms": 684.876708984375,
+          "points": 10704,
+          "timing": null
+        },
+        {
+          "sequence": 11,
+          "source_age_at_receive_ms": 692.017578125,
+          "points": 11348,
+          "timing": null
+        },
+        {
+          "sequence": 12,
+          "source_age_at_receive_ms": 700.377197265625,
+          "points": 11806,
+          "timing": null
+        },
+        {
+          "sequence": 13,
+          "source_age_at_receive_ms": 710.06884765625,
+          "points": 12324,
+          "timing": null
+        },
+        {
+          "sequence": 14,
+          "source_age_at_receive_ms": 718.0986328125,
+          "points": 12700,
+          "timing": null
+        },
+        {
+          "sequence": 15,
+          "source_age_at_receive_ms": 725.88720703125,
+          "points": 13179,
+          "timing": null
+        },
+        {
+          "sequence": 16,
+          "source_age_at_receive_ms": 726.452880859375,
+          "points": 13657,
+          "timing": null
+        },
+        {
+          "sequence": 17,
+          "source_age_at_receive_ms": 735.9912109375,
+          "points": 13990,
+          "timing": null
+        },
+        {
+          "sequence": 18,
+          "source_age_at_receive_ms": 743.961181640625,
+          "points": 14360,
+          "timing": null
+        },
+        {
+          "sequence": 19,
+          "source_age_at_receive_ms": 742.529541015625,
+          "points": 14705,
+          "timing": null
+        },
+        {
+          "sequence": 20,
+          "source_age_at_receive_ms": 761.14501953125,
+          "points": 15053,
+          "timing": null
+        },
+        {
+          "sequence": 22,
+          "source_age_at_receive_ms": 268.239990234375,
+          "points": 15455,
+          "timing": null
+        },
+        {
+          "sequence": 23,
+          "source_age_at_receive_ms": 275.11279296875,
+          "points": 15848,
+          "timing": null
+        }
+      ]
+    }
+  ],
+  "module_sha256": {
+    "baseline": {
+      "service.py": "e6d5101925a25a3d5d7dbb06c4a26b1a3155b31c54d712b87ba3e3a9ec3361fd",
+      "pointcloud_stream.py": "468160277db62a4e53b63632de46413f32add304675fbd7ecba1f7ccb6265304"
+    },
+    "candidate": {
+      "service.py": "1f6de6433c7df00733e6bcee23e164cb509472ec18266e248591e5cf41a95b16",
+      "pointcloud_stream.py": "240bec7e6346a85cd70f0314e37c0763b3c9a508f8bede5115c1345fa03c8d12"
+    }
+  }
+}

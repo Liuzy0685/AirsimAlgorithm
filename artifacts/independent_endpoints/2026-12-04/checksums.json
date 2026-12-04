@@ -1,0 +1,13 @@
+{
+  ".gitattributes": "e97602ab9cac70102245345c5ab0fc9830df8b17f1072b188265a662a3a547ae",
+  "endpoint_report.json": "b09c9cb8ff6cebf3bdbc2715bf7090b24f3f8499099bd3343c380fa4e77b0e42",
+  "five_exchange_terminal.py": "86e306525a18eecd9efc48b7ced85d0f2ebcdd74abb5a4286ea32245941c9a8c",
+  "five_runtime_preflight.py": "35df936c43eea3927c0b880b1c74ba0710250f414bf1fae54b42104d9616dddd",
+  "independent_full_regression_20261204.txt.gz": "a54d13e19f35f4cffc3909344eb3309981e4581bb87eb90c3da46a552330a5d4",
+  "independent_full_regression_final_20261204.txt.gz": "e8997541b7c0fab330e736605a66fc513f9da04a9924dee3977a18842994a187",
+  "independent_full_regression_verified_20261204.txt.gz": "798fecab2e8405a90106e0b714a04d7e926357367acc1cb5b457bf787b6fa4fe",
+  "prepare_five_exchange.py": "fe2d05c91a59983c3a4b7d69f94a65027fdbb7b2afeff0158369c6f62978977b",
+  "run_five_exchange.ps1": "98204dda23effd5e0841d190f1eb89c7a85167292b54c992c82b1519232c492e",
+  "swarm.yaml": "ebad15331ed1a88d91ee280719debd0e728c3a97a7e424233818e8e239dbce8d",
+  "task.json": "684b5434e23c283f5cc42a950caefbb88da342d8049f2333daa6bb447fba0d02"
+}

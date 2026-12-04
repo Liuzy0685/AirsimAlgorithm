@@ -64,6 +64,29 @@ class ControllerLink:
                 return None
             return copy.deepcopy(snap)
 
+    def snapshot_diagnostic(self):
+        """Explain a rejection without refreshing or replacing the observation."""
+        with self._lock:
+            return self._snapshot_diagnostic_locked()
+
+    def snapshot_with_diagnostic(self):
+        with self._lock:
+            diagnostic=self._snapshot_diagnostic_locked()
+            return (copy.deepcopy(self._snapshot) if diagnostic['reason']=='ready' else None),diagnostic
+
+    def _snapshot_diagnostic_locked(self):
+        s=self._snapshot
+        age=None if s is None else self.clock()-s.timestamp
+        reason=('disconnected' if not self._connected else 'missing' if s is None else
+                'incomplete' if not s.collection_complete else 'collection_errors' if s.errors else
+                'fleet_mismatch' if set(s.states)!=self.names else
+                'invalid_age' if not math.isfinite(age) or age<0 else
+                'expired' if age>=self.cfg.snapshot_max_age_s else 'ready')
+        return dict(reason=reason,connected=self._connected,age_s=age if age is None or math.isfinite(age) else None,
+            limit_s=self.cfg.snapshot_max_age_s,sequence_id=None if s is None else s.sequence_id,
+            collection_complete=None if s is None else s.collection_complete,
+            errors={} if s is None else copy.deepcopy(s.errors))
+
     def command(self):
         with self._lock:
             command = self._command

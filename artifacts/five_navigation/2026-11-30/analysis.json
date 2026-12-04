@@ -1,0 +1,136 @@
+{
+  "scope": "failed_five_UAV_baseline_no_pointcloud_or_camera_load",
+  "source_commit": "6bec6d009cad11dec412d23e573e8a941903d925",
+  "explicit_goal": [
+    15.5,
+    -6.0,
+    -2.0
+  ],
+  "config_sha256": {
+    "configs\\acceptance\\formation_5.yaml": "76bb08093e3e010eb3edd13c7c900fb8876338ff2ae4fe8fab1fc6c88a516a45",
+    "configs\\acceptance\\settings_5.json": "3eb0ba11c2475d3a653bb8033fab56938dd7bcfdc049654a3cfdba70d4a63453",
+    "configs\\acceptance\\swarm_5_navigation.yaml": "9e0994acfe68036ed0a9d5438d5886247d1be798333391d5d2ff73e0219e4c07",
+    "configs\\operator\\flying_example.json": "467ad51ae69bb90fb1e00fa667029d240d5e603d34bc27150d0a00b86f85d00d"
+  },
+  "normal_elapsed_s": 94.9669363999999,
+  "poll_frames": 186,
+  "runtime_stale_frames": 5,
+  "incomplete_frames": 11,
+  "sampled_errors": {
+    "{}": 175,
+    "{\"Drone1\": \"ValueError: AirSim timestamp did not advance\"}": 10,
+    "{\"Drone1\": \"ValueError: AirSim timestamp did not advance\", \"Drone2\": \"ValueError: AirSim timestamp did not advance\"}": 1
+  },
+  "original_results": {
+    "Drone1.result": {
+      "success": false,
+      "termination_reason": "coordinated_stop",
+      "frames_completed": 1,
+      "flight_duration_s": 0.019270100000085222,
+      "api_control_acquired": true,
+      "armed": true,
+      "takeoff_completed": true,
+      "airborne": true,
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "startup_floor_contact_baseline": false,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    },
+    "Drone2.result": {
+      "success": false,
+      "termination_reason": "coordinated_stop",
+      "frames_completed": 1,
+      "flight_duration_s": 0.02854010000010021,
+      "api_control_acquired": true,
+      "armed": true,
+      "takeoff_completed": true,
+      "airborne": true,
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "startup_floor_contact_baseline": false,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    },
+    "Drone3.result": {
+      "success": false,
+      "termination_reason": "exception:enableApiControl failed: authoritative_snapshot_unavailable",
+      "frames_completed": 0,
+      "flight_duration_s": 0.0,
+      "api_control_acquired": false,
+      "armed": false,
+      "takeoff_completed": false,
+      "airborne": false,
+      "landing_confirmed": false,
+      "disarmed": false,
+      "api_control_released": false,
+      "startup_floor_contact_baseline": false,
+      "rejection_reason": "authoritative_snapshot_unavailable",
+      "cleanup": {
+        "phase": "MANUAL_INTERVENTION_REQUIRED",
+        "landing_attempted": false,
+        "landing_confirmed": false,
+        "control_released": false,
+        "manual_intervention_required": true
+      }
+    },
+    "Drone4.result": {
+      "success": false,
+      "termination_reason": "coordinated_stop",
+      "frames_completed": 1,
+      "flight_duration_s": 0.08570170000007238,
+      "api_control_acquired": true,
+      "armed": true,
+      "takeoff_completed": true,
+      "airborne": true,
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "startup_floor_contact_baseline": false,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    },
+    "Drone5.result": {
+      "success": false,
+      "termination_reason": "coordinated_stop",
+      "frames_completed": 1,
+      "flight_duration_s": 0.09025700000006509,
+      "api_control_acquired": true,
+      "armed": true,
+      "takeoff_completed": true,
+      "airborne": true,
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "startup_floor_contact_baseline": false,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    }
+  },
+  "original_recovery_reason": "recovery_disarm_unconfirmed: Drone1 disarm rejected",
+  "terminal_cleanup_verified": true,
+  "later_load_not_started": true,
+  "root_cause_not_uniquely_identified": true
+}

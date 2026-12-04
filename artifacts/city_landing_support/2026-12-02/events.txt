@@ -1,0 +1,11 @@
+20:24:52 [INFO] automatic_mode: realtime_architecture_summary  duration_s=30.2  control_frames=598  control_hz_mean=19.83  dt_median_ms=50.02  dt_p95_ms=51.65  dt_max_ms=80.54  control_overrun_warn_count=0  control_overrun_stop_count=0  cbmba_completed=43  cbmba_mean_ms=27.69  cbmba_max_ms=39.05  trajectory_plans_completed=163  trajectory_mean_ms=6.90  trajectory_max_ms=9.34  perception_snapshot_age_mean_ms=66.50  perception_snapshot_age_p95_ms=111.23  perception_stale_count=0  trajectory_dispatch_count=470  hover_dispatch_count=128  hover_dispatch_total=128  hover_due_perception_stale=0  hover_due_control_overrun=0  hover_due_trajectory_stale=0  hover_due_no_feasible=27  hover_due_other=101  map_updates_completed=289  map_mean_ms=56.37  map_p95_ms=64.34  map_max_ms=69.41  map_requests_submitted=290  map_requests_coalesced=8  map_ipc_put_mean_ms=0.023  map_ipc_poll_mean_ms=0.133  loop_start_interval_median_ms=50.02  loop_start_interval_p95_ms=51.65  tight_loop_lt25ms_count=1  tight_loop_lt40ms_count=2  deadline_resync_count=0  post_resync_tight_loop_count=0  max_altitude_error_m=0.141
+20:24:52 [INFO] scene_landing: scene_landing_target {'status': 'relocating', 'target_xy': [15.61709079751466, -6.571665191560046], 'ground': 'Object_38', 'surface_z': 0.9599844106038411}
+20:25:13 [INFO] flight_session: scene_landing_contact_check ground=Object_38 geometry=True fresh=True new_event=True stable=1
+20:25:15 [INFO] flight_session: scene_landing_contact_verified object=Object_38 position_z=0.6187 state=1
+20:25:15 [INFO] flight_session: landing_confirmed  source=scene_verified_support  polls=11
+20:25:15 [INFO] flight_session: landing_confirmed  phase=LANDED
+20:25:15 [INFO] flight_session: disarm_completed
+20:25:15 [INFO] flight_session: disarm_completed
+20:25:15 [INFO] flight_session: api_control_released
+20:25:15 [INFO] flight_session: api_control_released
+20:25:15 [INFO] flight_session: Session cleanup complete (phase=CONTROL_RELEASED).

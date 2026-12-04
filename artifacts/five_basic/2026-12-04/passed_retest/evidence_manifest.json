@@ -1,0 +1,31 @@
+{
+  "checksums": {
+    "acceptance_report.json": "40f6848e2ed4bbdef8fd3361a44666bce1f6ab5685e9ce970efab0d943e06fc6",
+    "Blocks_owned.log.gz": "c085d74cd6357098f5802f0b393c898a12bb45da53b622df6287fedbc3d0d0d6",
+    "canonical_endpoint_report.json": "77f936bb2b84c866bd03f50b4e503439407fd30e52a1dc4815d19fb5d3276be1",
+    "Drone1.lifecycle.jsonl": "316a18a6898c97e96081ed2940a908942fbadf4835a348fdecb33d9c109ae518",
+    "Drone2.lifecycle.jsonl": "e0ad848e02299a23be3eeb5d60acddba0da15eb8097b6d02b6a132adb3e6bc4f",
+    "Drone3.lifecycle.jsonl": "afa54b0f555398e63fefbfaa1f26dc74146a98f84bf6c5ea5e9af92720d51eaa",
+    "Drone4.lifecycle.jsonl": "26f1326b592c4ca1e0451ceb807e5af6f06529e86212bbf7b05ff7ae5409d5cc",
+    "Drone5.lifecycle.jsonl": "e88ac843695ac2d7d300ec8617d09b678a541402c15988e413350cebcdaeaac4",
+    "endpoint_report.json": "d3b7f626b1c3f872dcf89fb7a1a4cf48e8e64388cc461a809c21af149fa0e9ee",
+    "environment.json.gz": "daec7f4fc7a26773cd4eb5f8160914a9e33f7fbecc01f6c4ce8604ab0cd78b80",
+    "launcher.log.gz": "67403181a39c120dd1589f27d4cd467fd0aa424ee790b9fe71749cb8eb6d55e9",
+    "navigation.jsonl.gz": "d5dba189fd50d288fcb78f6269d27d561fb4d6c952e0d3e57d7d9ed23f630632",
+    "owned_instance.json": "acb3d1b45d64551bc56c6c022cdf1bd03ac8fd98a34f2d73c3593d507e34cf13",
+    "runtime_Drone1.log.gz": "0f112cdd151569413cbbcd1ce3d5ef026d04e893c800a0a194a7c56a1d40ae3f",
+    "runtime_Drone2.log.gz": "81d51adba6805ad03965383bb35e3fae58d78609275063054764198671c849ec",
+    "runtime_Drone3.log.gz": "37d8fcdb284c2db19dbcd10a7b1ab3e4e1fea1a331eea2871e4915a114bd1d95",
+    "runtime_Drone4.log.gz": "3ce5ead0dfb8301727bde8c2ddeee5d999cc910676dd3f6ad55c29c61ac366ed",
+    "runtime_Drone5.log.gz": "b21d5b6a45e41c49092b80237fd7e29a4b5c189e9c0a5f76844db00d2ebec44b",
+    "runtime_formation.log.gz": "820ea7df7f7b4c3d67b1d87c4ad2822571cd21fa5444f343e4e30bb14327268e",
+    "runtime_preflight.json": "25bcbedbddcb5d2afcc0336edef9c3ce85b87ccba1f348cccc8420e5362434d5",
+    "runtime_preflight_retry.json": "e2ab45292c1dfd7d8949687084a4dde4183995df2077adfea6a539347ca15ced",
+    "runtime_state_service.log.gz": "40d4279203b11dbf33fe6fe64cfd3e6781ef5b772488ca279f73f1f776ad4fd5",
+    "snapshots.jsonl.gz": "502e10af99b16235b6fbbd835a9130d76b09834e8036e21dd8f1b1de5810a227",
+    "summary.json.gz": "0f4f5e20d513bc3ba35303fc90559d8b4347617672849f9fb5300931f1b58186",
+    "swarm.yaml": "9cc118809a512d10011d4036a15404c39d950ba64880af5a0f568b36180d930e",
+    "task.json": "878040122b4d94182e5120926f7b8b497a7bea7877a1536d0e92f51b2afe3618",
+    "terminal_observer.json.gz": "97bfe1048a5381d5a46985870c2e0975397edfe4b99912ba8fad3ac0494382dc"
+  }
+}

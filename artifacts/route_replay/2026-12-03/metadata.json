@@ -1,0 +1,17 @@
+{
+  "base_commit": "8ca85aa",
+  "actual_capture_run": "city_trajectory_20261203_115257",
+  "snapshots": 8,
+  "final_policy_test_scope": "same-input functional/timed replay and full regression; no new real flight after calibration",
+  "execution_changed": false,
+  "full_regression": 2196,
+  "subtests": 6,
+  "source_sha256": {
+    "planners/route_replay.py": "600e972694008330cc9bc016f00ee0292ac29a3484558183565fb6b639ecd295",
+    "planners/route_time_shadow.py": "0cb06c8674e292926ec5de6b2f5a86b91ecad0d7595c277345322f5f5c1ce2b8",
+    "planners/process_workers.py": "2e0c2955d983ca288e381364c3617f0a6227c9f52c3f38735b600f2adaab89c3",
+    "planners/route_preview.py": "d4b3284a3616008405587db6f7da15cc20659f47df1d95b7294e3389ad3f389c",
+    "mapping/distance_field.py": "6dca6d0c601deb9e4d610a083decfd26798dff5e82cb54b2d600578b78198249",
+    "mapping/occupancy_grid.py": "183c16fa6e8da52f29eab3ac717d8c21f307bd6c583d3cb28b85e55a3c6865d8"
+  }
+}

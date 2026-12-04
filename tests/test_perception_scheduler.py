@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import sys
 import time
+import threading
 import types
 from pathlib import Path
 
@@ -112,16 +113,28 @@ def _fake_perceive(lf):
     )
 
 
+def _patch_worker_sleep(monkeypatch, clock, worker):
+    # Other daemon workers may still be winding down in the full suite.
+    # A process-global fake sleep must not advance this worker's fake clock.
+    real_sleep=time.sleep
+    def scoped_sleep(seconds):
+        if threading.current_thread() is worker._thread:
+            clock.sleep(seconds)
+        else:
+            real_sleep(seconds)
+    monkeypatch.setattr(time,'sleep',scoped_sleep)
+
+
 def _run_scheduler(monkeypatch, work_s, period_s, n_polls):
     """Build a worker on a fake clock, run it to self-termination (the lidar
     stops it after ``n_polls``), and return ``(clock, worker, lidar)``."""
     clock = _FakeClock()
-    monkeypatch.setattr(time, "sleep", clock.sleep)
 
     lidar = _TimedLidar(clock, work_s=work_s)
     worker = PerceptionWorker(
         lidar, _fake_perceive, poll_hz=1.0 / period_s, clock=clock.monotonic,
     )
+    _patch_worker_sleep(monkeypatch,clock,worker)
     lidar.worker = worker
     lidar.max_polls = n_polls
 
@@ -138,6 +151,16 @@ def _run_scheduler(monkeypatch, work_s, period_s, n_polls):
 
 
 class TestPerceptionScheduler:
+    def test_fake_sleep_is_scoped_to_the_worker_thread(self,monkeypatch):
+        clock=_FakeClock()
+        worker=PerceptionWorker(_TimedLidar(clock),_fake_perceive,clock=clock.monotonic)
+        _patch_worker_sleep(monkeypatch,clock,worker)
+        time.sleep(0)
+        assert clock.sleeps==[] and clock.t==1000.
+        worker._thread=threading.current_thread()
+        time.sleep(.1)
+        assert clock.sleeps==[.1] and clock.t==pytest.approx(1000.1)
+
     def test_a_work_under_period_caps_at_target_cadence(self, monkeypatch):
         """work (20 ms) < period (100 ms): sleep ≈ period-work and the poll
         cadence is the target period — NOT work+period."""
@@ -204,12 +227,12 @@ class TestPerceptionScheduler:
     def test_f_shutdown_exits_worker(self, monkeypatch):
         """shutdown() stops the daemon thread and clears the handle."""
         clock = _FakeClock()
-        monkeypatch.setattr(time, "sleep", clock.sleep)
 
         lidar = _TimedLidar(clock, work_s=0.0)
         worker = PerceptionWorker(
             lidar, _fake_perceive, poll_hz=10.0, clock=clock.monotonic,
         )
+        _patch_worker_sleep(monkeypatch,clock,worker)
         worker.start()
         assert worker._thread is not None and worker._thread.is_alive()
         worker.shutdown()

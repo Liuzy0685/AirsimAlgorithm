@@ -1,0 +1,22 @@
+{
+  "commit": "c794f59d7b4a69ced87dad3c9193968e834739bf",
+  "worktree": "",
+  "hashes": {
+    "configs/city/modular_low_poly_city/settings_1.json": "dfdd868b3ba6065cd9c0b1142f5ca181d3a7d273dc53750142432de0088508a2",
+    "configs/city/modular_low_poly_city/mission.json": "fc58e1a38e966ffbd6d8963ad9504d3a7bea7f274a93ef7e0ee395885d275819",
+    "configs/city/modular_low_poly_city/flight_1.yaml": "614d58326fbdcfe92c6e9e99194074e6620f2766413e724c128be236fb624042",
+    "configs/city/modular_low_poly_city/trajectory_1.yaml": "4d7558882a0148b7a29655cddc16730d8addd4854a6bd05cd543767eade20e15",
+    "configs/perception.yaml": "615653a6d482010bf08845b072c772018193e3c6ae345e7402095e2e508083d9",
+    "flight_modes/automatic_mode.py": "5c8992a9d610e5f1e61f52b2705a9aaadffc4c6afdb6918a75570a66edb5da2b",
+    "planners/geometric_path_tracker.py": "b85a5afd9b60ed94370559dc728dfcc452b0e02f5fab0c89def1273c5ae396d3",
+    "planners/trajectory_tracker.py": "abc56ab55cdb0a3d4c9356cdbdde80595067b50da5de6599e1e3e2b6ee83db76",
+    "planners/local_trajectory_planner.py": "72ac8eb8b354379020b7a3f81285616daa466b831db9aa6b94a6987aa5b9b34d",
+    "scripts/run_scene_trajectory.py": "eb1c88c78937b817a76b1b58493341ccaf1126ad000e34dbabeed0c5dcc8ff31"
+  },
+  "map_sha256": "0e84a36e7163a7175c2ec357edfd8de23429327e755bf557897b1a5069250fde",
+  "comparison": [
+    "A4 baseline",
+    "D1 geometric-tracking"
+  ],
+  "default_enabled": false
+}

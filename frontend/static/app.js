@@ -69,6 +69,7 @@
     trails: new Map(),
     lastStream: null,
     selectedVehicle: "",
+    selectedGoal: null,
     formMissionId: "",
     // The map is rendered in the map's World NED bounds.  mapZoom changes the
     // visible projection as well as the click-to-NED conversion; it is not a
@@ -239,6 +240,12 @@
     });
     setButton("validate-mission", Boolean(state.capabilities) && !locked);
     setButton("create-mission", Boolean(state.capabilities) && !locked);
+    const note = $("goal-z-note");
+    if (note && state.mission?.mission_id && !locked) {
+      note.textContent = "当前任务终点已由后端记录；修改 X/Y 后请点击“创建任务”创建新任务。提交队形修改只修改队形，不修改终点。Z 仍由后端能力接口固定。";
+    } else if (note && locked) {
+      note.textContent = "任务执行中，终点已锁定；当前版本不支持飞行中修改终点。";
+    }
   }
 
   function formValues() {
@@ -302,6 +309,11 @@
   }
 
   function renderMap() {
+    window.dispatchEvent(new CustomEvent('uav:map-overlays', { detail: {
+      map: state.map, missionGoal: state.mission?.config?.leader_goal_ned_m || null,
+      draftGoal: state.selectedGoal || state.validation?.config?.leader_goal_ned_m || null,
+      slots: state.validation?.terminal_slots_preview || state.mission?.terminal_slots_preview || {},
+    } }));
     const mapNode = $("map");
     mapNode.querySelectorAll(".map-marker, .trail-line, .map-empty").forEach((node) => node.remove());
     if (!state.map) {
@@ -345,8 +357,30 @@
     for (const [name, value] of Object.entries(currentSlots)) {
       const node = document.createElement("div"); node.className = "map-marker slot-marker current-slot"; place(node, value); node.innerHTML = `<span class="marker-label">实际目标 ${escapeHtml(name)}</span>`; node.title = "B/A 当前回报的编队或临时跟随目标"; mapNode.appendChild(node);
     }
-    const goal = state.validation?.config?.leader_goal_ned_m || state.mission?.config?.leader_goal_ned_m;
-    if (goal) { const node = document.createElement("div"); node.className = "map-marker goal-marker"; place(node, goal); node.title = "领航机任务终点"; mapNode.appendChild(node); }
+    const formGoal = ["goal-x", "goal-y", "goal-z"].map((id) => Number($(id).value));
+    const formGoalIsValid = formGoal.every(Number.isFinite);
+    const missionGoal = state.mission?.config?.leader_goal_ned_m;
+    const draftGoal = state.selectedGoal || state.validation?.config?.leader_goal_ned_m
+      || (formGoalIsValid && !ACTIVE_MISSION_STATES.has(state.mission?.state) ? formGoal : null);
+    const sameGoal = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length >= 3 && b.length >= 3
+      && a.every((value, index) => Math.abs(Number(value) - Number(b[index])) < 0.001);
+    const renderGoal = (value, className, title, label = "") => {
+      const node = document.createElement("div");
+      node.className = `map-marker ${className}`;
+      node.style.pointerEvents = "none";
+      place(node, value);
+      node.title = title;
+      if (label) node.innerHTML = `<span class="marker-label">${escapeHtml(label)}</span>`;
+      mapNode.appendChild(node);
+    };
+    if (missionGoal) {
+      renderGoal(missionGoal, "goal-marker", "当前任务终点（后端已记录）", "当前终点");
+      if (draftGoal && !sameGoal(draftGoal, missionGoal)) {
+        renderGoal(draftGoal, "draft-goal-marker", "待创建的新任务终点；提交队形修改不会使用此坐标", "待创建终点");
+      }
+    } else if (draftGoal) {
+      renderGoal(draftGoal, "goal-marker", "待提交的领航机任务终点", "任务终点");
+    }
     const telemetryLive = state.telemetryFrame && state.telemetryFrame.status !== "OFFLINE" && Object.keys(state.telemetryFrame.drones || {}).length;
     const runtimeLive = state.runtimeFrame && state.runtimeFrame.status !== "OFFLINE" && !state.runtimeFrame.stale && Object.keys(state.runtimeFrame.drones || {}).length;
     const liveFrame = telemetryLive ? state.telemetryFrame : (runtimeLive ? state.runtimeFrame : null);
@@ -386,6 +420,7 @@
 
   function renderMission(mission) {
     if (!mission) return;
+    if (state.mission?.mission_id !== mission.mission_id) state.selectedGoal = null;
     state.mission = mission;
     state.savedMissionId = mission.mission_id;
     persist();
@@ -471,8 +506,26 @@
     if (!state.telemetryFrame || state.telemetryFrame.status === "OFFLINE" || !Object.keys(state.telemetryFrame.drones || {}).length) renderTelemetry(frame, true);
   }
 
+  function coordinationReasonText(reason) {
+    const labels = {
+      passage_wait: "窄通道让行，等待优先无人机通过",
+      passage_timeout_no_verified_retreat: "通道等待超时，尚无安全退让路线",
+      passage_retreat: "沿已检查的历史路线退让",
+      navigation_blocked: "暂未找到可行局部路线",
+      navigation_smooth_blocked: "平滑后的运动未通过净空检查，保持等待",
+      leader_waiting_for_formation: "领航机等待编队跟上",
+      formation_wait: "等待有效编队命令",
+      lidar_unavailable_at_gateway: "点云不可用或已过期",
+      authoritative_snapshot_unavailable: "权威状态不可用或已过期",
+      formation_expired_before_dispatch: "编队命令在派发前已过期",
+      final_velocity_lidar_clearance: "最终速度未通过点云净空检查",
+    };
+    return labels[reason] ? `${labels[reason]}（${reason}）` : (reason || "");
+  }
+
   function renderTelemetry(frame, fromRuntime = false) {
     if (!frame) return;
+    window.dispatchEvent(new CustomEvent('uav:telemetry', { detail: frame }));
     if (!fromRuntime) state.telemetryFrame = frame;
     if (frame.status === "OFFLINE") {
       $("data-status").textContent = "遥测离线";
@@ -499,7 +552,7 @@
       const badgeText = stale ? "过期" : (drone.valid ? "有效" : "失效");
       const reasonLines = [
         drone.active_command_id ? `当前命令：${drone.active_command_id}` : "",
-        drone.coordination_reason || "",
+        coordinationReasonText(drone.coordination_reason),
         drone.validity_reason || "",
       ].filter(Boolean).slice(0, 2);
       card.innerHTML = `<div class="drone-card-head"><span class="drone-name">${escapeHtml(name)}</span><span class="badge ${stale || !drone.valid ? "invalid" : "valid"}">${badgeText}</span></div><div class="drone-values"><div>位置 NED<strong>${formatVector(drone.position_ned_m)}</strong></div><div>速度 NED<strong>${formatVector(drone.linear_velocity_ned_mps)} m/s</strong></div><div>仿真时间<strong>${drone.sim_timestamp_ns == null ? "—" : escapeHtml(`${drone.sim_timestamp_ns} ns`)}</strong></div><div>采集时间<strong>${escapeHtml(collectedAt)}</strong></div><div>数据时效<strong>${escapeHtml(formatAge(drone.received_at_unix_ms))}</strong></div><div>协调/避障<strong>${escapeHtml(drone.coordination_state || "未知")}</strong></div></div><div class="drone-reasons">${reasonLines.map((line) => `<p class="reason" title="${escapeHtml(line)}">${escapeHtml(line)}</p>`).join("")}</div>`;
@@ -632,7 +685,8 @@
         const node = card.querySelector("[data-camera-time]");
         const capturedAt = Number(item?.captured_at_unix_ms);
         const ageMs = Number.isFinite(capturedAt) ? Math.max(0, Date.now() - capturedAt) : Infinity;
-        const stale = ageMs > 3000;
+        const budgetFps = Number(item?.effective_fps_limit);
+        const stale = ageMs > (budgetFps > 0 ? Math.max(3000, Math.min(30000, 3000 / budgetFps)) : 3000);
         if (!node) return;
         if (item?.status === "offline") node.textContent = `断流 · ${item.error || "相机采集失败"}`;
         else if (item?.active && !item?.captured_at_unix_ms) node.textContent = "采集中 · 等待第一帧";
@@ -644,7 +698,11 @@
       const activeCount = selected.filter(({ vehicle, view }) => cameras?.[vehicle]?.[view]?.active).length;
       const offlineCount = selected.filter(({ vehicle, view }) => cameras?.[vehicle]?.[view]?.status === "offline").length;
       const statusText = offlineCount ? `${offlineCount} 路断流` : `${activeCount}/${selected.length} 路采集中`;
-      $("camera-service-status").textContent = `${statusText}${fpsLabel}`;
+      const limits = selected.map(({ vehicle, view }) => cameras?.[vehicle]?.[view])
+        .filter((item) => item?.active && item?.throttled)
+        .map((item) => Number(item.effective_fps_limit)).filter((value) => Number.isFinite(value) && value > 0);
+      const budgetLabel = limits.length ? ` · 单路预算上限 ${Math.min(...limits).toFixed(1)} FPS` : "";
+      $("camera-service-status").textContent = `${statusText}${fpsLabel}${budgetLabel}`;
     } catch (error) {
       state.cameraServiceOnline = false;
       document.querySelectorAll(".camera-time").forEach((node) => { node.textContent = `图像服务离线 · ${error.message}`; });
@@ -770,6 +828,7 @@
     state.capabilities = null;
     state.map = null;
     state.mission = null;
+    state.selectedGoal = null;
     state.formMissionId = "";
     state.validation = null;
     state.operation = null;
@@ -941,15 +1000,20 @@
     state.token = $("operator-token").value.trim();
     persist();
   });
-  ["goal-x", "goal-y", "goal-z", "formation-shape", "formation-spacing"].forEach((id) => $(id).addEventListener("input", resetFormRequests));
+  ["goal-x", "goal-y", "goal-z", "formation-shape", "formation-spacing"].forEach((id) => $(id).addEventListener("input", () => {
+    if (["goal-x", "goal-y", "goal-z"].includes(id)) state.selectedGoal = null;
+    resetFormRequests();
+  }));
   $("validate-mission").addEventListener("click", validateMission); $("create-mission").addEventListener("click", createMission); $("start-mission").addEventListener("click", startMission); $("stop-mission").addEventListener("click", stopMission); $("recovery-check").addEventListener("click", verifyRecovery); $("recovery-land").addEventListener("click", recoveryLand); $("apply-formation").addEventListener("click", applyFormation);
   $("camera-base").addEventListener("change", () => { state.cameraBase = $("camera-base").value.trim(); state.cameraNamesKey = ""; persist(); renderCameras(Object.keys(state.telemetryFrame?.drones || {})); });
   $("clear-trails").addEventListener("click", () => { state.trails.clear(); renderMap(); });
   $("zoom-in").addEventListener("click", () => { state.mapZoom = Math.min(8, state.mapZoom * 1.25); renderMap(); }); $("zoom-out").addEventListener("click", () => { state.mapZoom = Math.max(0.25, state.mapZoom / 1.25); renderMap(); }); $("zoom-reset").addEventListener("click", () => { state.mapZoom = 1; renderMap(); });
   $("map").addEventListener("click", (event) => {
-    if (event.target.closest(".map-marker") || ACTIVE_MISSION_STATES.has(state.mission?.state)) return;
+    // Vehicle markers are interactive for map定位.  The goal marker is
+    // pointer-transparent so clicking it still selects a new endpoint.
+    if (event.target.closest(".drone-marker") || ACTIVE_MISSION_STATES.has(state.mission?.state)) return;
     if (!state.map) return;
-    const rect = $("map").getBoundingClientRect(); const [dataMinX, dataMaxX, dataMinY, dataMaxY] = state.map.bounds_xy_m; const centerX = (dataMinX + dataMaxX) / 2; const centerY = (dataMinY + dataMaxY) / 2; const aspect = rect.width / rect.height; const viewWidth = Math.max(dataMaxX - dataMinX, (dataMaxY - dataMinY) * aspect) / state.mapZoom; const viewHeight = viewWidth / aspect; const minX = centerX - viewWidth / 2; const maxY = centerY + viewHeight / 2; const x = minX + ((event.clientX - rect.left) / rect.width) * viewWidth; const y = maxY - ((event.clientY - rect.top) / rect.height) * viewHeight; if (x < dataMinX || x > dataMaxX || y < dataMinY || y > dataMaxY) { $("map-coordinates").textContent = "选点超出地图数据覆盖范围"; return; } $("goal-x").value = x.toFixed(2); $("goal-y").value = y.toFixed(2); $("map-coordinates").textContent = `已选择领航机终点：${x.toFixed(2)}, ${y.toFixed(2)} NED`; resetFormRequests();
+    const rect = $("map").getBoundingClientRect(); const [dataMinX, dataMaxX, dataMinY, dataMaxY] = state.map.bounds_xy_m; const centerX = (dataMinX + dataMaxX) / 2; const centerY = (dataMinY + dataMaxY) / 2; const aspect = rect.width / rect.height; const viewWidth = Math.max(dataMaxX - dataMinX, (dataMaxY - dataMinY) * aspect) / state.mapZoom; const viewHeight = viewWidth / aspect; const minX = centerX - viewWidth / 2; const maxY = centerY + viewHeight / 2; const x = minX + ((event.clientX - rect.left) / rect.width) * viewWidth; const y = maxY - ((event.clientY - rect.top) / rect.height) * viewHeight; if (x < dataMinX || x > dataMaxX || y < dataMinY || y > dataMaxY) { $("map-coordinates").textContent = "选点超出地图数据覆盖范围"; return; } const z = Number($("goal-z").value); state.selectedGoal = [x, y, Number.isFinite(z) ? z : Number(state.capabilities?.cruise_z_ned_m ?? -2)]; $("goal-x").value = x.toFixed(2); $("goal-y").value = y.toFixed(2); $("map-coordinates").textContent = `已选择领航机终点：${x.toFixed(2)}, ${y.toFixed(2)} NED`; resetFormRequests();
   });
   window.addEventListener("online", () => { if (state.savedMissionId) loadMission(state.savedMissionId); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && state.savedMissionId) loadMission(state.savedMissionId); });

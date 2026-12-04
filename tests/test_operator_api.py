@@ -103,6 +103,42 @@ def test_physical_preflight_failure_is_reported_as_failed_operation(env):
     result=start(env,mid)
     assert result['accepted'] and env.m.operation('start-1')['state']=='FAILED'
     assert env.m.get(mid)['state']=='FAILED'
+
+
+def test_start_persists_and_launches_with_fresh_ground_reference(env):
+    mid=create(env)
+    env.states['Drone1'].update(sim_timestamp_ns=2000000000,position_ned_m=[.5,-3.,1.2])
+    start(env,mid)
+    launched=env.backend.calls[0][0]['_ground_reference']['Drone1']
+    stored=read_json(env.m.directory/'state.json')['missions'][mid]['_ground_reference']['Drone1']
+    assert launched==stored
+    assert launched['sim_timestamp_ns']==2000000000 and launched['position_ned_m'][2]==1.2
+    env.states['Drone1']['position_ned_m'][2]=9.
+    assert env.m.data['missions'][mid]['_ground_reference']['Drone1']['position_ned_m'][2]==1.2
+
+
+def test_frontend_cannot_supply_recovery_ground_reference(env):
+    with pytest.raises(OperatorError):env.m.create(dict(env.body,_ground_reference={'Drone1':{}}))
+    assert not env.backend.calls
+
+
+def test_recovery_request_uses_server_saved_reference_without_frontend_roundtrip(env,tmp_path,monkeypatch):
+    mid=create(env);env.states['Drone1']['sim_timestamp_ns']=2000000000;start(env,mid)
+    mission=copy.deepcopy(env.m.data['missions'][mid]);directory=tmp_path/'recovery-worker'
+    launches=[]
+    monkeypatch.setattr('coordination.operator_runtime.subprocess.Popen',lambda *a,**kw:launches.append((a,kw)) or SimpleNamespace(pid=42))
+    SubprocessMissionBackend(env.p).launch_recovery(mission,directory,'recovery-request')
+    request=read_json(directory/'request.json')
+    assert request['ground_reference']==mission['_ground_reference']
+    assert request['ground_reference']['Drone1']['sim_timestamp_ns']==2000000000
+    assert len(launches)==1
+
+
+def test_operator_rejects_port_not_used_by_its_local_sdk(env,tmp_path):
+    settings=copy.deepcopy(env.p.settings);settings['ApiServerPort']=41452
+    path=tmp_path/'different-port.json';atomic_json(path,settings)
+    with pytest.raises(OperatorError,match='local AirSim SDK endpoint'):
+        OperatorProfile(path,env.p.swarm_path,env.p.formation_path,env.p.map_path)
     assert not env.backend.calls
 
 
@@ -215,9 +251,15 @@ def test_stop_immediately_after_takeoff_collects_perception_before_cleanup(tmp_p
         frame.sensor_pose['position']=dict(x=0.,y=0.,z=-1.)
         mocks[0].return_value.read.return_value=frame
         mode=AutomaticMode(session,params=AutomaticModeParams(max_flight_duration_s=2.))
-        with patch.object(session,'takeoff_and_climb'):
-            result=mode.run()
+        try:
+            with patch.object(session,'takeoff_and_climb'):
+                result=mode.run()
+        finally:
+            # Production closes this worker after the lifecycle handoff;
+            # this test uses a MagicMock bridge instead of that callback.
+            mode.close_cleanup_perception()
     assert result.termination_reason=='coordinated_stop'
+    assert mode._perception_worker._thread is None
     bridge.update_lidar.assert_called_once()
 
 

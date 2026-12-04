@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import sys
 import uuid
+import logging
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -75,6 +76,7 @@ async def run(args):
 
 
 def main():
+    logging.basicConfig(level=logging.INFO,format='%(asctime)s %(levelname)s %(name)s: %(message)s')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--settings-json", required=True)
     parser.add_argument("--swarm-config", default=str(ROOT / "configs/swarm.yaml"))

@@ -81,6 +81,7 @@ class OccupancyGridParams:
     horizontal_band_half_height_m: float = 1.0
     ray_sample_spacing_m: float = 0.25
     self_filter_radius_m: float = 0.5
+    clip_observed_free_rays: bool = False  # opt-in: retain measured far-ray free prefixes
 
 
 # ── map ──
@@ -134,25 +135,40 @@ class OccupancyGridMap:
         if getattr(points_sensor, "ndim", 2) != 2 or points_sensor.shape[1] != 3:
             return
 
+        clipped_cells = set()
         for sx, sy, sz in points_sensor:
+            if not all(math.isfinite(float(v)) for v in (sx,sy,sz)):
+                continue
             if abs(float(sz)) > p.horizontal_band_half_height_m:
                 continue
             d = math.hypot(float(sx), float(sy))
             if d < max(p.min_range_m, p.self_filter_radius_m):
                 continue  # self / noise returns near the vehicle centre
-            if d > p.max_range_m:
+            far = d > p.max_range_m
+            if far and not p.clip_observed_free_rays:
                 continue
+            if far:
+                scale=p.max_range_m/d
+                sx,sy=float(sx)*scale,float(sy)*scale
 
             # SensorLocalFrame → world NED (forward=(cos,sin), right=(-sin,cos))
             wx = px + float(sx) * cos_yaw - float(sy) * sin_yaw
             wy = py + float(sx) * sin_yaw + float(sy) * cos_yaw
 
-            self._raycast_update(px, py, wx, wy)
+            if far:
+                # Many channels share the same clipped endpoint cell. One
+                # measured free ray suffices; keep the map-worker load bounded.
+                cell=self._world_to_cell(wx,wy)
+                if cell in clipped_cells:continue
+                clipped_cells.add(cell)
+            self._raycast_update(px, py, wx, wy, occupied_hit=not far)
 
         self.version += 1
 
     def state_at(self, x: float, y: float) -> int:
         """Return UNKNOWN / FREE / OCCUPIED for a world-NED XY point."""
+        if self._origin is None:
+            return UNKNOWN
         cell = self._world_to_cell(x, y)
         if cell is None:
             return UNKNOWN
@@ -268,7 +284,7 @@ class OccupancyGridMap:
             oy + (iy + 0.5) * p.resolution_m,
         )
 
-    def _raycast_update(self, sx: float, sy: float, ex: float, ey: float) -> None:
+    def _raycast_update(self, sx: float, sy: float, ex: float, ey: float, *, occupied_hit=True) -> None:
         """Mark cells FREE along (sx,sy)→(ex,ey), OCCUPIED at the end (+ inflation)."""
         p = self.params
         dx = ex - sx
@@ -282,6 +298,10 @@ class OccupancyGridMap:
         for i in range(1, n_free + 1):
             t = i / (n_free + 1)
             self._mark_free(sx + dx * t, sy + dy * t)
+
+        if not occupied_hit:
+            self._mark_free(ex,ey)
+            return  # The measured hit is farther away; never invent a wall here.
 
         # Occupied at the hit point (with inflation).
         hit_cell = self._world_to_cell(ex, ey)

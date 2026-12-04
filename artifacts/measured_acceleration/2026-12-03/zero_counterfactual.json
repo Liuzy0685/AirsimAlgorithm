@@ -1,0 +1,2329 @@
+{
+  "offline_only": true,
+  "online_permission": false,
+  "execution_changed": false,
+  "diagnostic_zero_override": true,
+  "statuses": {
+    "no_certified_chain": 6,
+    "candidate_found": 1,
+    "insufficient_preview_or_velocity": 1
+  },
+  "cases": [
+    {
+      "file": "flight_route_replay_01.json.gz",
+      "online_permission": false,
+      "execution_changed": false,
+      "trials": [
+        {
+          "join_speed_mps": 0.8,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 1.5
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.0
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 3.0
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 4.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.0
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.5,
+          "segments": [],
+          "passed": false,
+          "reason": "unknown_or_occupied_body_tube",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 1.5
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 2.0
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 3.0
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 4.0
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 6.0
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.3,
+          "segments": [],
+          "passed": false,
+          "reason": "unknown_or_occupied_body_tube",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 1.5
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.0
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 3.0
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 4.0
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 6.0
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.1,
+          "segments": [],
+          "passed": false,
+          "reason": "unknown_or_occupied_body_tube",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 1.5
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.0
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 3.0
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 4.0
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 6.0
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.0,
+          "segments": [],
+          "passed": false,
+          "reason": "unknown_or_occupied_body_tube",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "speed_hull_bound",
+              "duration_s": 1.5
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.0
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 3.0
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 4.0
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 6.0
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.8,
+          "segments": [],
+          "passed": false,
+          "reason": "duration_budget",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 9.203619884059739
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 12.271493178746319
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 18.407239768119478
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 24.542986357492637
+            },
+            {
+              "reason": "duration_budget",
+              "duration_s": 36.814479536238956
+            }
+          ],
+          "route_variant": "shallow_prefix"
+        }
+      ],
+      "selected": null,
+      "routes": {
+        "original": [
+          [
+            0.13324761390686035,
+            -0.06872998178005219
+          ],
+          [
+            0.8495668067652016,
+            -0.7409708451109113
+          ],
+          [
+            4.733734586259036,
+            -4.128644491498486
+          ]
+        ],
+        "shallow_prefix": [
+          [
+            0.13324761390686035,
+            -0.06872998178005219
+          ],
+          [
+            4.733734586259036,
+            -4.128644491498486
+          ]
+        ]
+      },
+      "limitation": "Frozen XY model; finite grid, no time optimality or tracking guarantee",
+      "check_reason_counts": {
+        "acceleration_hull_bound": 12,
+        "outside_route_leg_capsule": 5,
+        "unknown_or_occupied_body_tube": 11,
+        "speed_hull_bound": 1,
+        "duration_budget": 1
+      },
+      "reason": "no_certified_chain",
+      "status": "no_certified_chain",
+      "route": [
+        [
+          0.13324761390686035,
+          -0.06872998178005219
+        ],
+        [
+          0.8495668067652016,
+          -0.7409708451109113
+        ],
+        [
+          4.733734586259036,
+          -4.128644491498486
+        ]
+      ],
+      "initial_acceleration_assumed_zero": true,
+      "recorded_acceleration_xy": [
+        0.6101444959640503,
+        -0.32052966952323914
+      ],
+      "acceleration_source": "diagnostic_zero_override",
+      "source_snapshot_changed": false,
+      "analysis_ms": 12.492399999700865
+    },
+    {
+      "file": "flight_route_replay_02.json.gz",
+      "online_permission": false,
+      "execution_changed": false,
+      "trials": [
+        {
+          "join_speed_mps": 0.8,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.246660062483479
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.995546749977972
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.493320124966958
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 5.991093499955944
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 8.986640249933917
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.5,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.246660062483479
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.995546749977972
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.493320124966958
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 5.991093499955944
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 8.986640249933917
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.3,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.246660062483479
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.995546749977972
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.493320124966958
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 5.991093499955944
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 8.986640249933917
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.1,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.246660062483479
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.995546749977972
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.493320124966958
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 5.991093499955944
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 8.986640249933917
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.0,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.246660062483479
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.995546749977972
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.493320124966958
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 5.991093499955944
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 8.986640249933917
+            }
+          ],
+          "route_variant": "original"
+        }
+      ],
+      "selected": null,
+      "routes": {
+        "original": [
+          [
+            1.8751204013824463,
+            -1.0839210748672485
+          ],
+          [
+            2.6863591312022868,
+            -2.34297500781301
+          ],
+          [
+            5.939666058205536,
+            -5.180427652985633
+          ]
+        ]
+      },
+      "limitation": "Frozen XY model; finite grid, no time optimality or tracking guarantee",
+      "check_reason_counts": {
+        "acceleration_hull_bound": 5,
+        "outside_route_leg_capsule": 20
+      },
+      "reason": "no_certified_chain",
+      "status": "no_certified_chain",
+      "route": [
+        [
+          1.8751204013824463,
+          -1.0839210748672485
+        ],
+        [
+          2.6863591312022868,
+          -2.34297500781301
+        ],
+        [
+          5.939666058205536,
+          -5.180427652985633
+        ]
+      ],
+      "initial_acceleration_assumed_zero": true,
+      "recorded_acceleration_xy": [
+        -0.025846250355243683,
+        -0.07914283871650696
+      ],
+      "acceleration_source": "diagnostic_zero_override",
+      "source_snapshot_changed": false,
+      "analysis_ms": 2.1163999999771477
+    },
+    {
+      "file": "flight_route_replay_03.json.gz",
+      "online_permission": false,
+      "execution_changed": false,
+      "trials": [
+        {
+          "join_speed_mps": 0.8,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.118804702974076
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.8250729372987684
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.237609405948152
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 5.650145874597537
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 8.475218811896305
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.5,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.118804702974076
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.8250729372987684
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.237609405948152
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 5.650145874597537
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 8.475218811896305
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.3,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.118804702974076
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.8250729372987684
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.237609405948152
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 5.650145874597537
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 8.475218811896305
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.1,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.118804702974076
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.8250729372987684
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.237609405948152
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 5.650145874597537
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 8.475218811896305
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.0,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.118804702974076
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.8250729372987684
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.237609405948152
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 5.650145874597537
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 8.475218811896305
+            }
+          ],
+          "route_variant": "original"
+        }
+      ],
+      "selected": null,
+      "routes": {
+        "original": [
+          [
+            18.980327606201172,
+            -3.7676801681518555
+          ],
+          [
+            19.89657211303711,
+            -4.650001525878906
+          ],
+          [
+            21.5,
+            -4.650001525878906
+          ],
+          [
+            23.47364453496772,
+            -6.592807864987753
+          ]
+        ]
+      },
+      "limitation": "Frozen XY model; finite grid, no time optimality or tracking guarantee",
+      "check_reason_counts": {
+        "outside_route_leg_capsule": 25
+      },
+      "reason": "no_certified_chain",
+      "status": "no_certified_chain",
+      "route": [
+        [
+          18.980327606201172,
+          -3.7676801681518555
+        ],
+        [
+          19.89657211303711,
+          -4.650001525878906
+        ],
+        [
+          21.5,
+          -4.650001525878906
+        ],
+        [
+          23.47364453496772,
+          -6.592807864987753
+        ]
+      ],
+      "initial_acceleration_assumed_zero": true,
+      "recorded_acceleration_xy": [
+        0.02780057117342949,
+        -0.11220749467611313
+      ],
+      "acceleration_source": "diagnostic_zero_override",
+      "source_snapshot_changed": false,
+      "analysis_ms": 0.2666000000317581
+    },
+    {
+      "file": "flight_route_replay_04.json.gz",
+      "online_permission": false,
+      "execution_changed": false,
+      "trials": [
+        {
+          "join_speed_mps": 0.8,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.5876122495625506
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 3.450149666083401
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 5.175224499125101
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.900299332166802
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 10.350448998250203
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.5,
+          "segments": [
+            {
+              "controls": [
+                [
+                  23.628639221191406,
+                  -6.730559349060059
+                ],
+                [
+                  23.94087725227088,
+                  -7.105603567390044
+                ],
+                [
+                  24.253115283350354,
+                  -7.480647785720029
+                ],
+                [
+                  24.482884766840925,
+                  -7.584055496292298
+                ],
+                [
+                  24.666734989384945,
+                  -7.76614467008189
+                ],
+                [
+                  24.850585211928966,
+                  -7.948233843871482
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 2.5876122495625506,
+              "bounds": {
+                "speed_mps": 0.9429676333162385,
+                "acceleration_mps2": 0.3419335976387273,
+                "jerk_mps3": 0.98307662997365,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 21,
+              "max_curve_deviation_m": 0.0004655056416708406,
+              "initial_velocity": [
+                0.6033323407173146,
+                -0.7246916890144347
+              ],
+              "terminal_velocity": [
+                0.35525071922020196,
+                -0.3518478740784581
+              ],
+              "attempts": [
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 2.5876122495625506
+                }
+              ]
+            }
+          ],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 1,
+          "failed_attempts": [
+            {
+              "reason": "speed_hull_bound",
+              "duration_s": 6.6537353415770175
+            },
+            {
+              "reason": "braking_clearance_or_curve_deviation",
+              "duration_s": 8.87164712210269
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 13.307470683154035
+            },
+            {
+              "reason": "unknown_or_occupied_body_tube",
+              "duration_s": 17.74329424420538
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 26.61494136630807
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.3,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.5876122495625506
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 3.450149666083401
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 5.175224499125101
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.900299332166802
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 10.350448998250203
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.1,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.5876122495625506
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 3.450149666083401
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 5.175224499125101
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.900299332166802
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 10.350448998250203
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.0,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "speed_hull_bound",
+              "duration_s": 2.5876122495625506
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 3.450149666083401
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 5.175224499125101
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.900299332166802
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 10.350448998250203
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.8,
+          "segments": [],
+          "passed": false,
+          "reason": "duration_budget",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "speed_hull_bound",
+              "duration_s": 9.241312667213414
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 12.32175022295122
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 18.482625334426828
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 24.64350044590244
+            },
+            {
+              "reason": "duration_budget",
+              "duration_s": 36.965250668853656
+            }
+          ],
+          "route_variant": "shallow_prefix"
+        }
+      ],
+      "selected": null,
+      "routes": {
+        "original": [
+          [
+            23.628639221191406,
+            -6.730559349060059
+          ],
+          [
+            24.850585211928966,
+            -7.948233843871482
+          ],
+          [
+            28.011785781241386,
+            -11.060040654288393
+          ]
+        ],
+        "shallow_prefix": [
+          [
+            23.628639221191406,
+            -6.730559349060059
+          ],
+          [
+            28.011785781241386,
+            -11.060040654288393
+          ]
+        ]
+      },
+      "limitation": "Frozen XY model; finite grid, no time optimality or tracking guarantee",
+      "check_reason_counts": {
+        "acceleration_hull_bound": 11,
+        "outside_route_leg_capsule": 12,
+        "speed_hull_bound": 3,
+        "braking_clearance_or_curve_deviation": 1,
+        "unknown_or_occupied_body_tube": 2,
+        "bounded_frozen_model": 1,
+        "duration_budget": 1
+      },
+      "reason": "no_certified_chain",
+      "status": "no_certified_chain",
+      "route": [
+        [
+          23.628639221191406,
+          -6.730559349060059
+        ],
+        [
+          24.850585211928966,
+          -7.948233843871482
+        ],
+        [
+          28.011785781241386,
+          -11.060040654288393
+        ]
+      ],
+      "initial_acceleration_assumed_zero": true,
+      "recorded_acceleration_xy": [
+        -0.07602807134389877,
+        0.09119805693626404
+      ],
+      "acceleration_source": "diagnostic_zero_override",
+      "source_snapshot_changed": false,
+      "analysis_ms": 11.889999999766587
+    },
+    {
+      "file": "flight_route_replay_05.json.gz",
+      "online_permission": false,
+      "execution_changed": false,
+      "trials": [
+        {
+          "join_speed_mps": 0.8,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 1.5076852297281333
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.0102469729708443
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 3.0153704594562667
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 4.020493945941689
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.030740918912533
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.5,
+          "segments": [
+            {
+              "controls": [
+                [
+                  38.171268463134766,
+                  -21.149497985839844
+                ],
+                [
+                  38.17412235915068,
+                  -21.15183689843463
+                ],
+                [
+                  38.176976255166586,
+                  -21.154175811029415
+                ],
+                [
+                  37.97157929677994,
+                  -21.254424245644962
+                ],
+                [
+                  37.75939384517352,
+                  -21.595922488422456
+                ],
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 4.020493945941689,
+              "bounds": {
+                "speed_mps": 0.5000000000000002,
+                "acceleration_mps2": 0.1866448850231925,
+                "jerk_mps3": 0.22281881369029996,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 12,
+              "max_curve_deviation_m": 0.0018449413673437033,
+              "initial_velocity": [
+                0.003549185814338365,
+                -0.0029087378643464427
+              ],
+              "terminal_velocity": [
+                -0.26387982976644514,
+                -0.4246968747735638
+              ],
+              "attempts": [
+                {
+                  "reason": "speed_hull_bound",
+                  "duration_s": 1.5076852297281333
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 2.0102469729708443
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 3.0153704594562667
+                },
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 4.020493945941689
+                }
+              ]
+            },
+            {
+              "controls": [
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ],
+                [
+                  37.35342385583708,
+                  -22.249303938136304
+                ],
+                [
+                  37.15963931810707,
+                  -22.561187145072658
+                ],
+                [
+                  36.66099795930053,
+                  -23.433500315531273
+                ],
+                [
+                  36.580498979650265,
+                  -23.791750920705088
+                ],
+                [
+                  36.5,
+                  -24.150001525878906
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 3.6718330821558283,
+              "bounds": {
+                "speed_mps": 0.8198928642327067,
+                "acceleration_mps2": 0.2920106289283503,
+                "jerk_mps3": 0.8031299920136803,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 28,
+              "max_curve_deviation_m": 0.0007174083060285798,
+              "initial_velocity": [
+                -0.2638798297664472,
+                -0.42469687477356605
+              ],
+              "terminal_velocity": [
+                -0.10961688324214656,
+                -0.4878361804010442
+              ],
+              "attempts": [
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 3.6718330821558283
+                }
+              ]
+            },
+            {
+              "controls": [
+                [
+                  36.5,
+                  -24.150001525878906
+                ],
+                [
+                  36.334431122671205,
+                  -24.886845033196536
+                ],
+                [
+                  36.1688622453424,
+                  -25.623688540514166
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 7.552161329156476,
+              "bounds": {
+                "speed_mps": 0.5090535531184944,
+                "acceleration_mps2": 0.14322631570581865,
+                "jerk_mps3": 0.15252470781812236,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 24,
+              "max_curve_deviation_m": 0.0014705831560639677,
+              "initial_velocity": [
+                -0.10961688324214319,
+                -0.48783618040104176
+              ],
+              "terminal_velocity": [
+                0.0,
+                0.0
+              ],
+              "attempts": [
+                {
+                  "reason": "speed_hull_bound",
+                  "duration_s": 3.776080664578238
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 5.034774219437651
+                },
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 7.552161329156476
+                }
+              ]
+            }
+          ],
+          "passed": true,
+          "reason": "bounded_frozen_chain",
+          "duration_s": 15.244488357253992,
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.3,
+          "segments": [
+            {
+              "controls": [
+                [
+                  38.171268463134766,
+                  -21.149497985839844
+                ],
+                [
+                  38.17412235915068,
+                  -21.15183689843463
+                ],
+                [
+                  38.176976255166586,
+                  -21.154175811029415
+                ],
+                [
+                  37.801830935494806,
+                  -21.527622839866957
+                ],
+                [
+                  37.67451966453095,
+                  -21.732521785533454
+                ],
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 4.020493945941689,
+              "bounds": {
+                "speed_mps": 0.3711836312100113,
+                "acceleration_mps2": 0.22598955699446843,
+                "jerk_mps3": 0.48905807912477073,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 12,
+              "max_curve_deviation_m": 0.0019929176960460982,
+              "initial_velocity": [
+                0.003549185814338365,
+                -0.0029087378643464427
+              ],
+              "terminal_velocity": [
+                -0.15832789785986354,
+                -0.2548181248641383
+              ],
+              "attempts": [
+                {
+                  "reason": "speed_hull_bound",
+                  "duration_s": 1.5076852297281333
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 2.0102469729708443
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 3.0153704594562667
+                },
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 4.020493945941689
+                }
+              ]
+            },
+            {
+              "controls": [
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ],
+                [
+                  37.39218076338309,
+                  -22.186927296749033
+                ],
+                [
+                  37.23715313319907,
+                  -22.436433862298117
+                ],
+                [
+                  36.628798367440424,
+                  -23.576800557600798
+                ],
+                [
+                  36.56439918372021,
+                  -23.863401041739852
+                ],
+                [
+                  36.5,
+                  -24.150001525878906
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 4.895777442874437,
+              "bounds": {
+                "speed_mps": 0.6793621047003611,
+                "acceleration_mps2": 0.2474508709742998,
+                "jerk_mps3": 0.5176148697662895,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 26,
+              "max_curve_deviation_m": 0.0008813601750386695,
+              "initial_velocity": [
+                -0.1583278978598625,
+                -0.2548181248641397
+              ],
+              "terminal_velocity": [
+                -0.06577012994528794,
+                -0.2927017082406258
+              ],
+              "attempts": [
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 3.6718330821558283
+                },
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 4.895777442874437
+                }
+              ]
+            },
+            {
+              "controls": [
+                [
+                  36.5,
+                  -24.150001525878906
+                ],
+                [
+                  36.40065867360272,
+                  -24.592107630269485
+                ],
+                [
+                  36.30131734720544,
+                  -25.034213734660064
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 7.552161329156476,
+              "bounds": {
+                "speed_mps": 0.5150549436190729,
+                "acceleration_mps2": 0.18500282727232625,
+                "jerk_mps3": 0.22917136298266996,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 27,
+              "max_curve_deviation_m": 0.0003584562392913558,
+              "initial_velocity": [
+                -0.0657701299452878,
+                -0.2927017082406255
+              ],
+              "terminal_velocity": [
+                0.0,
+                0.0
+              ],
+              "attempts": [
+                {
+                  "reason": "speed_hull_bound",
+                  "duration_s": 3.776080664578238
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 5.034774219437651
+                },
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 7.552161329156476
+                }
+              ]
+            }
+          ],
+          "passed": true,
+          "reason": "bounded_frozen_chain",
+          "duration_s": 16.468432717972604,
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.1,
+          "segments": [
+            {
+              "controls": [
+                [
+                  38.171268463134766,
+                  -21.149497985839844
+                ],
+                [
+                  38.17412235915068,
+                  -21.15183689843463
+                ],
+                [
+                  38.176976255166586,
+                  -21.154175811029415
+                ],
+                [
+                  37.63208257420967,
+                  -21.800821434088952
+                ],
+                [
+                  37.58964548388838,
+                  -21.86912108264445
+                ],
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 4.020493945941689,
+              "bounds": {
+                "speed_mps": 0.4279982686696573,
+                "acceleration_mps2": 0.3146003006252006,
+                "jerk_mps3": 0.7807539301286586,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 11,
+              "max_curve_deviation_m": 0.002060000384403949,
+              "initial_velocity": [
+                0.003549185814338365,
+                -0.0029087378643464427
+              ],
+              "terminal_velocity": [
+                -0.052775965953290795,
+                -0.08493937495471277
+              ],
+              "attempts": [
+                {
+                  "reason": "speed_hull_bound",
+                  "duration_s": 1.5076852297281333
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 2.0102469729708443
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 3.0153704594562667
+                },
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 4.020493945941689
+                }
+              ]
+            },
+            {
+              "controls": [
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ],
+                [
+                  37.46969457847509,
+                  -22.06217401397449
+                ],
+                [
+                  37.39218076338309,
+                  -22.186927296749033
+                ],
+                [
+                  36.56439918372021,
+                  -23.863401041739852
+                ],
+                [
+                  36.532199591860106,
+                  -24.00670128380938
+                ],
+                [
+                  36.5,
+                  -24.150001525878906
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 7.3436661643116565,
+              "bounds": {
+                "speed_mps": 0.5389167076379499,
+                "acceleration_mps2": 0.1865952344716382,
+                "jerk_mps3": 0.2616861338669373,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 24,
+              "max_curve_deviation_m": 0.0026376628808784546,
+              "initial_velocity": [
+                -0.0527759659532875,
+                -0.08493937495471321
+              ],
+              "terminal_velocity": [
+                -0.02192337664842931,
+                -0.0975672360802074
+              ],
+              "attempts": [
+                {
+                  "reason": "speed_hull_bound",
+                  "duration_s": 3.6718330821558283
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 4.895777442874437
+                },
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 7.3436661643116565
+                }
+              ]
+            },
+            {
+              "controls": [
+                [
+                  36.5,
+                  -24.150001525878906
+                ],
+                [
+                  36.46688622453424,
+                  -24.297370227342434
+                ],
+                [
+                  36.43377244906848,
+                  -24.444738928805958
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 7.552161329156476,
+              "bounds": {
+                "speed_mps": 0.584671540633915,
+                "acceleration_mps2": 0.2321822074743215,
+                "jerk_mps3": 0.3097427881756225,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 31,
+              "max_curve_deviation_m": 0.0008605747771847249,
+              "initial_velocity": [
+                -0.0219233766484277,
+                -0.0975672360802093
+              ],
+              "terminal_velocity": [
+                0.0,
+                0.0
+              ],
+              "attempts": [
+                {
+                  "reason": "speed_hull_bound",
+                  "duration_s": 3.776080664578238
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 5.034774219437651
+                },
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 7.552161329156476
+                }
+              ]
+            }
+          ],
+          "passed": true,
+          "reason": "bounded_frozen_chain",
+          "duration_s": 18.91632143940982,
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.0,
+          "segments": [
+            {
+              "controls": [
+                [
+                  38.171268463134766,
+                  -21.149497985839844
+                ],
+                [
+                  38.17554930715863,
+                  -21.153006354732025
+                ],
+                [
+                  38.1798301511825,
+                  -21.156514723624202
+                ],
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ],
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ],
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 6.030740918912533,
+              "bounds": {
+                "speed_mps": 0.3124740733415778,
+                "acceleration_mps2": 0.16083349811172915,
+                "jerk_mps3": 0.2749192724331669,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 10,
+              "max_curve_deviation_m": 0.0031139503827909178,
+              "initial_velocity": [
+                0.0035491858143354192,
+                -0.0029087378643464423
+              ],
+              "terminal_velocity": [
+                0.0,
+                0.0
+              ],
+              "attempts": [
+                {
+                  "reason": "speed_hull_bound",
+                  "duration_s": 1.5076852297281333
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 2.0102469729708443
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 3.0153704594562667
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 4.020493945941689
+                },
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 6.030740918912533
+                }
+              ]
+            },
+            {
+              "controls": [
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ],
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ],
+                [
+                  37.5472083935671,
+                  -21.93742073119995
+                ],
+                [
+                  36.5,
+                  -24.150001525878906
+                ],
+                [
+                  36.5,
+                  -24.150001525878906
+                ],
+                [
+                  36.5,
+                  -24.150001525878906
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 7.3436661643116565,
+              "bounds": {
+                "speed_mps": 0.625,
+                "acceleration_mps2": 0.2641874131064233,
+                "jerk_mps3": 0.3708550041509195,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 32,
+              "max_curve_deviation_m": 7.511432776347874e-15,
+              "initial_velocity": [
+                0.0,
+                0.0
+              ],
+              "terminal_velocity": [
+                0.0,
+                0.0
+              ],
+              "attempts": [
+                {
+                  "reason": "speed_hull_bound",
+                  "duration_s": 3.6718330821558283
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 4.895777442874437
+                },
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 7.3436661643116565
+                }
+              ]
+            },
+            {
+              "controls": [
+                [
+                  36.5,
+                  -24.150001525878906
+                ],
+                [
+                  36.5,
+                  -24.150001525878906
+                ],
+                [
+                  36.5,
+                  -24.150001525878906
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ],
+                [
+                  36.5,
+                  -26.66738863559773
+                ]
+              ],
+              "model_certificate_passed": true,
+              "online_permission": false,
+              "execution_changed": false,
+              "duration_s": 7.552161329156476,
+              "bounds": {
+                "speed_mps": 0.625,
+                "acceleration_mps2": 0.25689389859516715,
+                "jerk_mps3": 0.3506610089840669,
+                "refinement_depth": 4
+              },
+              "certificate_scope": "specified boundary state and frozen observed 2D scene",
+              "initial_acceleration_boundary_is_zero": true,
+              "jerk_limit_checked": false,
+              "reason": "bounded_frozen_model",
+              "chord_count": 34,
+              "max_curve_deviation_m": 1.3877787807814457e-17,
+              "initial_velocity": [
+                0.0,
+                0.0
+              ],
+              "terminal_velocity": [
+                0.0,
+                0.0
+              ],
+              "attempts": [
+                {
+                  "reason": "speed_hull_bound",
+                  "duration_s": 3.776080664578238
+                },
+                {
+                  "reason": "acceleration_hull_bound",
+                  "duration_s": 5.034774219437651
+                },
+                {
+                  "reason": "bounded_frozen_model",
+                  "duration_s": 7.552161329156476
+                }
+              ]
+            }
+          ],
+          "passed": true,
+          "reason": "bounded_frozen_chain",
+          "duration_s": 20.926568412380668,
+          "route_variant": "original"
+        }
+      ],
+      "selected": 1,
+      "routes": {
+        "original": [
+          [
+            38.171268463134766,
+            -21.149497985839844
+          ],
+          [
+            37.5472083935671,
+            -21.93742073119995
+          ],
+          [
+            36.5,
+            -24.150001525878906
+          ],
+          [
+            36.5,
+            -26.66738863559773
+          ]
+        ]
+      },
+      "limitation": "Frozen XY model; finite grid, no time optimality or tracking guarantee",
+      "check_reason_counts": {
+        "acceleration_hull_bound": 20,
+        "outside_route_leg_capsule": 1,
+        "speed_hull_bound": 10,
+        "bounded_frozen_model": 12
+      },
+      "reason": "candidate_found",
+      "status": "candidate_found",
+      "route": [
+        [
+          38.171268463134766,
+          -21.149497985839844
+        ],
+        [
+          37.5472083935671,
+          -21.93742073119995
+        ],
+        [
+          36.5,
+          -24.150001525878906
+        ],
+        [
+          36.5,
+          -26.66738863559773
+        ]
+      ],
+      "initial_acceleration_assumed_zero": true,
+      "recorded_acceleration_xy": [
+        -0.005206641741096973,
+        0.004222272429615259
+      ],
+      "acceleration_source": "diagnostic_zero_override",
+      "source_snapshot_changed": false,
+      "analysis_ms": 25.938500000393105
+    },
+    {
+      "file": "flight_route_replay_06.json.gz",
+      "online_permission": false,
+      "execution_changed": false,
+      "trials": [
+        {
+          "join_speed_mps": 0.8,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 1.5
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 3.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.0
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.5,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 1.5
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 3.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.0
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.3,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 1.5
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 3.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.0
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.1,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 1.5
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 3.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.0
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.0,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 1.5
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 3.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.0
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.0
+            }
+          ],
+          "route_variant": "original"
+        }
+      ],
+      "selected": null,
+      "routes": {
+        "original": [
+          [
+            43.433162689208984,
+            -40.5330696105957
+          ],
+          [
+            43.90874099731445,
+            -39.900001525878906
+          ],
+          [
+            47.0,
+            -39.900001525878906
+          ],
+          [
+            48.48262408899676,
+            -41.199512758581115
+          ]
+        ]
+      },
+      "limitation": "Frozen XY model; finite grid, no time optimality or tracking guarantee",
+      "check_reason_counts": {
+        "acceleration_hull_bound": 10,
+        "outside_route_leg_capsule": 15
+      },
+      "reason": "no_certified_chain",
+      "status": "no_certified_chain",
+      "route": [
+        [
+          43.433162689208984,
+          -40.5330696105957
+        ],
+        [
+          43.90874099731445,
+          -39.900001525878906
+        ],
+        [
+          47.0,
+          -39.900001525878906
+        ],
+        [
+          48.48262408899676,
+          -41.199512758581115
+        ]
+      ],
+      "initial_acceleration_assumed_zero": true,
+      "recorded_acceleration_xy": [
+        0.046867724508047104,
+        -0.011803819797933102
+      ],
+      "acceleration_source": "diagnostic_zero_override",
+      "source_snapshot_changed": false,
+      "analysis_ms": 3.931399999601126
+    },
+    {
+      "file": "flight_route_replay_07.json.gz",
+      "online_permission": false,
+      "execution_changed": false,
+      "trials": [
+        {
+          "join_speed_mps": 0.8,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "speed_hull_bound",
+              "duration_s": 1.599895461169283
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 2.1331939482257107
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 3.199790922338566
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.2663878964514215
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.399581844677132
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.5,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "speed_hull_bound",
+              "duration_s": 1.599895461169283
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.1331939482257107
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 3.199790922338566
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.2663878964514215
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.399581844677132
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.3,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "speed_hull_bound",
+              "duration_s": 1.599895461169283
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.1331939482257107
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 3.199790922338566
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.2663878964514215
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.399581844677132
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.1,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "speed_hull_bound",
+              "duration_s": 1.599895461169283
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.1331939482257107
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 3.199790922338566
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.2663878964514215
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.399581844677132
+            }
+          ],
+          "route_variant": "original"
+        },
+        {
+          "join_speed_mps": 0.0,
+          "segments": [],
+          "passed": false,
+          "reason": "outside_route_leg_capsule",
+          "failed_segment": 0,
+          "failed_attempts": [
+            {
+              "reason": "speed_hull_bound",
+              "duration_s": 1.599895461169283
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 2.1331939482257107
+            },
+            {
+              "reason": "acceleration_hull_bound",
+              "duration_s": 3.199790922338566
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 4.2663878964514215
+            },
+            {
+              "reason": "outside_route_leg_capsule",
+              "duration_s": 6.399581844677132
+            }
+          ],
+          "route_variant": "original"
+        }
+      ],
+      "selected": null,
+      "routes": {
+        "original": [
+          [
+            60.831729888916016,
+            -50.8193359375
+          ],
+          [
+            60.928295041694014,
+            -49.757119256942
+          ],
+          [
+            66.01216214962241,
+            -50.2192889940264
+          ]
+        ]
+      },
+      "limitation": "Frozen XY model; finite grid, no time optimality or tracking guarantee",
+      "check_reason_counts": {
+        "speed_hull_bound": 5,
+        "outside_route_leg_capsule": 13,
+        "acceleration_hull_bound": 7
+      },
+      "reason": "no_certified_chain",
+      "status": "no_certified_chain",
+      "route": [
+        [
+          60.831729888916016,
+          -50.8193359375
+        ],
+        [
+          60.928295041694014,
+          -49.757119256942
+        ],
+        [
+          66.01216214962241,
+          -50.2192889940264
+        ]
+      ],
+      "initial_acceleration_assumed_zero": true,
+      "recorded_acceleration_xy": [
+        -0.0532262809574604,
+        0.0009707112330943346
+      ],
+      "acceleration_source": "diagnostic_zero_override",
+      "source_snapshot_changed": false,
+      "analysis_ms": 4.594799999722454
+    },
+    {
+      "file": "flight_route_replay_08.json.gz",
+      "online_permission": false,
+      "execution_changed": false,
+      "status": "insufficient_preview_or_velocity"
+    }
+  ]
+}

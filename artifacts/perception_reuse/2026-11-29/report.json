@@ -1,0 +1,1 @@
+{"cases": [{"case": "reuse_off", "cleanup_verified": true, "elapsed_s": 130.05689630000052, "minimum_separation_m": 3.0, "passed": true}, {"case": "reuse_on", "cleanup_verified": true, "elapsed_s": 132.9923278999995, "minimum_separation_m": 3.0, "passed": true}], "evidence": "serial_off_on_perception_reuse_dual_uav_exploratory_pair", "not_statistical_performance_proof": true}

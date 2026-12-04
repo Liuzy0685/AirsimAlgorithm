@@ -1,0 +1,265 @@
+{
+  "evidence": "one real dual-UAV audit flight; no causal or statistical guarantee",
+  "source_parent": "5859ea3f5bbb5b0e89ba5f6748d587096879510f",
+  "flight_acceptance_passed": true,
+  "elapsed_s": 153.89568919999874,
+  "minimum_separation_m": 3.0,
+  "incomplete_frames": 0,
+  "collision_events": 0,
+  "cleanup_verified": true,
+  "ue_exited": true,
+  "state_sim_to_wall_time_ratio": 0.46104233911800835,
+  "vehicles": {
+    "Drone1": {
+      "perception_total": 1078,
+      "perception_retained": 1078,
+      "perception_overwritten": 0,
+      "perception_invalid": 0,
+      "perception_errors": {},
+      "dispatch_total": 2163,
+      "dispatch_invalid": 0,
+      "dispatch_overwritten": 0,
+      "dispatch_summary": {
+        "rpc_submit_ms": {
+          "count": 2163,
+          "median": 0.24149999808287248,
+          "p95": 0.703319999593078,
+          "minimum": 0.1441000022168737,
+          "maximum": 3.4794000021065585
+        },
+        "lidar_request_age_ms": {
+          "count": 2163,
+          "median": 125.69489999805228,
+          "p95": 272.510680002597,
+          "minimum": 14.975900001445552,
+          "maximum": 326.5582000021823
+        },
+        "lidar_receive_age_ms": {
+          "count": 2163,
+          "median": 122.34639999951469,
+          "p95": 268.75533999955223,
+          "minimum": 11.137500001495937,
+          "maximum": 312.43629999880795
+        },
+        "state_age_ms": {
+          "count": 2163,
+          "median": 110.58690000209026,
+          "p95": 200.9193599988066,
+          "minimum": 4.201799998554634,
+          "maximum": 236.69589999917662
+        },
+        "command_duration_ms": {
+          "count": 2163,
+          "median": 150.0,
+          "p95": 150.0,
+          "minimum": 50.0,
+          "maximum": 150.0
+        },
+        "budget_after_duration_ms": {
+          "count": 2163,
+          "median": 293.94979999924544,
+          "p95": 402.09287999714434,
+          "minimum": 123.44179999636253,
+          "maximum": 530.8467999995628
+        }
+      },
+      "negative_budget_count": 0,
+      "timestamps": {
+        "advanced": 469,
+        "repeated": 609,
+        "regressed": 0,
+        "invalid_or_missing": 0
+      },
+      "matched": 2163,
+      "unmatched": 0,
+      "request_to_receive_ms": {
+        "count": 1078,
+        "median": 3.212800000255811,
+        "p95": 4.648180001640867,
+        "minimum": 2.427999999781605,
+        "maximum": 14.121900003374321,
+        "sum": 3777.071199936472
+      },
+      "reader_work_ms": {
+        "count": 1078,
+        "median": 5.570900000748225,
+        "p95": 8.001865002188422,
+        "minimum": 3.986899999290472,
+        "maximum": 17.78810000178055,
+        "sum": 6432.660899979965
+      },
+      "processing_after_raw_publish_ms": {
+        "count": 1078,
+        "median": 13.089199997921241,
+        "p95": 31.37160999904154,
+        "minimum": 8.655099998577498,
+        "maximum": 47.86160000003292,
+        "sum": 17928.278300034435
+      },
+      "repeat_processing_after_raw_publish_ms": {
+        "count": 609,
+        "median": 13.356800001929514,
+        "p95": 26.26744000153849,
+        "minimum": 8.655099998577498,
+        "maximum": 36.01689999777591,
+        "sum": 9765.894500040304
+      },
+      "observed_new_raw_publication_gap_ms": {
+        "count": 468,
+        "median": 201.18170000023383,
+        "p95": 302.2870850010804,
+        "minimum": 195.49760000154492,
+        "maximum": 307.8735000017332,
+        "sum": 108110.85829999865
+      },
+      "scan_sim_timestamp_gap_ms": {
+        "count": 468,
+        "median": 102.002176,
+        "p95": 102.002176,
+        "minimum": 102.002176,
+        "maximum": 102.002176,
+        "sum": 47737.018368000005
+      },
+      "raw_sim_to_host_time_ratio": 0.4415561870347356,
+      "tightest_budget": {
+        "client_call_monotonic_s": 21264.3315177,
+        "scan_timestamp_ns": "1795960572030856448",
+        "request_to_receive_ms": 14.121900003374321,
+        "receive_to_raw_publish_ms": 3.525599997374229,
+        "raw_publish_to_dispatch_ms": 308.9107000014337,
+        "processing_after_raw_publish_ms": 20.283600002585445,
+        "processing_completed_before_dispatch": true,
+        "lidar_request_age_ms": 326.5582000021823,
+        "budget_after_duration_ms": 123.44179999636253
+      },
+      "tightest_repeated_reads_before_dispatch": 2,
+      "next_raw_update_after_tightest_ms": 190.52250000095228
+    },
+    "Drone2": {
+      "perception_total": 1078,
+      "perception_retained": 1078,
+      "perception_overwritten": 0,
+      "perception_invalid": 0,
+      "perception_errors": {},
+      "dispatch_total": 2166,
+      "dispatch_invalid": 0,
+      "dispatch_overwritten": 0,
+      "dispatch_summary": {
+        "rpc_submit_ms": {
+          "count": 2166,
+          "median": 0.22895000074640848,
+          "p95": 0.518600001669256,
+          "minimum": 0.12220000280649401,
+          "maximum": 3.775799999857554
+        },
+        "lidar_request_age_ms": {
+          "count": 2166,
+          "median": 125.56599999879836,
+          "p95": 272.4703750000117,
+          "minimum": 15.255300000717398,
+          "maximum": 320.78420000107144
+        },
+        "lidar_receive_age_ms": {
+          "count": 2166,
+          "median": 122.31419999989157,
+          "p95": 269.1944999996849,
+          "minimum": 11.482199999591103,
+          "maximum": 316.3860000022396
+        },
+        "state_age_ms": {
+          "count": 2166,
+          "median": 110.61005000010482,
+          "p95": 200.43989999885525,
+          "minimum": 4.779000002599787,
+          "maximum": 233.351799997763
+        },
+        "command_duration_ms": {
+          "count": 2166,
+          "median": 150.0,
+          "p95": 150.0,
+          "minimum": 7.690199998614866,
+          "maximum": 150.0
+        },
+        "budget_after_duration_ms": {
+          "count": 2166,
+          "median": 297.3921499993594,
+          "p95": 404.771424998944,
+          "minimum": 130.6360999966273,
+          "maximum": 499.5749999972759
+        }
+      },
+      "negative_budget_count": 0,
+      "timestamps": {
+        "advanced": 470,
+        "repeated": 608,
+        "regressed": 0,
+        "invalid_or_missing": 0
+      },
+      "matched": 2166,
+      "unmatched": 0,
+      "request_to_receive_ms": {
+        "count": 1078,
+        "median": 3.187999998772284,
+        "p95": 4.65105000166659,
+        "minimum": 2.40259999918635,
+        "maximum": 18.845999999030028,
+        "sum": 3756.715300045471
+      },
+      "reader_work_ms": {
+        "count": 1078,
+        "median": 5.634450000798097,
+        "p95": 8.347430000503664,
+        "minimum": 4.037499998958083,
+        "maximum": 21.069500002340646,
+        "sum": 6485.4131000247435
+      },
+      "processing_after_raw_publish_ms": {
+        "count": 1078,
+        "median": 12.728599998808932,
+        "p95": 25.328825000178767,
+        "minimum": 8.907600000384264,
+        "maximum": 47.82319999867468,
+        "sum": 16549.562199998036
+      },
+      "repeat_processing_after_raw_publish_ms": {
+        "count": 608,
+        "median": 12.787550002030912,
+        "p95": 25.172924998696544,
+        "minimum": 8.907600000384264,
+        "maximum": 47.82319999867468,
+        "sum": 9367.360800031747
+      },
+      "observed_new_raw_publication_gap_ms": {
+        "count": 469,
+        "median": 201.3516000006348,
+        "p95": 303.3222999998543,
+        "minimum": 100.36620000028051,
+        "maximum": 311.12209999992047,
+        "sum": 108160.46930000084
+      },
+      "scan_sim_timestamp_gap_ms": {
+        "count": 469,
+        "median": 102.002176,
+        "p95": 102.002176,
+        "minimum": 102.002176,
+        "maximum": 102.002176,
+        "sum": 47839.020544
+      },
+      "raw_sim_to_host_time_ratio": 0.4422967175864466,
+      "tightest_budget": {
+        "client_call_monotonic_s": 21262.488827,
+        "scan_timestamp_ns": "1795960571316841216",
+        "request_to_receive_ms": 4.230200000165496,
+        "receive_to_raw_publish_ms": 2.793700001348043,
+        "raw_publish_to_dispatch_ms": 312.34000000040396,
+        "processing_after_raw_publish_ms": 20.206400000461144,
+        "processing_completed_before_dispatch": true,
+        "lidar_request_age_ms": 319.3639000019175,
+        "budget_after_duration_ms": 130.6360999966273
+      },
+      "tightest_repeated_reads_before_dispatch": 2,
+      "next_raw_update_after_tightest_ms": 199.66959999874234
+    }
+  },
+  "current_source_verified_files": 143
+}

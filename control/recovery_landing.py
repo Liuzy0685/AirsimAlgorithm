@@ -5,6 +5,7 @@ requires exclusive fleet locks and a stationary, separated fleet. New collision
 events remain fatal unless confirmed as stationary landed ground contact.
 """
 import itertools
+import copy
 import json
 import math
 import socket
@@ -33,7 +34,8 @@ class _NoVelocityDispatcher:
 
 class RecoveryLanding:
     def __init__(self, profile, client, *, clock=time.monotonic, sleep=time.sleep,
-                 lock_acquire=None, lock_release=None, timeout_s=30., ground_reference=None):
+                 lock_acquire=None, lock_release=None, timeout_s=90., ground_reference=None,
+                 task_id=None,lifecycle_histories=None,journal_directory=None):
         from flight_modes.shared_flight_session import SharedFlightSession
         self.profile, self.raw, self.clock, self.sleep = profile, client, clock, sleep
         self.acquire = lock_acquire or SharedFlightSession.acquire_lock
@@ -41,7 +43,11 @@ class RecoveryLanding:
         self.timeout_s = timeout_s
         self.locks, self.proxies, self.baselines, self.stamps = {}, {}, {}, {}
         self.advanced_at = {}
-        self.ground_reference=ground_reference or {}
+        self.ground_reference=copy.deepcopy(ground_reference or {})
+        self.task_id=task_id
+        self.lifecycle_histories=copy.deepcopy(lifecycle_histories or {})
+        self.journal_directory=journal_directory
+        self.last_collision_stamp={}
         self.ground_history={}
         self.observation_trace=[]
         self.confirmed = set()
@@ -51,6 +57,12 @@ class RecoveryLanding:
 
     def observe(self, *, initial=False):
         started = self.clock()
+        from control.local_simulator_identity import local_simulator_identity
+        bound=[ref.get('reference_simulator_identity') for ref in self.ground_reference.values()
+               if isinstance(ref,dict) and ref.get('reference_simulator_identity') is not None]
+        identity=local_simulator_identity() if bound else None
+        require(all(value==identity for value in bound),'recovery_simulator_instance_changed',
+                'Simulator process differs or its identity is unavailable; no historical takeover',409)
         states = {}
         for name in self.profile.names:
             raw = self.raw.getMultirotorState(vehicle_name=name)
@@ -72,6 +84,9 @@ class RecoveryLanding:
             require(type(col.has_collided) is bool and type(col.time_stamp) is int
                     and col.time_stamp >= 0 and (not col.has_collided or col.time_stamp > 0),
                     'invalid_recovery_collision', 'Invalid collision timestamp', 409)
+            require(col.time_stamp>=self.last_collision_stamp.get(name,0),
+                    'recovery_collision_timestamp_regressed','Collision history regressed; no takeover',409)
+            self.last_collision_stamp[name]=col.time_stamp
             collision = CollisionState(has_collided=bool(col.has_collided), object_name=col.object_name,
                 normal_ned=_vector(col.normal), penetration_depth=col.penetration_depth,
                 raw_timestamp=col.time_stamp)
@@ -81,12 +96,23 @@ class RecoveryLanding:
             common = [pos[i]+spawn.get(k, 0.) for i, k in enumerate(('X','Y','Z'))]
             ref=self.ground_reference.get(name,{})
             ref_position=ref.get('position_ned_m',[])
+            original_stamp=None
+            if 'reference_kind' in ref:
+                from control.ground_reference import valid_ground_reference
+                require(valid_ground_reference(self.profile,name,ref),'invalid_recovery_ground_reference',
+                        'Preflight ground evidence is invalid or belongs to another profile',409)
+                require(raw.timestamp>=ref['sim_timestamp_ns'],'recovery_ground_reference_ahead_of_simulator',
+                        'Simulator state predates the launch reference',409)
+                if ref.get('reference_simulator_identity') is not None:
+                    original_stamp=ref['collision_timestamp_ns']
             previous = self.baselines.setdefault(name, col.time_stamp)
             from control.ground_contact import GROUND_OBJECT_NAMES
             # A new floor hit may precede the SDK's landed-state transition.
             # It is observed, not ignored: require the original A-verified
             # takeoff ground height, normal/depth, then a stable dwell below.
-            contact_candidate=(collision.raw_timestamp > previous and collision.object_name in GROUND_OBJECT_NAMES
+            historical_contact=(original_stamp is not None and collision.raw_timestamp>original_stamp)
+            contact_candidate=((collision.raw_timestamp > previous or historical_contact)
+                and collision.raw_timestamp<=raw.timestamp and collision.object_name in GROUND_OBJECT_NAMES
                 and ref.get('landed_state')==0 and len(ref_position)==3
                 and all(type(v) in (int,float) and math.isfinite(v) for v in ref_position)
                 and abs(common[2]-ref_position[2])<=.15
@@ -102,7 +128,7 @@ class RecoveryLanding:
                 if advanced:history['frames']+=1
                 fallback=self.clock()-history['since']>=2. and history['frames']>=5
             else:self.ground_history.pop(name,None)
-            if collision.has_collided or collision.raw_timestamp != previous:
+            if collision.has_collided or collision.raw_timestamp>0 or collision.raw_timestamp != previous:
                 # Existing wall contact is never a permissible takeover baseline.
                 require(collision.object_name in GROUND_OBJECT_NAMES and (
                     ground or contact_candidate or (raw.landed_state == 1 and col.time_stamp == previous
@@ -124,6 +150,7 @@ class RecoveryLanding:
                 collision_timestamp=collision.raw_timestamp,collision_pulse=collision.has_collided,
                 contact_normal=collision.normal_ned,penetration_depth=collision.penetration_depth,
                 contact_candidate=contact_candidate,
+                preflight_collision_timestamp=original_stamp,historical_contact=historical_contact,
                 reference_position=ref_position,stable_frames=history.get('frames',0),
                 stable_dwell_s=max(0.,self.clock()-history['since']) if history else 0.,confirmed=states[name]['landed']))
             del self.observation_trace[:-250]
@@ -182,12 +209,30 @@ class RecoveryLanding:
                 self.authority.acquire(name,self.controller_id)
                 proxy=gateway.bind_raw_client(self.raw,vehicle_name=name,controller_id=self.controller_id)
                 proxy.lifecycle_guard=lambda api,args,kwargs,n=name:self.guard(n,api,args,kwargs)
+                if self.journal_directory is not None:
+                    from control.lifecycle_journal import LifecycleJournal
+                    from pathlib import Path
+                    proxy.lifecycle_journal=LifecycleJournal(Path(self.journal_directory)/(name+'.lifecycle.jsonl'),
+                        task_id=self.task_id,name=name,settings=self.profile.settings,raw=self.raw,role='recovery')
                 self.proxies[name]=proxy
             for name in self.profile.names:
                 proxy=self.proxies[name]
                 states=self.observe()
-                proxy.enableApiControl(True,vehicle_name=name)
-                if not states[name]['landed']:
+                from control.lifecycle_journal import disarm_proof
+                proof=None
+                histories=self.lifecycle_histories.get(name,[])
+                previous_header_stamp=0
+                for index,rows in enumerate(histories):
+                    try:
+                        if index>0 and rows[0].get('role')!='recovery':raise ValueError('flight journal cannot restart a task')
+                        if rows[0]['sim_timestamp_ns']<previous_header_stamp:raise ValueError('journal history regressed')
+                        previous_header_stamp=rows[0]['sim_timestamp_ns']
+                        proof=disarm_proof(rows,task_id=self.task_id,name=name,settings=self.profile.settings,
+                            reference=self.ground_reference.get(name,{}),prior=proof,strict=True)
+                        if rows[0]['sim_timestamp_ns']>states[name]['raw'].timestamp:raise ValueError('journal ahead of simulator')
+                    except (ValueError,KeyError,IndexError,TypeError):proof=None;break
+                if not proof:proxy.enableApiControl(True,vehicle_name=name)
+                if not proof and not states[name]['landed']:
                     proxy.landAsync(timeout_sec=self.timeout_s,vehicle_name=name)
                     self.in_flight_land.add(name)
                 deadline=self.clock()+self.timeout_s
@@ -204,10 +249,13 @@ class RecoveryLanding:
                 results[name]['landing_confirmed']=True
                 results[name]['landing_confirmation']=states[name]['confirmation']
                 results[name]['reported_landed_state']=states[name]['reported_landed_state']
-                require(proxy.armDisarm(False,vehicle_name=name) is True,
-                        'recovery_disarm_unconfirmed',f'{name} disarm rejected',409)
+                if not proof:
+                    require(proxy.armDisarm(False,vehicle_name=name) is True,
+                            'recovery_disarm_unconfirmed',f'{name} disarm rejected',409)
+                results[name]['disarm_confirmation']=proof or 'recovery_disarm_receipt'
                 results[name]['disarmed']=True
-                proxy.enableApiControl(False,vehicle_name=name)
+                if not proof or self.raw.isApiControlEnabled(vehicle_name=name) is not False:
+                    proxy.enableApiControl(False,vehicle_name=name)
                 require(self.raw.isApiControlEnabled(vehicle_name=name) is False,
                         'recovery_release_unconfirmed',f'{name} API release not confirmed',409)
                 require(self.observe()[name]['landed'],'recovery_not_landed','Landing state changed after release',409)

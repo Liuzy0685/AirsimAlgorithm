@@ -1,0 +1,1 @@
+{"kind": "header", "version": 1, "role": "recovery", "task_id": "five-exchange-20261204", "vehicle": "Drone1", "vehicles_sha256": "606e67e8e2bf2ca77b8684e7bdfb9107e4223b8ddbe9836b8ca18db5932a1281", "simulator_identity": {"port": 41451, "pid": 20296, "process_start_filetime": 134408585829297244}, "sim_timestamp_ns": 1796385042531134464, "initial_released": true}

@@ -1,0 +1,81 @@
+{
+  "scope": "synthetic SensorLocal geometry; actual filter/sector function; not flight or RPC performance",
+  "points": 8000,
+  "frames": 48,
+  "output_equality_comparisons": 192,
+  "order": "off/on/on/off",
+  "source_sha256": {
+    "flight_modes\\automatic_mode.py": "aa7dd97a034276285908b771863179bc637c8690d9b293097dcdeb65560d0582",
+    "perception\\scan_reuse.py": "86dda844f6bb621278b5cbced1a2ba5324c8203802defd563a2941986112cff7"
+  },
+  "cases": [
+    {
+      "enabled": false,
+      "calls": 48,
+      "hits": 0,
+      "computations": 48,
+      "total": {
+        "median_ms": 4.864200000156416,
+        "p95_ms": 7.137550000879855,
+        "sum_ms": 255.5849000091257
+      },
+      "hit": null,
+      "miss": null
+    },
+    {
+      "enabled": true,
+      "calls": 48,
+      "hits": 32,
+      "computations": 16,
+      "total": {
+        "median_ms": 0.307250000332715,
+        "p95_ms": 5.175769999914337,
+        "sum_ms": 89.34760001648101
+      },
+      "hit": {
+        "median_ms": 0.29940000058559235,
+        "p95_ms": 0.3484000006210408,
+        "sum_ms": 9.616900017135777
+      },
+      "miss": {
+        "median_ms": 5.03144999856886,
+        "p95_ms": 5.26354999965406,
+        "sum_ms": 79.73069999934523
+      }
+    },
+    {
+      "enabled": true,
+      "calls": 48,
+      "hits": 32,
+      "computations": 16,
+      "total": {
+        "median_ms": 0.30494999919028487,
+        "p95_ms": 4.856240000481193,
+        "sum_ms": 86.37440000165952
+      },
+      "hit": {
+        "median_ms": 0.29255000117700547,
+        "p95_ms": 0.339745000928815,
+        "sum_ms": 9.591800000634976
+      },
+      "miss": {
+        "median_ms": 4.7841499999776715,
+        "p95_ms": 4.977625001629349,
+        "sum_ms": 76.78260000102455
+      }
+    },
+    {
+      "enabled": false,
+      "calls": 48,
+      "hits": 0,
+      "computations": 48,
+      "total": {
+        "median_ms": 4.665499998736777,
+        "p95_ms": 6.2240099998234655,
+        "sum_ms": 233.41619999337127
+      },
+      "hit": null,
+      "miss": null
+    }
+  ]
+}

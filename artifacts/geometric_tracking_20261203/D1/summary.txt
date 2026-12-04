@@ -1,0 +1,10 @@
+22:12:35 [INFO] root: scene_mission_admitted algorithm=trajectory goal_xy=[72.0999984741211, -61.900001525878906] radius_m=110.0 exact_ground_count=87
+22:16:21 [INFO] automatic_mode: trajectory_flight_summary  success=true  term=mission_complete  dur=216.97  frames=4336  dist_start=95.03  dist_final=0.17  max_progress=94.99  path_len=129.05  max_lat_dev=11.83  min_clear=0.98  episodes=6  episode_success=100%  episode_dur=132.25  switches=45  opposite_switches=9  no_feasible=10  recovery=0  overruns=0  max_overrun=9.5ms  avg_dt=50.0ms  lidar_stale=929  stuck=0  stalled=2
+22:16:21 [INFO] automatic_mode: realtime_architecture_summary  duration_s=217.0  control_frames=4336  control_hz_mean=19.98  dt_median_ms=50.00  dt_p95_ms=52.23  dt_max_ms=59.46  control_overrun_warn_count=0  control_overrun_stop_count=0  cbmba_completed=310  cbmba_mean_ms=69.06  cbmba_max_ms=166.62  trajectory_plans_completed=1409  trajectory_mean_ms=9.09  trajectory_max_ms=15.63  perception_snapshot_age_mean_ms=67.22  perception_snapshot_age_p95_ms=113.28  perception_stale_count=0  trajectory_dispatch_count=4175  hover_dispatch_count=160  hover_dispatch_total=160  hover_due_perception_stale=0  hover_due_control_overrun=0  hover_due_trajectory_stale=0  hover_due_no_feasible=57  hover_due_other=103  map_updates_completed=1994  map_mean_ms=82.56  map_p95_ms=111.71  map_max_ms=127.91  map_requests_submitted=1995  map_requests_coalesced=163  map_ipc_put_mean_ms=0.024  map_ipc_poll_mean_ms=0.270  loop_start_interval_median_ms=50.00  loop_start_interval_p95_ms=52.23  tight_loop_lt25ms_count=0  tight_loop_lt40ms_count=0  deadline_resync_count=0  post_resync_tight_loop_count=0  max_altitude_error_m=0.218
+22:16:38 [INFO] flight_session: landing_confirmed  source=scene_verified_support  polls=12
+22:16:38 [INFO] flight_session: landing_confirmed  phase=LANDED
+22:16:38 [INFO] flight_session: disarm_completed
+22:16:38 [INFO] flight_session: disarm_completed
+22:16:38 [INFO] flight_session: api_control_released
+22:16:38 [INFO] flight_session: api_control_released
+22:16:38 [INFO] flight_session: Session cleanup complete (phase=CONTROL_RELEASED).

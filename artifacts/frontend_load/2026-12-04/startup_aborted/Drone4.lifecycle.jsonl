@@ -1,0 +1,1 @@
+{"kind": "header", "version": 1, "role": "flight", "task_id": "swarm-mission", "vehicle": "Drone4", "vehicles_sha256": "606e67e8e2bf2ca77b8684e7bdfb9107e4223b8ddbe9836b8ca18db5932a1281", "simulator_identity": {"port": 41451, "pid": 27036, "process_start_filetime": 134408330815303111}, "sim_timestamp_ns": 1796359496953901312, "initial_released": true}

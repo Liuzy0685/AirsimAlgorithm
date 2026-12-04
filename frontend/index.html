@@ -43,6 +43,22 @@
         <article class="summary-card"><span>数据状态</span><strong id="data-status">等待数据</strong></article>
       </section>
 
+      <section class="panel mapping-panel" aria-labelledby="mapping-heading">
+        <div class="panel-heading"><div><p class="eyebrow">LIVE 3D MAPPING</p><h2 id="mapping-heading">实时三维局部地图</h2></div><span id="mapping-status" class="status-pill offline">等待地图服务</span></div>
+        <div class="mapping-toolbar">
+          <button id="mapping-pause" class="secondary-button" type="button">暂停画面</button>
+          <button id="mapping-fit" class="secondary-button" type="button">全景视角</button>
+          <label><input id="mapping-follow" type="checkbox" /> 跟随扫描位置</label>
+          <label><input id="mapping-grid" type="checkbox" checked /> 参考网格</label>
+          <label><input id="mapping-reference" type="checkbox" /> 静态地图参考</label>
+          <label>点大小 <input id="mapping-point-size" type="range" min="3" max="18" value="8" aria-label="三维点大小" /></label>
+        </div>
+        <div class="mapping-stage" id="mapping-stage"><div id="mapping-empty" class="mapping-empty">等待点云。可先使用离线回放，无需启动仿真。</div><div id="mapping-source-badge" class="mapping-source-badge">未连接</div></div>
+        <div class="mapping-metrics"><span id="mapping-count">0 个表面点</span><span id="mapping-age">扫描时间：—</span><span id="mapping-detail">局部范围 20 m · 体素 0.20 m</span><span id="mapping-render">渲染：—</span></div>
+        <p id="mapping-message" class="mapping-note">拖动旋转，滚轮缩放，右键平移。点云是已观测表面；空白区域不代表无障碍。</p>
+        <p id="mapping-overlays" class="mapping-note">青色为传感器扫描位置与轨迹；无人机和任务图层仅在实时模式叠加。</p>
+      </section>
+
       <section class="layout-grid">
         <article class="panel map-panel">
           <div class="panel-heading">
@@ -51,7 +67,7 @@
           </div>
           <div id="map" class="map" aria-label="World NED map"><div class="map-empty">连接任务 API 后读取真实地图</div></div>
           <div class="map-footer"><span id="map-coverage">地图覆盖范围：—</span><span id="map-coordinates">点击地图设置领航机终点</span></div>
-          <div class="map-legend" aria-label="地图图例"><span><i class="legend-swatch legend-obstacle"></i>已导出障碍包围盒</span><span><i class="legend-swatch legend-start"></i>实测起点</span><span><i class="legend-swatch legend-goal"></i>任务终点</span><span><i class="legend-swatch legend-slot"></i>名义槽位</span><span><i class="legend-swatch legend-current"></i>实际跟随目标</span><span><i class="legend-swatch legend-drone"></i>无人机/航迹</span></div>
+          <div class="map-legend" aria-label="地图图例"><span><i class="legend-swatch legend-obstacle"></i>已导出障碍包围盒</span><span><i class="legend-swatch legend-start"></i>实测起点</span><span><i class="legend-swatch legend-goal"></i>当前任务终点</span><span><i class="legend-swatch legend-draft-goal"></i>待创建终点</span><span><i class="legend-swatch legend-slot"></i>名义槽位</span><span><i class="legend-swatch legend-current"></i>实际跟随目标</span><span><i class="legend-swatch legend-drone"></i>无人机/航迹</span></div>
           <p class="map-note">X=北、Y=东、Z=下。地图是实测柱体渲染网格包围盒的部分覆盖，预览槽位不是已验证可飞路径；真正执行仍由 A 的实时感知和安全网关决定。</p>
         </article>
 
@@ -110,6 +126,8 @@
         </div>
       </div>
     </main>
-    <script src="/static/app.js?v=20261122-04" defer></script>
+    <script type="importmap">{"imports":{"three":"/static/vendor/three.module.js"}}</script>
+    <script src="/static/app.js?v=20261129-01" defer></script>
+    <script type="module" src="/static/map3d.js?v=20261129-03"></script>
   </body>
 </html>

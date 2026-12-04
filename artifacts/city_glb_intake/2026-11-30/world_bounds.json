@@ -1,0 +1,46 @@
+[
+  {
+    "file": "modular_low_poly_city.glb",
+    "scene_instances": 1748,
+    "world_bounds_gltf_y_up": {
+      "min": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max": [
+        178.0,
+        64.45529556274414,
+        136.5
+      ],
+      "size": [
+        178.0,
+        64.45529556274414,
+        136.5
+      ]
+    },
+    "units": "glTF nominal meters; artist scale not physically verified"
+  },
+  {
+    "file": "procedural_city_7.glb",
+    "scene_instances": 113,
+    "world_bounds_gltf_y_up": {
+      "min": [
+        -285.0091857910156,
+        -0.16499997675418854,
+        -131.56141662597656
+      ],
+      "max": [
+        192.05751037597656,
+        162.82720947265625,
+        133.5497589111328
+      ],
+      "size": [
+        477.0666961669922,
+        162.99220944941044,
+        265.1111755371094
+      ]
+    },
+    "units": "glTF nominal meters; artist scale not physically verified"
+  }
+]

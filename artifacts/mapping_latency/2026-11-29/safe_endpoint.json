@@ -1,0 +1,24 @@
+{
+  "checked_at_utc": "2026-11-29T13:22:34.9090426+00:00",
+  "phase": "after_recoveries_and_final_validation_before_replay_preview",
+  "owned_instance_checks": [
+    {
+      "ue_pid": 19640,
+      "observed_not_running": true
+    },
+    {
+      "ue_pid": 27852,
+      "observed_not_running": true
+    },
+    {
+      "ue_pid": 31304,
+      "observed_not_running": true
+    },
+    {
+      "ue_pid": 8504,
+      "observed_not_running": true
+    }
+  ],
+  "flight_or_preview_listeners": [],
+  "note": "Independent process/port check; original failure summaries and ownership records are preserved"
+}

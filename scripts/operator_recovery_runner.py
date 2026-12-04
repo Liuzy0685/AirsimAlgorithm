@@ -19,13 +19,16 @@ def main():
         from coordination.operator_runtime import OperatorProfile
         profile=OperatorProfile(request['settings_json'],request['swarm_config'],request['formation_config'],
             request['map_manifest'],blocks_project=request['blocks_project'],
-            engine_log=request['engine_log'],allow_flight=True)
+            engine_log=request['engine_log'],allow_flight=True,
+            mission_mode=request.get('mission_mode','formation'))
         from adapters.airsim_client import AirSimClientAdapter
         AirSimClientAdapter._ensure_airsim_importable()
         import airsim
         client=airsim.MultirotorClient(timeout_value=3)
         from control.recovery_landing import RecoveryLanding
-        result=RecoveryLanding(profile,client,ground_reference=request.get('ground_reference',{})).run()
+        result=RecoveryLanding(profile,client,ground_reference=request.get('ground_reference',{}),
+            task_id=request['mission_id'],lifecycle_histories=request.get('lifecycle_histories',{}),
+            journal_directory=directory).run()
     except Exception as exc:
         result=dict(cleanup_verified=False,vehicle_results={},reason=type(exc).__name__+': '+str(exc))
     finally:

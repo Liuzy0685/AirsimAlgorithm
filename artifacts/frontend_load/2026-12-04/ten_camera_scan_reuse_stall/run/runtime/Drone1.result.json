@@ -1,0 +1,30 @@
+{
+  "success": false,
+  "termination_reason": "coordinated_stop",
+  "frames_completed": 186,
+  "flight_duration_s": 9.792973499999789,
+  "api_control_acquired": true,
+  "armed": true,
+  "takeoff_completed": true,
+  "airborne": true,
+  "landing_confirmed": true,
+  "disarmed": true,
+  "api_control_released": true,
+  "startup_floor_contact_baseline": false,
+  "cleanup": {
+    "phase": "CONTROL_RELEASED",
+    "readiness": {
+      "reason": "ready",
+      "lidar_age_s": 0.056658499999684864,
+      "limit_s": 0.6,
+      "refresh_attempt_accepted": true,
+      "refresh_error": null,
+      "state_available": true,
+      "state_age_s": 0.18103530000007595
+    },
+    "landing_attempted": true,
+    "landing_confirmed": true,
+    "control_released": true,
+    "manual_intervention_required": false
+  }
+}

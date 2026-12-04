@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import math
 import time
+import logging
 from dataclasses import dataclass, field
 from typing import Callable, Mapping
 
@@ -82,6 +83,7 @@ class StateProvider:
         max_age_s: float = 0.5,
         max_skew_s: float = 0.5,
         clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
         allow_legacy_readiness: bool = False,
     ) -> None:
         names = tuple(readers)
@@ -102,6 +104,7 @@ class StateProvider:
         self._max_age_s = max_age_s
         self._max_skew_s = max_skew_s
         self._clock = clock
+        self._sleep = sleep
         if type(allow_legacy_readiness) is not bool:
             raise ValueError("allow_legacy_readiness must be boolean")
         self._allow_legacy_readiness = allow_legacy_readiness
@@ -143,6 +146,31 @@ class StateProvider:
                 read_at = self._clock()
                 durations[name] = read_at - read_started
                 self._validate_local(local)
+                previous = self._last_raw_timestamp.get(name, -1)
+                # Immediate re-reads can hit the same simulator tick. Allow at
+                # most six paced real reads (315 ms total scheduled waiting),
+                # always inside the original collection deadline. Cached samples
+                # and repeated timestamps never acquire a new receipt time.
+                retry_count=0
+                for delay_s in (.005, .01, .02, .04, .08, .16):
+                    if local.timestamp != previous:
+                        break
+                    remaining = self._max_age_s - (self._clock() - started)
+                    if remaining <= delay_s:
+                        break
+                    self._sleep(delay_s)
+                    if self._clock() - started >= self._max_age_s:
+                        break
+                    local = reader.read()
+                    retry_count+=1
+                    read_at = self._clock()
+                    durations[name] = read_at - read_started
+                    self._validate_local(local)
+                    if read_at - started >= self._max_age_s:
+                        raise ValueError("state retry exceeded collection budget")
+                if retry_count:
+                    logging.getLogger('state_provider').info('state_duplicate_retry vehicle=%s retries=%d advanced=%s read_duration_s=%.6f collection_age_s=%.6f limit_s=%.3f',
+                        name,retry_count,local.timestamp>previous,durations[name],self._clock()-started,self._max_age_s)
                 if local.timestamp <= self._last_raw_timestamp.get(name, -1):
                     raise ValueError("AirSim timestamp did not advance")
                 world = copy.deepcopy(local)
@@ -150,6 +178,11 @@ class StateProvider:
                 world.linear_velocity_ned_mps = list(
                     self._transformer.to_common_velocity(name, local.linear_velocity_ned_mps)
                 )
+                acceleration = getattr(local, "linear_acceleration_ned_mps2", None)
+                if acceleration is not None:
+                    world.linear_acceleration_ned_mps2 = list(
+                        self._transformer.to_common_velocity(name, acceleration)
+                    )
                 (world.orientation_quaternion_xyzw, world.roll_rad,
                  world.pitch_rad, world.yaw_rad) = _world_attitude(
                     self._transformer.rotation(name), local.orientation_quaternion_xyzw

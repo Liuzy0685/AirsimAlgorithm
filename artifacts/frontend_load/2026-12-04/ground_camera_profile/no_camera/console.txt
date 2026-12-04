@@ -1,0 +1,2 @@
+Observer ready: D:\30817\Adrone\AirsimAlgorithm-git\runs\camera_ground_profile_20261204_1335\no_camera\observer
+Observer stopped; frames={"mapping": 40, "telemetry": 368}

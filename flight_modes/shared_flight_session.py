@@ -92,6 +92,10 @@ class SharedFlightSession:
     _land_command_sent: bool = field(default=False, repr=False)
     _startup_floor_ts: int = field(default=0, repr=False)
     _startup_ground_z: Optional[float] = field(default=None, repr=False)
+    _ground_object_names: Any = field(default=None, repr=False)
+    _scene_bounds: Any = field(default=None, repr=False)
+    _scene_landing_surfaces: Any = field(default=None, repr=False)
+    _scene_landing_prepare: Any = field(default=None, repr=False)
 
     # ── lock ──
 
@@ -342,6 +346,11 @@ class SharedFlightSession:
     def landing_done(self) -> bool:
         return self._landing_done
 
+    @property
+    def ground_object_names(self):
+        from control.ground_contact import GROUND_OBJECT_NAMES
+        return GROUND_OBJECT_NAMES if self._ground_object_names is None else self._ground_object_names
+
     def set_startup_floor_baseline(self, timestamp: int) -> None:
         """Record the startup floor contact timestamp from preflight warm-up.
         Used by landing poll to distinguish new landing-phase floor contacts."""
@@ -350,7 +359,10 @@ class SharedFlightSession:
 
     def set_verified_ground_reference(self, state, collision) -> bool:
         from control.ground_contact import is_stationary_ground_contact
-        if not is_stationary_ground_contact(collision, state):
+        if not is_stationary_ground_contact(collision, state, allowed_names=self.ground_object_names):
+            return False
+        if self._scene_landing_surfaces is not None and not self._scene_landing_surfaces.calibrate(state,collision):
+            logger.warning("scene_startup_support_not_verified")
             return False
         self._startup_ground_z = float(state.position_ned_m[2])
         self._startup_floor_ts = collision.raw_timestamp
@@ -515,6 +527,16 @@ class SharedFlightSession:
         except Exception as e:
             logger.warning("hover_command_failed: %s", e)
 
+        if self._scene_landing_prepare is not None:
+            try:
+                prepared = self._scene_landing_prepare()
+            except Exception as exc:
+                logger.warning("scene_landing_preparation_error: %s", exc)
+                prepared = False
+            if not prepared:
+                logger.warning("scene_landing_preparation_failed: refusing blind descent")
+                return False
+
         # 2. Land
         self._state.phase = SessionPhase.LANDING
         logger.info("land_command_sent  timeout=%.1fs", landing_timeout_s)
@@ -574,6 +596,9 @@ class SharedFlightSession:
         last_logged_latched = None
         last_logged_stable = None
         confirmed_source = ""
+        scene_last_state_ts = None
+        scene_prev_position = None
+        scene_last_collision_ts = None
 
         try:
             import airsim
@@ -586,6 +611,7 @@ class SharedFlightSession:
         while time.monotonic() < deadline:
             poll_n += 1
             try:
+                poll_started=time.monotonic()
                 st = self._client.getMultirotorState(vehicle_name=vn)
                 col = self._client.simGetCollisionInfo(vehicle_name=vn)
                 raw_ls = st.landed_state
@@ -597,13 +623,56 @@ class SharedFlightSession:
                 has_col = bool(col.has_collided)
                 col_obj = str(col.object_name) if col.object_name else ""
                 col_ts = int(col.time_stamp)
+                if self._scene_landing_surfaces is not None:
+                    # City fallback is tied to the verified LOCAL support mesh,
+                    # not the takeoff height or an unverified Object_* name.
+                    position = st.kinematics_estimated.position
+                    normal = col.normal
+                    state_ts = st.timestamp
+                    current_position = [position.x_val,position.y_val,pz]
+                    if (scene_last_state_ts is not None and state_ts < scene_last_state_ts
+                            or scene_last_collision_ts is not None and col_ts < scene_last_collision_ts):
+                        logger.warning('scene_landing_timestamp_regressed')
+                        return False
+                    scene_last_collision_ts = col_ts
+                    stable_position = (scene_prev_position is not None
+                        and math.dist(current_position,scene_prev_position)<.02)
+                    scene_prev_position = current_position
+                    fresh = (type(state_ts) is int and state_ts > 0
+                        and (scene_last_state_ts is None or state_ts > scene_last_state_ts)
+                        and time.monotonic()-poll_started <= .6)
+                    scene_last_state_ts = state_ts
+                    geometry_ok = self._scene_landing_surfaces.contact(
+                        [position.x_val,position.y_val,pz],col_obj,
+                        [normal.x_val,normal.y_val,normal.z_val],col.penetration_depth)
+                    if stable_since is not None and not geometry_ok:
+                        logger.warning('scene_landing_support_lost_or_non_floor_contact ground=%s',col_obj)
+                        return False
+                    valid = (fresh and stable_position and type(col.time_stamp) is int
+                        and col_ts > self._startup_floor_ts and geometry_ok
+                        and all(math.isfinite(v) for v in (vx,vy,vz))
+                        and math.sqrt(vx*vx+vy*vy+vz*vz)<=.05)
+                    if valid:
+                        if stable_since is None:stable_since=time.monotonic()
+                        stable_consecutive += 1
+                        if stable_consecutive>=3 and time.monotonic()-stable_since>=2.:
+                            confirmed_source = 'scene_verified_support'
+                            logger.info('scene_landing_contact_verified object=%s position_z=%.4f state=%s',col_obj,pz,ls_int)
+                            break
+                    else:
+                        stable_since=None;stable_consecutive=0
+                    if poll_n % 10 == 1:
+                        logger.info('scene_landing_contact_check ground=%s geometry=%s fresh=%s new_event=%s stable=%s',
+                            col_obj,geometry_ok,fresh,col_ts>self._startup_floor_ts,stable_consecutive)
+                    time.sleep(interval_s)
+                    continue
                 # Old Blocks builds report flying even after landAsync and
                 # pulse has_collided for one frame. Require a NEW ground event,
                 # an independently verified preflight ground height and normal.
                 verified_ground = False
                 from control.ground_contact import GROUND_OBJECT_NAMES
                 if (self._startup_ground_z is not None and col_ts > self._startup_floor_ts
-                        and col_obj in GROUND_OBJECT_NAMES):
+                        and col_obj in self.ground_object_names):
                     normal = col.normal
                     nx,ny,nz = float(normal.x_val),float(normal.y_val),float(normal.z_val)
                     depth = float(col.penetration_depth)

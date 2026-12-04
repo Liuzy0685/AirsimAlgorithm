@@ -1,0 +1,1 @@
+{"cases": [{"case": "live_audit", "cleanup_verified": true, "elapsed_s": 153.89568919999874, "minimum_separation_m": 3.0, "passed": true}], "evidence": "single_real_dual_uav_perception_and_dispatch_audit_trial", "not_statistical_performance_proof": true}

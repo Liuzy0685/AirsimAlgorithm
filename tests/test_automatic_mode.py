@@ -474,8 +474,24 @@ class TestCommandDispatch:
 
     def _setup_dispatch(self, planner_mode):
         """Set up mocks for one flight loop iteration and return (auto, vc_mock)."""
+        from flight_modes.automatic_mode import PerceptionWorker
+        import threading
+        import time
+        class ReadyPerceptionWorker(PerceptionWorker):
+            def start(self):
+                super().start()
+                # This case tests command selection with available perception.
+                # A 50ms mission is only one tick; thread startup may otherwise
+                # make its sole command a legitimate no-data hold instead.
+                deadline=time.monotonic()+2.
+                while self.get_latest_snapshot() is None:
+                    if time.monotonic()>=deadline:
+                        self.shutdown()
+                        raise AssertionError('Dispatch fixture did not publish perception')
+                    threading.Event().wait(.001)
         session = _make_mock_session()
         stack, mocks = _setup_patches()
+        stack.enter_context(patch('flight_modes.automatic_mode.PerceptionWorker',ReadyPerceptionWorker))
         # Don't use context manager — caller must manage stack
         lr, sr, cr, lpc, flt, dd, lfov, vfov, vc = mocks
         _cfg_mocks(mocks)

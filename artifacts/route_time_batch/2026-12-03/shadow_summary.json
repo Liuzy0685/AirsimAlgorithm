@@ -1,0 +1,20 @@
+{
+  "records": 179,
+  "malformed": 0,
+  "statuses": {
+    "guidance_unavailable": 3,
+    "compared": 175,
+    "invalid_input": 1
+  },
+  "execution_change_or_missing_flag_count": 0,
+  "complete_comparisons": 175,
+  "non_reference_recommendations": 0,
+  "rejection_reasons": {
+    "blocked": 87
+  },
+  "compute_p95_ms": 3.475199999684264,
+  "compute_max_ms": 4.226999999900727,
+  "mean_estimated_saving_s": null,
+  "recommendation_examples": [],
+  "limitation": "Local geometric proposals and approximate cost, not measured speedup or flight commands"
+}

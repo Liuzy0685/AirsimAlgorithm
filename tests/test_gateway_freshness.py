@@ -57,6 +57,26 @@ def test_scan_freshness_also_bounds_the_motion_duration():
     assert 0<args[3]<=.05
 
 
+@pytest.mark.parametrize('reason',['stale','rpc_error','missing_sensor'])
+def test_invalid_raw_scan_diagnostic_preserves_rejection_and_cached_scan_age(reason,caplog):
+    from test_swarm_wiring import bridge_fixture
+    b,raw,_=bridge_fixture()
+    good=scan(2_000_000_000)
+    b.update_lidar(good,navigation=False)
+    invalid=scan(2_100_000_000)
+    invalid.frame_valid=False;invalid.invalid_reason=reason
+    b.raw_lidar_supplier=lambda:invalid
+    with caplog.at_level('ERROR',logger='swarm_gateway'):
+        with pytest.raises(VelocityCommandRejected,match='invalid_lidar_frame_at_gateway'):
+            b.proxy.moveByVelocityAsync(0.,0.,0.,.15,vehicle_name=b.name)
+    assert not raw.calls and b._unverified_emergency
+    assert b._gateway_scan_id==good.raw_timestamp_ns
+    assert b.points_at==good.request_started_monotonic_seconds
+    assert 'invalid_reason='+reason in caplog.text
+    assert 'raw_timestamp_ns=2100000000' in caplog.text
+    assert 'cached_scan_id=2000000000' in caplog.text
+
+
 def test_replayed_processed_frame_cannot_replace_newer_gateway_scan():
     from test_swarm_wiring import bridge_fixture
     b,_,_=bridge_fixture()
@@ -65,6 +85,53 @@ def test_replayed_processed_frame_cannot_replace_newer_gateway_scan():
     previous=b.points_at
     b.update_lidar(scan(1_900_000_000))
     assert b._gateway_scan_id==2_000_000_000 and b.points_at==previous
+
+
+def test_duplicate_scan_skips_geometry_but_never_renews_age(monkeypatch):
+    from test_swarm_wiring import bridge_fixture
+    from transforms import lidar_to_local_ned
+    from unittest.mock import Mock
+    b,_,_=bridge_fixture()
+    transform=Mock(wraps=lidar_to_local_ned.sensor_to_local_ned)
+    monkeypatch.setattr(lidar_to_local_ned,'sensor_to_local_ned',transform)
+    first=scan(2_000_000_000)
+    b.update_lidar(first,navigation=False)
+    original=b.points_world
+    b.update_lidar(scan(first.raw_timestamp_ns),navigation=False)
+    b.update_lidar(scan(first.raw_timestamp_ns-1),navigation=False)
+    assert transform.call_count==1 and b.points_world is original
+    assert b.points_at==first.request_started_monotonic_seconds
+    b.points_at=time.monotonic()-1.
+    b.raw_lidar_supplier=lambda:scan(first.raw_timestamp_ns)
+    with pytest.raises(VelocityCommandRejected):
+        b.proxy.moveByVelocityAsync(0.,0.,0.,.15,vehicle_name=b.name)
+
+
+def test_gateway_first_scan_still_reaches_navigation_once(monkeypatch):
+    from test_swarm_wiring import bridge_fixture
+    from coordination.navigation import NavigationConfig
+    from transforms import lidar_to_local_ned
+    from unittest.mock import Mock
+    b,_,_=bridge_fixture();b.navigation_cfg=NavigationConfig(enabled=True)
+    b.router.observe=Mock()
+    transform=Mock(wraps=lidar_to_local_ned.sensor_to_local_ned)
+    monkeypatch.setattr(lidar_to_local_ned,'sensor_to_local_ned',transform)
+    frame=scan(2_000_000_000)
+    b.update_lidar(frame,navigation=False)
+    b.update_lidar(frame,navigation=True)
+    b.update_lidar(frame,navigation=True)
+    assert b._last_lidar_id==frame.raw_timestamp_ns
+    assert transform.call_count==2 and b.router.observe.call_count==1
+
+
+def test_duplicate_scan_still_checks_pose():
+    from test_swarm_wiring import bridge_fixture
+    b,_,_=bridge_fixture();frame=scan(2_000_000_000)
+    b.update_lidar(frame,navigation=False)
+    bad=scan(frame.raw_timestamp_ns)
+    bad.sensor_pose['orientation']['w']=float('nan')
+    with pytest.raises(VelocityCommandRejected,match='invalid_lidar_pose'):
+        b.update_lidar(bad,navigation=False)
 
 
 def test_reader_records_rpc_start_instead_of_filter_finish():
@@ -181,9 +248,14 @@ def test_lightweight_control_loop_uses_snapshot_and_never_requests_legacy_work()
         mode._tick_global_replan=MagicMock(side_effect=AssertionError('legacy global work'))
         mode._request_local_plan=MagicMock(side_effect=AssertionError('legacy local work'))
         mode._request_map_update=MagicMock(side_effect=AssertionError('legacy map work'))
-        with patch.object(session,'takeoff_and_climb'):
-            result=mode.run()
+        try:
+            with patch.object(session,'takeoff_and_climb'):
+                result=mode.run()
+        finally:
+            # The fake bridge has no real lifecycle cleanup callback.
+            mode.close_cleanup_perception()
     assert result.termination_reason=='time_limit'
+    assert mode._perception_worker._thread is None
     assert bridge.select.call_count>0
     assert mocks[1].return_value.read.call_count==counts[0]
     mode._tick_global_replan.assert_not_called()

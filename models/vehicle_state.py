@@ -59,6 +59,9 @@ class VehicleState:
     # Older RPC adapters omit ready/can_arm; Python class defaults are not reports.
     readiness_available: bool = True
 
+    # Optional: only explicit, finite RPC reports; absent is not zero.
+    linear_acceleration_ned_mps2: Optional[list] = None
+
     def __repr__(self) -> str:
         return (
             f"VehicleState(pos=[{self.position_ned_m[0]:.2f}, "

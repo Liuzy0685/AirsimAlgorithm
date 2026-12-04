@@ -1,0 +1,21 @@
+{
+  "implementation_commit": "2a1a2774e8ce65e683e7ff74db5cc46016e3d499",
+  "pytest_passed_tests": 1874,
+  "pytest_passed_subtests": 6,
+  "junit_entries_including_subtests": 1880,
+  "source_equal": true,
+  "configs_equal": true,
+  "mapping_backend_equal": true,
+  "runtime_source_files_verified": 144,
+  "distinct_vehicle_session_csv_files": 4,
+  "same_user_preview_retained": true,
+  "single_pair_not_statistical_guarantee": true,
+  "enabled_by_default": false,
+  "source_sha256": {
+    "perception/scan_reuse.py": "86dda844f6bb621278b5cbced1a2ba5324c8203802defd563a2941986112cff7",
+    "control/perception_audit.py": "fa5e3f00754a1eb1743be32b08a685a85d3aa31d9cc4a31984c0bcfab50c6daf",
+    "flight_modes/automatic_mode.py": "aa7dd97a034276285908b771863179bc637c8690d9b293097dcdeb65560d0582",
+    "tests/test_scan_reuse.py": "3d63206c1ec007f548bdad1c91bcf2b224bdcc48cc38b857640b0ff4e0441eef",
+    "tests/test_automatic_mode.py": "6a8ee32050840ad5d53d51a5115b19a77bb6f206e3106ae7c88f0f559a1062ba"
+  }
+}

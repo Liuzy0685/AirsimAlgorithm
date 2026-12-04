@@ -1,0 +1,13 @@
+{
+  "run": "city_trajectory_20261203_103135",
+  "base_commit": "602172a",
+  "mode": "shadow_only",
+  "execution_changed": false,
+  "records_source": "captured_console",
+  "dedicated_jsonl_added_after_flight": true,
+  "dedicated_jsonl_verified_by_spawned_worker_test": true,
+  "full_suite": "2143 passed and 6 subtests",
+  "final_related_tests": "66 passed",
+  "online_route_selection_enabled": false,
+  "limitation": "84.4% of recorded comparisons hit the cooperative budget; no estimated speedup established"
+}

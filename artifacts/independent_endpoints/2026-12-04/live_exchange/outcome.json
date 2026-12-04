@@ -1,0 +1,24 @@
+{
+  "source_commit": "07fbe1d",
+  "flight_acceptance_passed": false,
+  "elapsed_s": 79.21908250000001,
+  "minimum_sampled_separation_m": 3.0,
+  "non_ground_collisions": 0,
+  "independent_goal_observed_frames": {
+    "Drone1": 0,
+    "Drone2": 0,
+    "Drone3": 265,
+    "Drone4": 53,
+    "Drone5": 264
+  },
+  "automatic_termination_reasons": {
+    "Drone1": "coordinated_stop",
+    "Drone2": "coordinated_stop",
+    "Drone3": "lidar_invalid:stale",
+    "Drone4": "coordinated_stop",
+    "Drone5": "lidar_invalid:stale"
+  },
+  "explicit_recovery_cleanup_verified": true,
+  "owned_simulator_normally_closed": true,
+  "scope": "five present, two exchange targets, three hold XY; effective head-on encounter not reached; no B formation controller"
+}

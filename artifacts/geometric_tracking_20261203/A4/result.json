@@ -1,0 +1,36 @@
+{
+  "success": true,
+  "termination_reason": "mission_complete",
+  "frames_completed": 4194,
+  "flight_duration_s": 209.9211792000001,
+  "api_control_acquired": true,
+  "armed": true,
+  "takeoff_completed": true,
+  "airborne": true,
+  "landing_confirmed": true,
+  "disarmed": true,
+  "api_control_released": true,
+  "startup_floor_contact_baseline": false,
+  "geometric_tracking_enabled": false,
+  "geometric_tracking_frames": 0,
+  "geometric_fallback_frames": 0,
+  "checked_motion_continued_frames": 0,
+  "prefer_checked_motion_enabled": false,
+  "speed_envelope_enabled": false,
+  "landing_site": {
+    "status": "ready",
+    "target_xy": [
+      72.1242904663086,
+      -62.0805549621582
+    ],
+    "ground": "Object_138",
+    "surface_z": 0.9599966684977214
+  },
+  "geometric_tracking_requested": false,
+  "speed_envelope_requested": false,
+  "prefer_checked_motion_requested": false,
+  "flight_in_progress": false,
+  "final_phase": "CONTROL_RELEASED",
+  "cleanup_verified": true,
+  "final_airborne": false
+}

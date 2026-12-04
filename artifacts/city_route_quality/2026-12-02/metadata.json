@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-02",
+  "source_parent": "2b0ec69",
+  "final_run": "city_trajectory_20261202_205453",
+  "mission_complete": true,
+  "cleanup_verified": true,
+  "flight_duration_s": 253.7267972,
+  "path_length_m": 118.08033158,
+  "final_error_m": 0.17125766,
+  "targeted_passed": 109,
+  "full_regression_passed": 2098,
+  "full_regression_failed": 1,
+  "full_regression_subtests": 6,
+  "isolated_recheck_passed": 3,
+  "full_failure_reason": "50ms shadow-log fixture: first perception frame not published under concurrent UE load",
+  "standalone_exit_confirmed": true,
+  "standalone_pid": 13028,
+  "shortest_path_verified": false,
+  "fastest_arrival_verified": false
+}

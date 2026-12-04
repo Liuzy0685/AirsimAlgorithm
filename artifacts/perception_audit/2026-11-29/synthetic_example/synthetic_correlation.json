@@ -1,0 +1,59 @@
+{
+  "vehicle": "Drone1",
+  "matched": 3,
+  "unmatched": 1,
+  "timestamp_observations": {
+    "advanced": 2,
+    "repeated": 1,
+    "regressed": 0,
+    "invalid_or_missing": 0
+  },
+  "observed_raw_publication_gaps_ms": {
+    "count": 1,
+    "maximum": 599.9999999999997
+  },
+  "perception_overwritten": 0,
+  "perception_invalid_contexts": 0,
+  "dispatch_overwritten": 0,
+  "dispatch_invalid_contexts": 0,
+  "scope": "Same-host, same-run monotonic times required. No proof of scan generation time, server ACK or causal root cause.",
+  "tightest_budget_samples": [
+    {
+      "client_call_monotonic_s": 10.5,
+      "scan_timestamp_ns": "1",
+      "request_to_receive_ms": 9.999999999999787,
+      "receive_to_raw_publish_ms": 2.000000000000668,
+      "raw_publish_to_dispatch_ms": 487.99999999999955,
+      "processing_after_raw_publish_ms": 198.0000000000004,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 500.0,
+      "budget_after_duration_ms": 19.999999999999645
+    },
+    {
+      "client_call_monotonic_s": 10.9,
+      "scan_timestamp_ns": "2",
+      "request_to_receive_ms": 9.999999999999787,
+      "receive_to_raw_publish_ms": 2.000000000000668,
+      "raw_publish_to_dispatch_ms": 288.0000000000002,
+      "processing_after_raw_publish_ms": 198.0000000000004,
+      "processing_completed_before_dispatch": true,
+      "lidar_request_age_ms": 300.0000000000007,
+      "budget_after_duration_ms": 199.99999999999892
+    },
+    {
+      "client_call_monotonic_s": 10.15,
+      "scan_timestamp_ns": "1",
+      "request_to_receive_ms": 9.999999999999787,
+      "receive_to_raw_publish_ms": 2.000000000000668,
+      "raw_publish_to_dispatch_ms": 137.9999999999999,
+      "processing_after_raw_publish_ms": 198.0000000000004,
+      "processing_completed_before_dispatch": false,
+      "lidar_request_age_ms": 150.00000000000034,
+      "budget_after_duration_ms": 349.9999999999993
+    }
+  ],
+  "input_sha256": {
+    "runs\\perception_audit_20261129\\synthetic_example\\Drone1.perception.json": "6a5a898ba33fa703b7c128b8d69f590290074e27e0de19a74b57558690b664c0",
+    "runs\\perception_audit_20261129\\synthetic_example\\Drone1.dispatch.json": "59c5a5f8ec61775e0959e46f79a97c2453ee801a5910101296f31c215c9d7e1b"
+  }
+}

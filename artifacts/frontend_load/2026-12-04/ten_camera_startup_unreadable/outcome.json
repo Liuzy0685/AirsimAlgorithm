@@ -1,0 +1,11 @@
+{
+  "source_commit": "980d31c",
+  "flight_acceptance_passed": false,
+  "load_stage": "pointcloud_plus_ten_camera_views",
+  "full_flight_load_test_executed": false,
+  "first_failure": "PermissionError errno=13 while reading Drone3 ready marker",
+  "underlying_windows_cause_not_uniquely_identified": true,
+  "all_five_never_submitted_control": true,
+  "all_five_release_independently_verified": true,
+  "observer_and_owned_simulator_closed": true
+}

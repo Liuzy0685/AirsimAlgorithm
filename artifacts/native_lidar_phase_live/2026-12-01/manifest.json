@@ -1,0 +1,963 @@
+{
+  "source_commit": "01b792713d5011824d64d7cdb85f60050f24a346",
+  "files": [
+    {
+      "original_path": "docs/native_lidar_phase_validation_20261201.md",
+      "member": "docs/native_lidar_phase_validation_20261201.md",
+      "original_sha256": "25ad51c5ac69e799af16f5d26748cbee7c02d7dc61a8ccd207a7c148c9ffff9a",
+      "archived_sha256": "25ad51c5ac69e799af16f5d26748cbee7c02d7dc61a8ccd207a7c148c9ffff9a",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "native/airsim_lidar_phase/LidarPhaseSchedule.hpp",
+      "member": "native/airsim_lidar_phase/LidarPhaseSchedule.hpp",
+      "original_sha256": "84d30c0767b34437d1111d46e4e5787f52951d730fcdfaa57f03e97297e36f75",
+      "archived_sha256": "84d30c0767b34437d1111d46e4e5787f52951d730fcdfaa57f03e97297e36f75",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "native/airsim_lidar_phase/make_plan.py",
+      "member": "native/airsim_lidar_phase/make_plan.py",
+      "original_sha256": "0a930320763e3fca58814e31215c4506b13d52c9e31b5293446053300423d644",
+      "archived_sha256": "0a930320763e3fca58814e31215c4506b13d52c9e31b5293446053300423d644",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "native/airsim_lidar_phase/prepare_sandbox.py",
+      "member": "native/airsim_lidar_phase/prepare_sandbox.py",
+      "original_sha256": "ebbc5e649a6f2093a5799a019bb540ce1829ab917cca76d5b3d05d3b22d7d1be",
+      "archived_sha256": "ebbc5e649a6f2093a5799a019bb540ce1829ab917cca76d5b3d05d3b22d7d1be",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "native/airsim_lidar_phase/README.md",
+      "member": "native/airsim_lidar_phase/README.md",
+      "original_sha256": "0e7be530d9f5c66918e2a214f4dfdb8520a7e24223b2984437f142c5bcefc1e2",
+      "archived_sha256": "0e7be530d9f5c66918e2a214f4dfdb8520a7e24223b2984437f142c5bcefc1e2",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "native/airsim_lidar_phase/test_schedule.cpp",
+      "member": "native/airsim_lidar_phase/test_schedule.cpp",
+      "original_sha256": "914a8558539d7940e7b43843edb34db94e8edb0d522c0b8937bf16f5ee254c66",
+      "archived_sha256": "914a8558539d7940e7b43843edb34db94e8edb0d522c0b8937bf16f5ee254c66",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/analysis.json",
+      "member": "runs/five_native_phase_live_20261201/analysis.json",
+      "original_sha256": "98619ea119cf35d7886db68e62edba183dbf7fce856fe89ab2e5ae3584d2cbd6",
+      "archived_sha256": "98619ea119cf35d7886db68e62edba183dbf7fce856fe89ab2e5ae3584d2cbd6",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/analyze_flight.py",
+      "member": "runs/five_native_phase_live_20261201/analyze_flight.py",
+      "original_sha256": "5fef4e90b65a0602ecf28ef65d5ac07b356ea9af5e54162fc2a29507c575d7a1",
+      "archived_sha256": "5fef4e90b65a0602ecf28ef65d5ac07b356ea9af5e54162fc2a29507c575d7a1",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone1.dispatch.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone1.dispatch.json",
+      "original_sha256": "3f847cf47b8a1d7feab0ea8c6af2d7b3594f3ba1d7ed77fe3aa6b530234b5503",
+      "archived_sha256": "3f847cf47b8a1d7feab0ea8c6af2d7b3594f3ba1d7ed77fe3aa6b530234b5503",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone2.dispatch.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone2.dispatch.json",
+      "original_sha256": "accb2f57d4d052dca24face0f98712d3b52949822115f0655e9aaa94e97d7798",
+      "archived_sha256": "accb2f57d4d052dca24face0f98712d3b52949822115f0655e9aaa94e97d7798",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone3.dispatch.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone3.dispatch.json",
+      "original_sha256": "477c61d7796b246ea73a00bb4de284c0b0d0d72c7b10010bb6b1a3800a987c9a",
+      "archived_sha256": "477c61d7796b246ea73a00bb4de284c0b0d0d72c7b10010bb6b1a3800a987c9a",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone4.dispatch.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone4.dispatch.json",
+      "original_sha256": "3160fb63e02d7f6cab4c781ce0d5d31ecd799185923379dc4e31c16ba0931241",
+      "archived_sha256": "3160fb63e02d7f6cab4c781ce0d5d31ecd799185923379dc4e31c16ba0931241",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone5.dispatch.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone5.dispatch.json",
+      "original_sha256": "20c74dfdb03d3f74f3e87ff8e3af9af53cdcdcdf0fef7c830354c2ba585dc457",
+      "archived_sha256": "20c74dfdb03d3f74f3e87ff8e3af9af53cdcdcdf0fef7c830354c2ba585dc457",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/explicit_recovery.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/explicit_recovery.json",
+      "original_sha256": "c5f480bdc38c471ec160c796989e61cc2b86bea7ee46d653309e8d3d61f3c676",
+      "archived_sha256": "c5f480bdc38c471ec160c796989e61cc2b86bea7ee46d653309e8d3d61f3c676",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/final_ground.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/final_ground.json",
+      "original_sha256": "7a7d61963c05387f58759fd435125245dabe4c2816668420d8377522cec31f10",
+      "archived_sha256": "7a7d61963c05387f58759fd435125245dabe4c2816668420d8377522cec31f10",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/http_requests.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/http_requests.jsonl",
+      "original_sha256": "4fb60e88bed837823d6274073643038ae9b49a565dc9a1afb0ec7decdf588d31",
+      "archived_sha256": "4fb60e88bed837823d6274073643038ae9b49a565dc9a1afb0ec7decdf588d31",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/launch_ground_reference.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/launch_ground_reference.json",
+      "original_sha256": "8c759ee6e54e928bb5a7393c023d3cf174aa865268ec1be7b5296e68db3adfa5",
+      "archived_sha256": "8c759ee6e54e928bb5a7393c023d3cf174aa865268ec1be7b5296e68db3adfa5",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/mission_before_recovery.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/mission_before_recovery.json",
+      "original_sha256": "fb4b20f2b0d6379edceeae5d6b757a1f90185af31385b8bf75b02ab47b2e328c",
+      "archived_sha256": "fb4b20f2b0d6379edceeae5d6b757a1f90185af31385b8bf75b02ab47b2e328c",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/mission_poll.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/mission_poll.jsonl",
+      "original_sha256": "e78d6791a882cf0b2e606c6e1f3174f04a68580d35183ee8867f95c3682ee1df",
+      "archived_sha256": "e78d6791a882cf0b2e606c6e1f3174f04a68580d35183ee8867f95c3682ee1df",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/formation.yaml",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/formation.yaml",
+      "original_sha256": "befaa3f311fda35de7d46e46acd1d7a2bde06418b3411b5620674f6ee6986ae2",
+      "archived_sha256": "befaa3f311fda35de7d46e46acd1d7a2bde06418b3411b5620674f6ee6986ae2",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone1.lifecycle.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone1.lifecycle.jsonl",
+      "original_sha256": "63974feeae9e7f10f1c34bebe5b7aa1164a35c7786c002e6395fe77f62cdc07c",
+      "archived_sha256": "63974feeae9e7f10f1c34bebe5b7aa1164a35c7786c002e6395fe77f62cdc07c",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone2.lifecycle.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone2.lifecycle.jsonl",
+      "original_sha256": "821a9b034c90624facfb2dc284b90e6832b46fec0bbcd2c25fd928ad0a15563b",
+      "archived_sha256": "821a9b034c90624facfb2dc284b90e6832b46fec0bbcd2c25fd928ad0a15563b",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone3.lifecycle.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone3.lifecycle.jsonl",
+      "original_sha256": "6beae3a42f231663f0414710c8f3fd35e642121d62a3b2000af86a316faf75f9",
+      "archived_sha256": "6beae3a42f231663f0414710c8f3fd35e642121d62a3b2000af86a316faf75f9",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone4.lifecycle.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone4.lifecycle.jsonl",
+      "original_sha256": "33aa36702ed8420d977faa33f12aa6567f8cceddbd475f6c5c864d38fd4626b5",
+      "archived_sha256": "33aa36702ed8420d977faa33f12aa6567f8cceddbd475f6c5c864d38fd4626b5",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone5.lifecycle.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone5.lifecycle.jsonl",
+      "original_sha256": "f442a29def7160bdd81f763df7724654b62a3b2f0444d489a392d07e691a92c9",
+      "archived_sha256": "f442a29def7160bdd81f763df7724654b62a3b2f0444d489a392d07e691a92c9",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/request.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/request.json",
+      "original_sha256": "15bce884f63cdc8a1e4890a01e12efd5c6a80e527506dae586302e6f5b229e61",
+      "archived_sha256": "15bce884f63cdc8a1e4890a01e12efd5c6a80e527506dae586302e6f5b229e61",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/result.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/result.json",
+      "original_sha256": "c5f480bdc38c471ec160c796989e61cc2b86bea7ee46d653309e8d3d61f3c676",
+      "archived_sha256": "c5f480bdc38c471ec160c796989e61cc2b86bea7ee46d653309e8d3d61f3c676",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/worker.log",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/worker.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "archived_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runner.result.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runner.result.json",
+      "original_sha256": "e484f5e89dce6a903f58ffd574e98361910337ba300b241ded784a44cae6901c",
+      "archived_sha256": "e484f5e89dce6a903f58ffd574e98361910337ba300b241ded784a44cae6901c",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone1.lifecycle.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone1.lifecycle.jsonl",
+      "original_sha256": "47f2733f081937d048e51151b9db310300d051d965662982d6628d01491fa359",
+      "archived_sha256": "47f2733f081937d048e51151b9db310300d051d965662982d6628d01491fa359",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone1.log",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone1.log",
+      "original_sha256": "7d13b1318394233e4462448d42bf6bea7fcfd4efcb3a2a1e1eb1b7d145bc5c69",
+      "archived_sha256": "7d13b1318394233e4462448d42bf6bea7fcfd4efcb3a2a1e1eb1b7d145bc5c69",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone1.result.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone1.result.json",
+      "original_sha256": "1575bca162c1bff9b94df937f7cfd3326035ec6db1e0d2e12edddc433c75b433",
+      "archived_sha256": "1575bca162c1bff9b94df937f7cfd3326035ec6db1e0d2e12edddc433c75b433",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone2.lifecycle.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone2.lifecycle.jsonl",
+      "original_sha256": "5d714fdeed20b71066e630d12abbd25809abb5611262e302a634fa30d098a634",
+      "archived_sha256": "5d714fdeed20b71066e630d12abbd25809abb5611262e302a634fa30d098a634",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone2.log",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone2.log",
+      "original_sha256": "d5ba9b23b5fa95eabfafa69832be5c572f3f0cd9a6f7910cbb2ca7169cf6912d",
+      "archived_sha256": "d5ba9b23b5fa95eabfafa69832be5c572f3f0cd9a6f7910cbb2ca7169cf6912d",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone2.result.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone2.result.json",
+      "original_sha256": "c969e3cac8cc4152cb1658d64754d2efe3fde2937afd43ae2052c1c97c2dec13",
+      "archived_sha256": "c969e3cac8cc4152cb1658d64754d2efe3fde2937afd43ae2052c1c97c2dec13",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone3.lifecycle.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone3.lifecycle.jsonl",
+      "original_sha256": "1af8a82d62b446082d84c8be6cfeeecec1f5c79a2a9d1f537c23ab46d5936fa3",
+      "archived_sha256": "1af8a82d62b446082d84c8be6cfeeecec1f5c79a2a9d1f537c23ab46d5936fa3",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone3.log",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone3.log",
+      "original_sha256": "f5ef9c7b1efc8643976a01d64e43432e563f3002d2d9514e69da98dd8fcc755b",
+      "archived_sha256": "f5ef9c7b1efc8643976a01d64e43432e563f3002d2d9514e69da98dd8fcc755b",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone3.result.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone3.result.json",
+      "original_sha256": "9a95041bb290c030a7ebfd2bf730957a856d82323130a8c368e9ed46408b393d",
+      "archived_sha256": "9a95041bb290c030a7ebfd2bf730957a856d82323130a8c368e9ed46408b393d",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone4.lifecycle.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone4.lifecycle.jsonl",
+      "original_sha256": "23a0b804b4cc44e85446b2887400eedd5f9d1c141357e5d4413d7113a1e557d9",
+      "archived_sha256": "23a0b804b4cc44e85446b2887400eedd5f9d1c141357e5d4413d7113a1e557d9",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone4.log",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone4.log",
+      "original_sha256": "4973f2ad7220e526045101eaaa99905be94e50401c0100930d117cd5924a3c40",
+      "archived_sha256": "4973f2ad7220e526045101eaaa99905be94e50401c0100930d117cd5924a3c40",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone4.result.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone4.result.json",
+      "original_sha256": "cf5c2d22d1ee199417be3f376b721bd05e346de10cd7e5c96525b041fe082674",
+      "archived_sha256": "cf5c2d22d1ee199417be3f376b721bd05e346de10cd7e5c96525b041fe082674",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone5.lifecycle.jsonl",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone5.lifecycle.jsonl",
+      "original_sha256": "3e98d52f1f78c9ed70dc0b0200d1b96a444e62443bc3c529bc31bae8b9d3c33d",
+      "archived_sha256": "3e98d52f1f78c9ed70dc0b0200d1b96a444e62443bc3c529bc31bae8b9d3c33d",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone5.log",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone5.log",
+      "original_sha256": "b4776352768d2821fd00c7fa0ac7b40bf275700d834b6fa82836a50d1f3aa021",
+      "archived_sha256": "b4776352768d2821fd00c7fa0ac7b40bf275700d834b6fa82836a50d1f3aa021",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone5.result.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone5.result.json",
+      "original_sha256": "a2a7b8cf04793c2ef367e8ed5393b16d24ea91ca4da12de584d76ba9a9a89cfc",
+      "archived_sha256": "a2a7b8cf04793c2ef367e8ed5393b16d24ea91ca4da12de584d76ba9a9a89cfc",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/formation.log",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/formation.log",
+      "original_sha256": "4fbb95a2a77c0d569a26b519885a7a9f24172f9e7c1bf8cbf65fb981f5c838dd",
+      "archived_sha256": "4fbb95a2a77c0d569a26b519885a7a9f24172f9e7c1bf8cbf65fb981f5c838dd",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone1-ac2b2652-00.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone1-ac2b2652-00.json",
+      "original_sha256": "4baaa0da891b2153b92de66c6afdb6630f1dcaf4a72c44fd3f4a55136833b3fb",
+      "archived_sha256": "4baaa0da891b2153b92de66c6afdb6630f1dcaf4a72c44fd3f4a55136833b3fb",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone2-4886a363-00.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone2-4886a363-00.json",
+      "original_sha256": "fcb279b49894427b5e37f26988ac5b5f541424ddcbf3b66e5b6d34e79493e4de",
+      "archived_sha256": "fcb279b49894427b5e37f26988ac5b5f541424ddcbf3b66e5b6d34e79493e4de",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone3-c7b36470-00.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone3-c7b36470-00.json",
+      "original_sha256": "da499a7f348fcb92a418e0212d63709eb94455506c7923908660156d55192c49",
+      "archived_sha256": "da499a7f348fcb92a418e0212d63709eb94455506c7923908660156d55192c49",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone4-1689470a-00.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone4-1689470a-00.json",
+      "original_sha256": "a45acb437502ba6c094155cdb315f3bd7fb77915e00345de73cbf13f14c30331",
+      "archived_sha256": "a45acb437502ba6c094155cdb315f3bd7fb77915e00345de73cbf13f14c30331",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone5-0e840995-00.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone5-0e840995-00.json",
+      "original_sha256": "e5b02283c0a39da06b6d928e2b67c7a62c62b475f1ed2bfc9f2a43125f6c1a75",
+      "archived_sha256": "e5b02283c0a39da06b6d928e2b67c7a62c62b475f1ed2bfc9f2a43125f6c1a75",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone1.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone1.json",
+      "original_sha256": "9baf8e7a0561a77c835c38a871d339c221a3ac2427c45a2f38ecc9665cfd678b",
+      "archived_sha256": "9baf8e7a0561a77c835c38a871d339c221a3ac2427c45a2f38ecc9665cfd678b",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone2.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone2.json",
+      "original_sha256": "5e8c36a35370ffdac90decf95732383bc69a7926a4f3828b4a2c076b886bf171",
+      "archived_sha256": "5e8c36a35370ffdac90decf95732383bc69a7926a4f3828b4a2c076b886bf171",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone3.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone3.json",
+      "original_sha256": "5c4077650f51213788cbbc310a73e36e7df9f4d5e54c647d6e1f1d8deabb3fbc",
+      "archived_sha256": "5c4077650f51213788cbbc310a73e36e7df9f4d5e54c647d6e1f1d8deabb3fbc",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone4.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone4.json",
+      "original_sha256": "beb82a3636f21f6a57896dc3af4a790899253add56941900fae6a9e67036978e",
+      "archived_sha256": "beb82a3636f21f6a57896dc3af4a790899253add56941900fae6a9e67036978e",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone5.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone5.json",
+      "original_sha256": "3d7573344f7e99a65e70f442b4e8a6a77ae868b379700883ee3202cb47442eee",
+      "archived_sha256": "3d7573344f7e99a65e70f442b4e8a6a77ae868b379700883ee3202cb47442eee",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/state_service.log",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/state_service.log",
+      "original_sha256": "f12182cf913c2e8f16ca31d7d65c3aa1be6027723aee0714bd506d8632510ea8",
+      "archived_sha256": "f12182cf913c2e8f16ca31d7d65c3aa1be6027723aee0714bd506d8632510ea8",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/takeoff_preflight.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/takeoff_preflight.json",
+      "original_sha256": "236da36da1d0dc9744a0242b40f503c5ab6f5dc9071a69a9e12ff20eeb598ac3",
+      "archived_sha256": "236da36da1d0dc9744a0242b40f503c5ab6f5dc9071a69a9e12ff20eeb598ac3",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime.json",
+      "original_sha256": "235569b18dc4e36e2423b91fc26a72b25cd5919b3fbd249dca875ad9bfaa1431",
+      "archived_sha256": "235569b18dc4e36e2423b91fc26a72b25cd5919b3fbd249dca875ad9bfaa1431",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/supervisor.log",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/supervisor.log",
+      "original_sha256": "ce1b27634e8d998fcdf9d48995a878336dae26fefe2aba936be353a6af3cf120",
+      "archived_sha256": "ce1b27634e8d998fcdf9d48995a878336dae26fefe2aba936be353a6af3cf120",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/swarm.yaml",
+      "member": "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/swarm.yaml.__redacted__",
+      "original_sha256": "c81362dec68c11d7774593e40084d556aa175fcd3f597cbbb0fcdfb4c6ee35b1",
+      "archived_sha256": "f72b25a413464e08aa19b9448360a48dcdcbaebbfbf7daec6e62d304a6cb60df",
+      "credential_replacements": 1
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/ownership.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/ownership.json",
+      "original_sha256": "38425b807a31379ff29fe0586a17aaa57a0c36ba768bd0d8033429894d76eb07",
+      "archived_sha256": "38425b807a31379ff29fe0586a17aaa57a0c36ba768bd0d8033429894d76eb07",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone1.perception.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone1.perception.json",
+      "original_sha256": "00cd7e86f64fb3ae05f3fd4a53e0cc76d864deef5a5979b8ee5bb2774b3e3dd2",
+      "archived_sha256": "00cd7e86f64fb3ae05f3fd4a53e0cc76d864deef5a5979b8ee5bb2774b3e3dd2",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone2.perception.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone2.perception.json",
+      "original_sha256": "6d5fa3482e9c2cf1ab9e7205a22ebfaabda9cc86a078a04226fbe6be834e3c52",
+      "archived_sha256": "6d5fa3482e9c2cf1ab9e7205a22ebfaabda9cc86a078a04226fbe6be834e3c52",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone3.perception.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone3.perception.json",
+      "original_sha256": "f333f5a1f9902d705f14e6fccc5c606bfcc57b9831481c3b00c41b706e433c72",
+      "archived_sha256": "f333f5a1f9902d705f14e6fccc5c606bfcc57b9831481c3b00c41b706e433c72",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone4.perception.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone4.perception.json",
+      "original_sha256": "cd36d266a853f637cd753c58d996a0eca07f2cb5ca89c8113a182208678c3318",
+      "archived_sha256": "cd36d266a853f637cd753c58d996a0eca07f2cb5ca89c8113a182208678c3318",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone5.perception.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone5.perception.json",
+      "original_sha256": "8309f1c6f3bfecfa850107a92dd990b52611366c5ab1a594fdf7227d4b5147d3",
+      "archived_sha256": "8309f1c6f3bfecfa850107a92dd990b52611366c5ab1a594fdf7227d4b5147d3",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/preflight.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/preflight.json",
+      "original_sha256": "e3bfaf5537c56285c760d44ba2ca6856792434e76d5892263a6613a6826ef712",
+      "archived_sha256": "e3bfaf5537c56285c760d44ba2ca6856792434e76d5892263a6613a6826ef712",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/ue.log",
+      "member": "runs/five_native_phase_live_20261201/baseline/ue.log",
+      "original_sha256": "00c433960e11b30b4c83cf6f87a89d855e2b393d0c87f74cb6716a76d3f02df4",
+      "archived_sha256": "00c433960e11b30b4c83cf6f87a89d855e2b393d0c87f74cb6716a76d3f02df4",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/ue_stdout.log",
+      "member": "runs/five_native_phase_live_20261201/baseline/ue_stdout.log",
+      "original_sha256": "288d29ec8a80697358a2db76263200f59c59b07a5c1f149e584c7b7460b326ac",
+      "archived_sha256": "288d29ec8a80697358a2db76263200f59c59b07a5c1f149e584c7b7460b326ac",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/baseline/validated_task.json",
+      "member": "runs/five_native_phase_live_20261201/baseline/validated_task.json",
+      "original_sha256": "685920d2c81bf8cb645062d0f99287882fabe94a2be2c0055d003857bb61a036",
+      "archived_sha256": "685920d2c81bf8cb645062d0f99287882fabe94a2be2c0055d003857bb61a036",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/inspect_progress.py",
+      "member": "runs/five_native_phase_live_20261201/inspect_progress.py",
+      "original_sha256": "3d4a63737b260857a6c471c8018c5169affb57761f71b9a36f1e1c3ffcdbec29",
+      "archived_sha256": "3d4a63737b260857a6c471c8018c5169affb57761f71b9a36f1e1c3ffcdbec29",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/recover_owned.py",
+      "member": "runs/five_native_phase_live_20261201/recover_owned.py",
+      "original_sha256": "2d17122b5f8e612c8fa137eea5a41aff221175561cca28c5bee172fd22121a5d",
+      "archived_sha256": "2d17122b5f8e612c8fa137eea5a41aff221175561cca28c5bee172fd22121a5d",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/report.json",
+      "member": "runs/five_native_phase_live_20261201/report.json",
+      "original_sha256": "d6f68438eee0bfe7a0e9433ed2ea3c6fdcf1632511ca49ecd8de33efc31deae6",
+      "archived_sha256": "d6f68438eee0bfe7a0e9433ed2ea3c6fdcf1632511ca49ecd8de33efc31deae6",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/run_live.py",
+      "member": "runs/five_native_phase_live_20261201/run_live.py",
+      "original_sha256": "c7c54ea51b46f38f1479af4adc81aed49d02d7bd6c4eff9710eef576cbc57ec0",
+      "archived_sha256": "c7c54ea51b46f38f1479af4adc81aed49d02d7bd6c4eff9710eef576cbc57ec0",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/five_native_phase_live_20261201/stdout.txt",
+      "member": "runs/five_native_phase_live_20261201/stdout.txt",
+      "original_sha256": "3f1f01bd168ee5298aac81295c211f1dfbb3e8ef4ac6d3b6f8af60b2b9c6335d",
+      "archived_sha256": "3f1f01bd168ee5298aac81295c211f1dfbb3e8ef4ac6d3b6f8af60b2b9c6335d",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/archive_native.py",
+      "member": "runs/native_phase_build_20261201/archive_native.py",
+      "original_sha256": "77a60c5e3170b22c4c91353a71265226f077f9ee142527096c099ac29b2cdac8",
+      "archived_sha256": "77a60c5e3170b22c4c91353a71265226f077f9ee142527096c099ac29b2cdac8",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/archive_phase_live.py",
+      "member": "runs/native_phase_build_20261201/archive_phase_live.py",
+      "original_sha256": "37b25b24b2665c2228bd22930e6cc9cfb705f3bb27692bd0900f4db4bd1a7993",
+      "archived_sha256": "37b25b24b2665c2228bd22930e6cc9cfb705f3bb27692bd0900f4db4bd1a7993",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/build_after_sdk_exit.json",
+      "member": "runs/native_phase_build_20261201/build_after_sdk_exit.json",
+      "original_sha256": "c8a68c94f2b4167e49005bf340550349163a3ab1d936660277dab710fa67b85a",
+      "archived_sha256": "c8a68c94f2b4167e49005bf340550349163a3ab1d936660277dab710fa67b85a",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/build_after_sdk_stdout.txt",
+      "member": "runs/native_phase_build_20261201/build_after_sdk_stdout.txt",
+      "original_sha256": "1b526bf86d42b9da3f5bd849e8713525204e4f5ca7e0107f4d9ff896542877ea",
+      "archived_sha256": "1b526bf86d42b9da3f5bd849e8713525204e4f5ca7e0107f4d9ff896542877ea",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/build_exit.json",
+      "member": "runs/native_phase_build_20261201/build_exit.json",
+      "original_sha256": "9dfb49fdb3d81c609e06ec403302b844a40a3af922eba477f031e9ff2751020f",
+      "archived_sha256": "9dfb49fdb3d81c609e06ec403302b844a40a3af922eba477f031e9ff2751020f",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/build_retry_stdout.txt",
+      "member": "runs/native_phase_build_20261201/build_retry_stdout.txt",
+      "original_sha256": "a0754946599391ef9d3e967cdc23a0a31e56bad6ed84cd9945ccb49a34c2f99f",
+      "archived_sha256": "a0754946599391ef9d3e967cdc23a0a31e56bad6ed84cd9945ccb49a34c2f99f",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/build_stdout.txt",
+      "member": "runs/native_phase_build_20261201/build_stdout.txt",
+      "original_sha256": "a0754946599391ef9d3e967cdc23a0a31e56bad6ed84cd9945ccb49a34c2f99f",
+      "archived_sha256": "a0754946599391ef9d3e967cdc23a0a31e56bad6ed84cd9945ccb49a34c2f99f",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/cpu_sets.json",
+      "member": "runs/native_phase_build_20261201/cpu_sets.json",
+      "original_sha256": "d69eb9d16ed111e118dbcff06743be4411b9c641c6731a6a334f8c306c64b201",
+      "archived_sha256": "d69eb9d16ed111e118dbcff06743be4411b9c641c6731a6a334f8c306c64b201",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/final_check.json",
+      "member": "runs/native_phase_build_20261201/final_check.json",
+      "original_sha256": "ca84f5a1209d4f103d0a320577dc2de57ed924dacd3dfe91ce3eb0219397af4c",
+      "archived_sha256": "ca84f5a1209d4f103d0a320577dc2de57ed924dacd3dfe91ce3eb0219397af4c",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/phase_live_final_check.json",
+      "member": "runs/native_phase_build_20261201/phase_live_final_check.json",
+      "original_sha256": "5b3ba7f69e40a3a3f7a536023e54e6445dec341545ed720c5a2f8401676e9fe7",
+      "archived_sha256": "5b3ba7f69e40a3a3f7a536023e54e6445dec341545ed720c5a2f8401676e9fe7",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/phase_plan.json",
+      "member": "runs/native_phase_build_20261201/phase_plan.json",
+      "original_sha256": "57e9e792aec372278f51dd4cb4b3765fc7d01004a62fc1189181afb02535a6d2",
+      "archived_sha256": "57e9e792aec372278f51dd4cb4b3765fc7d01004a62fc1189181afb02535a6d2",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/power_status.json",
+      "member": "runs/native_phase_build_20261201/power_status.json",
+      "original_sha256": "44b21c497362c4c205ee8c13828ae6e225642b213ccd01c7e1764cee4f3fabdd",
+      "archived_sha256": "44b21c497362c4c205ee8c13828ae6e225642b213ccd01c7e1764cee4f3fabdd",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/python_tests.xml",
+      "member": "runs/native_phase_build_20261201/python_tests.xml",
+      "original_sha256": "50116810dd06907c2c0bd650cd248ba2b56b705fea82e54778bd8e54343c6100",
+      "archived_sha256": "50116810dd06907c2c0bd650cd248ba2b56b705fea82e54778bd8e54343c6100",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/query_cpu_sets.py",
+      "member": "runs/native_phase_build_20261201/query_cpu_sets.py",
+      "original_sha256": "cee75f0deb40ca8f1a367f7a7df642f91853951c2b9e76adb5fd7ddfab7c7e5b",
+      "archived_sha256": "cee75f0deb40ca8f1a367f7a7df642f91853951c2b9e76adb5fd7ddfab7c7e5b",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/run_schedule_test.cmd",
+      "member": "runs/native_phase_build_20261201/run_schedule_test.cmd",
+      "original_sha256": "b5945badccd16998d65b4de35ca5c8d01c015f45a438fb0143c7fd047827c5bb",
+      "archived_sha256": "b5945badccd16998d65b4de35ca5c8d01c015f45a438fb0143c7fd047827c5bb",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/native_phase_build_20261201/schedule_test_stdout.txt",
+      "member": "runs/native_phase_build_20261201/schedule_test_stdout.txt",
+      "original_sha256": "dddafaf971f5d09a90c2aa4a7641b91485aba771c1115a995c01c8a11ec6cb81",
+      "archived_sha256": "dddafaf971f5d09a90c2aa4a7641b91485aba771c1115a995c01c8a11ec6cb81",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201/end_initial_ground.py",
+      "member": "runs/phase_ground_after_sdk_20261201/end_initial_ground.py",
+      "original_sha256": "6df73f89c225f1b4fa4199348123ec8419cd401dab01a4a6ccb765d2edd0df0a",
+      "archived_sha256": "6df73f89c225f1b4fa4199348123ec8419cd401dab01a4a6ccb765d2edd0df0a",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201/off_1/initial_ground_observations.json",
+      "member": "runs/phase_ground_after_sdk_20261201/off_1/initial_ground_observations.json",
+      "original_sha256": "bf93b7d44905794615b321119d2738a6a7b76e4b7c071b42dd6401d7353d19c4",
+      "archived_sha256": "bf93b7d44905794615b321119d2738a6a7b76e4b7c071b42dd6401d7353d19c4",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201/off_1/initial_ground_terminal.json",
+      "member": "runs/phase_ground_after_sdk_20261201/off_1/initial_ground_terminal.json",
+      "original_sha256": "ba69e728a97d11c5d3993c1d4a7873035030817f65585ecf04dbb1013ec46e79",
+      "archived_sha256": "ba69e728a97d11c5d3993c1d4a7873035030817f65585ecf04dbb1013ec46e79",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201/off_1/report.json",
+      "member": "runs/phase_ground_after_sdk_20261201/off_1/report.json",
+      "original_sha256": "8c2f1a51e4126bfc435ca4a90f451157ba4c4fb0b5cf8c36407b5b0323c62da0",
+      "archived_sha256": "8c2f1a51e4126bfc435ca4a90f451157ba4c4fb0b5cf8c36407b5b0323c62da0",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201/off_1/ue.log",
+      "member": "runs/phase_ground_after_sdk_20261201/off_1/ue.log",
+      "original_sha256": "a50499f421ee160e8b52ea898e33dc4961b0a4bd8bc747b4f323b33a18955359",
+      "archived_sha256": "a50499f421ee160e8b52ea898e33dc4961b0a4bd8bc747b4f323b33a18955359",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201/off_1/ue_stdout.txt",
+      "member": "runs/phase_ground_after_sdk_20261201/off_1/ue_stdout.txt",
+      "original_sha256": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+      "archived_sha256": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201/run_ground.py",
+      "member": "runs/phase_ground_after_sdk_20261201/run_ground.py",
+      "original_sha256": "179d30a7d3082f61e057e8e6f26117d122e4a98c056f167e17bfe675e47ef0ad",
+      "archived_sha256": "179d30a7d3082f61e057e8e6f26117d122e4a98c056f167e17bfe675e47ef0ad",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201/stdout.txt",
+      "member": "runs/phase_ground_after_sdk_20261201/stdout.txt",
+      "original_sha256": "fd2f284cee229318e4929f06dc48fa477472d5552af780e17edff886f5c3db2f",
+      "archived_sha256": "fd2f284cee229318e4929f06dc48fa477472d5552af780e17edff886f5c3db2f",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/analysis.json",
+      "member": "runs/phase_ground_after_sdk_20261201_02/analysis.json",
+      "original_sha256": "3cb84989f02b86c2dedca88d427843a3421602dc1cf99644f4e0ffb4990730c7",
+      "archived_sha256": "3cb84989f02b86c2dedca88d427843a3421602dc1cf99644f4e0ffb4990730c7",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/analyze.py",
+      "member": "runs/phase_ground_after_sdk_20261201_02/analyze.py",
+      "original_sha256": "0f3972b1b636c7a1a5e4d980b88e60e0fcdbbfd0cb27f2282485166471267213",
+      "archived_sha256": "0f3972b1b636c7a1a5e4d980b88e60e0fcdbbfd0cb27f2282485166471267213",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/off_1/report.json",
+      "member": "runs/phase_ground_after_sdk_20261201_02/off_1/report.json",
+      "original_sha256": "f46f18a477a9bd697e427af41b085c51395882f96e832faaa93ff37f1f3015ed",
+      "archived_sha256": "f46f18a477a9bd697e427af41b085c51395882f96e832faaa93ff37f1f3015ed",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/off_1/ue.log",
+      "member": "runs/phase_ground_after_sdk_20261201_02/off_1/ue.log",
+      "original_sha256": "7221eedc3652eacc0281fec02812c4d7cb6fb5c45074a0255faffabfa53d4eea",
+      "archived_sha256": "7221eedc3652eacc0281fec02812c4d7cb6fb5c45074a0255faffabfa53d4eea",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/off_1/ue_stdout.txt",
+      "member": "runs/phase_ground_after_sdk_20261201_02/off_1/ue_stdout.txt",
+      "original_sha256": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+      "archived_sha256": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/off_2/report.json",
+      "member": "runs/phase_ground_after_sdk_20261201_02/off_2/report.json",
+      "original_sha256": "d64fa81c01d2c0a5e0fab227ae1380b8303fa5d0a6c257cd1a22f39c79b68953",
+      "archived_sha256": "d64fa81c01d2c0a5e0fab227ae1380b8303fa5d0a6c257cd1a22f39c79b68953",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/off_2/ue.log",
+      "member": "runs/phase_ground_after_sdk_20261201_02/off_2/ue.log",
+      "original_sha256": "2e2b39d76b2a680f6b1019599e601c0216bf828f606f028d23f9513ad1442d93",
+      "archived_sha256": "2e2b39d76b2a680f6b1019599e601c0216bf828f606f028d23f9513ad1442d93",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/off_2/ue_stdout.txt",
+      "member": "runs/phase_ground_after_sdk_20261201_02/off_2/ue_stdout.txt",
+      "original_sha256": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+      "archived_sha256": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/on/report.json",
+      "member": "runs/phase_ground_after_sdk_20261201_02/on/report.json",
+      "original_sha256": "d8e74efb9d9b755f52508aae9756f673dca7dcef399ca58e7b89585a252852b7",
+      "archived_sha256": "d8e74efb9d9b755f52508aae9756f673dca7dcef399ca58e7b89585a252852b7",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/on/ue.log",
+      "member": "runs/phase_ground_after_sdk_20261201_02/on/ue.log",
+      "original_sha256": "7fa487ca7a800dd2ae40d2293c8d5e5fc0c24a0aab31a0255a82f66c37bfd126",
+      "archived_sha256": "7fa487ca7a800dd2ae40d2293c8d5e5fc0c24a0aab31a0255a82f66c37bfd126",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/on/ue_stdout.txt",
+      "member": "runs/phase_ground_after_sdk_20261201_02/on/ue_stdout.txt",
+      "original_sha256": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+      "archived_sha256": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/run_ground.py",
+      "member": "runs/phase_ground_after_sdk_20261201_02/run_ground.py",
+      "original_sha256": "171a8d54c45df8b46c2b5c99259b8f14b79b3ce548a631503328a4f68a813b85",
+      "archived_sha256": "171a8d54c45df8b46c2b5c99259b8f14b79b3ce548a631503328a4f68a813b85",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/phase_ground_after_sdk_20261201_02/stdout.txt",
+      "member": "runs/phase_ground_after_sdk_20261201_02/stdout.txt",
+      "original_sha256": "ea902a23c8bf7e89ef80b3d532390aa15b3b3611bf4b47ce12f072d5e418868a",
+      "archived_sha256": "ea902a23c8bf7e89ef80b3d532390aa15b3b3611bf4b47ce12f072d5e418868a",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/prepare_phase_live_20261201.py",
+      "member": "runs/prepare_phase_live_20261201.py",
+      "original_sha256": "00d06b54f54b9ec854192abecba2e15be7d9c45cd8abc7e6b4f61cce043fa322",
+      "archived_sha256": "00d06b54f54b9ec854192abecba2e15be7d9c45cd8abc7e6b4f61cce043fa322",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/trace_Drone1_b210e1dd07944d008ba9f117301c59de.csv",
+      "member": "runs/trace_Drone1_b210e1dd07944d008ba9f117301c59de.csv",
+      "original_sha256": "e91ebb3e51b67a34fd6ba8c665ae2e47651fabd059d844e29ca0ee254d6488de",
+      "archived_sha256": "e91ebb3e51b67a34fd6ba8c665ae2e47651fabd059d844e29ca0ee254d6488de",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/trace_Drone2_37785d330b9a4955b463f96bbd8bb198.csv",
+      "member": "runs/trace_Drone2_37785d330b9a4955b463f96bbd8bb198.csv",
+      "original_sha256": "c7257f13fab22ecb7d7f228119483b8b9f14558d3636687f5f12b44fe0cc1098",
+      "archived_sha256": "c7257f13fab22ecb7d7f228119483b8b9f14558d3636687f5f12b44fe0cc1098",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/trace_Drone3_70bfd9aeaa914ad981a3e813ba7a248e.csv",
+      "member": "runs/trace_Drone3_70bfd9aeaa914ad981a3e813ba7a248e.csv",
+      "original_sha256": "378963f816761af3427f1f012d163ad3fc009bceddc70c82ccd886573e561243",
+      "archived_sha256": "378963f816761af3427f1f012d163ad3fc009bceddc70c82ccd886573e561243",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/trace_Drone4_4522e33d1ed7419a83c530c3a5567a8e.csv",
+      "member": "runs/trace_Drone4_4522e33d1ed7419a83c530c3a5567a8e.csv",
+      "original_sha256": "b6efa2b03ae5e4da46743b5ce3c230b4e1da96fedf6b3c8dc8ac648f020ae4fe",
+      "archived_sha256": "b6efa2b03ae5e4da46743b5ce3c230b4e1da96fedf6b3c8dc8ac648f020ae4fe",
+      "credential_replacements": 0
+    },
+    {
+      "original_path": "runs/trace_Drone5_8144f3f76c2f459380a8c183baca957a.csv",
+      "member": "runs/trace_Drone5_8144f3f76c2f459380a8c183baca957a.csv",
+      "original_sha256": "e6cf646bb8a4d18532de8fcb41e41c39b14230b2f9141588e6585271db5f489f",
+      "archived_sha256": "e6cf646bb8a4d18532de8fcb41e41c39b14230b2f9141588e6585271db5f489f",
+      "credential_replacements": 0
+    }
+  ],
+  "excluded": [
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/mission.json",
+    "runs/five_native_phase_live_20261201/baseline/operator/state.json"
+  ],
+  "native_dll_sha256": "5842f056761b807a8b4383eb403a28dff4f2f29d35806e7b5646f9cb49543776",
+  "original_native_sources_unchanged": true,
+  "members_sha256": {
+    "docs/native_lidar_phase_validation_20261201.md": "25ad51c5ac69e799af16f5d26748cbee7c02d7dc61a8ccd207a7c148c9ffff9a",
+    "native/airsim_lidar_phase/LidarPhaseSchedule.hpp": "84d30c0767b34437d1111d46e4e5787f52951d730fcdfaa57f03e97297e36f75",
+    "native/airsim_lidar_phase/make_plan.py": "0a930320763e3fca58814e31215c4506b13d52c9e31b5293446053300423d644",
+    "native/airsim_lidar_phase/prepare_sandbox.py": "ebbc5e649a6f2093a5799a019bb540ce1829ab917cca76d5b3d05d3b22d7d1be",
+    "native/airsim_lidar_phase/README.md": "0e7be530d9f5c66918e2a214f4dfdb8520a7e24223b2984437f142c5bcefc1e2",
+    "native/airsim_lidar_phase/test_schedule.cpp": "914a8558539d7940e7b43843edb34db94e8edb0d522c0b8937bf16f5ee254c66",
+    "runs/five_native_phase_live_20261201/analysis.json": "98619ea119cf35d7886db68e62edba183dbf7fce856fe89ab2e5ae3584d2cbd6",
+    "runs/five_native_phase_live_20261201/analyze_flight.py": "5fef4e90b65a0602ecf28ef65d5ac07b356ea9af5e54162fc2a29507c575d7a1",
+    "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone1.dispatch.json": "3f847cf47b8a1d7feab0ea8c6af2d7b3594f3ba1d7ed77fe3aa6b530234b5503",
+    "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone2.dispatch.json": "accb2f57d4d052dca24face0f98712d3b52949822115f0655e9aaa94e97d7798",
+    "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone3.dispatch.json": "477c61d7796b246ea73a00bb4de284c0b0d0d72c7b10010bb6b1a3800a987c9a",
+    "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone4.dispatch.json": "3160fb63e02d7f6cab4c781ce0d5d31ecd799185923379dc4e31c16ba0931241",
+    "runs/five_native_phase_live_20261201/baseline/dispatch_audit/Drone5.dispatch.json": "20c74dfdb03d3f74f3e87ff8e3af9af53cdcdcdf0fef7c830354c2ba585dc457",
+    "runs/five_native_phase_live_20261201/baseline/explicit_recovery.json": "c5f480bdc38c471ec160c796989e61cc2b86bea7ee46d653309e8d3d61f3c676",
+    "runs/five_native_phase_live_20261201/baseline/final_ground.json": "7a7d61963c05387f58759fd435125245dabe4c2816668420d8377522cec31f10",
+    "runs/five_native_phase_live_20261201/baseline/http_requests.jsonl": "4fb60e88bed837823d6274073643038ae9b49a565dc9a1afb0ec7decdf588d31",
+    "runs/five_native_phase_live_20261201/baseline/launch_ground_reference.json": "8c759ee6e54e928bb5a7393c023d3cf174aa865268ec1be7b5296e68db3adfa5",
+    "runs/five_native_phase_live_20261201/baseline/mission_before_recovery.json": "fb4b20f2b0d6379edceeae5d6b757a1f90185af31385b8bf75b02ab47b2e328c",
+    "runs/five_native_phase_live_20261201/baseline/mission_poll.jsonl": "e78d6791a882cf0b2e606c6e1f3174f04a68580d35183ee8867f95c3682ee1df",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/formation.yaml": "befaa3f311fda35de7d46e46acd1d7a2bde06418b3411b5620674f6ee6986ae2",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone1.lifecycle.jsonl": "63974feeae9e7f10f1c34bebe5b7aa1164a35c7786c002e6395fe77f62cdc07c",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone2.lifecycle.jsonl": "821a9b034c90624facfb2dc284b90e6832b46fec0bbcd2c25fd928ad0a15563b",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone3.lifecycle.jsonl": "6beae3a42f231663f0414710c8f3fd35e642121d62a3b2000af86a316faf75f9",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone4.lifecycle.jsonl": "33aa36702ed8420d977faa33f12aa6567f8cceddbd475f6c5c864d38fd4626b5",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/Drone5.lifecycle.jsonl": "f442a29def7160bdd81f763df7724654b62a3b2f0444d489a392d07e691a92c9",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/request.json": "15bce884f63cdc8a1e4890a01e12efd5c6a80e527506dae586302e6f5b229e61",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/result.json": "c5f480bdc38c471ec160c796989e61cc2b86bea7ee46d653309e8d3d61f3c676",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/recovery/recover-baseline/worker.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runner.result.json": "e484f5e89dce6a903f58ffd574e98361910337ba300b241ded784a44cae6901c",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone1.lifecycle.jsonl": "47f2733f081937d048e51151b9db310300d051d965662982d6628d01491fa359",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone1.log": "7d13b1318394233e4462448d42bf6bea7fcfd4efcb3a2a1e1eb1b7d145bc5c69",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone1.result.json": "1575bca162c1bff9b94df937f7cfd3326035ec6db1e0d2e12edddc433c75b433",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone2.lifecycle.jsonl": "5d714fdeed20b71066e630d12abbd25809abb5611262e302a634fa30d098a634",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone2.log": "d5ba9b23b5fa95eabfafa69832be5c572f3f0cd9a6f7910cbb2ca7169cf6912d",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone2.result.json": "c969e3cac8cc4152cb1658d64754d2efe3fde2937afd43ae2052c1c97c2dec13",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone3.lifecycle.jsonl": "1af8a82d62b446082d84c8be6cfeeecec1f5c79a2a9d1f537c23ab46d5936fa3",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone3.log": "f5ef9c7b1efc8643976a01d64e43432e563f3002d2d9514e69da98dd8fcc755b",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone3.result.json": "9a95041bb290c030a7ebfd2bf730957a856d82323130a8c368e9ed46408b393d",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone4.lifecycle.jsonl": "23a0b804b4cc44e85446b2887400eedd5f9d1c141357e5d4413d7113a1e557d9",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone4.log": "4973f2ad7220e526045101eaaa99905be94e50401c0100930d117cd5924a3c40",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone4.result.json": "cf5c2d22d1ee199417be3f376b721bd05e346de10cd7e5c96525b041fe082674",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone5.lifecycle.jsonl": "3e98d52f1f78c9ed70dc0b0200d1b96a444e62443bc3c529bc31bae8b9d3c33d",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone5.log": "b4776352768d2821fd00c7fa0ac7b40bf275700d834b6fa82836a50d1f3aa021",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/Drone5.result.json": "a2a7b8cf04793c2ef367e8ed5393b16d24ea91ca4da12de584d76ba9a9a89cfc",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/formation.log": "4fbb95a2a77c0d569a26b519885a7a9f24172f9e7c1bf8cbf65fb981f5c838dd",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone1-ac2b2652-00.json": "4baaa0da891b2153b92de66c6afdb6630f1dcaf4a72c44fd3f4a55136833b3fb",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone2-4886a363-00.json": "fcb279b49894427b5e37f26988ac5b5f541424ddcbf3b66e5b6d34e79493e4de",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone3-c7b36470-00.json": "da499a7f348fcb92a418e0212d63709eb94455506c7923908660156d55192c49",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone4-1689470a-00.json": "a45acb437502ba6c094155cdb315f3bd7fb77915e00345de73cbf13f14c30331",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/navigation_traces/Drone5-0e840995-00.json": "e5b02283c0a39da06b6d928e2b67c7a62c62b475f1ed2bfc9f2a43125f6c1a75",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone1.json": "9baf8e7a0561a77c835c38a871d339c221a3ac2427c45a2f38ecc9665cfd678b",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone2.json": "5e8c36a35370ffdac90decf95732383bc69a7926a4f3828b4a2c076b886bf171",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone3.json": "5c4077650f51213788cbbc310a73e36e7df9f4d5e54c647d6e1f1d8deabb3fbc",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone4.json": "beb82a3636f21f6a57896dc3af4a790899253add56941900fae6a9e67036978e",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/startup_ready/Drone5.json": "3d7573344f7e99a65e70f442b4e8a6a77ae868b379700883ee3202cb47442eee",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/state_service.log": "f12182cf913c2e8f16ca31d7d65c3aa1be6027723aee0714bd506d8632510ea8",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime/takeoff_preflight.json": "236da36da1d0dc9744a0242b40f503c5ab6f5dc9071a69a9e12ff20eeb598ac3",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/runtime.json": "235569b18dc4e36e2423b91fc26a72b25cd5919b3fbd249dca875ad9bfaa1431",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/supervisor.log": "ce1b27634e8d998fcdf9d48995a878336dae26fefe2aba936be353a6af3cf120",
+    "runs/five_native_phase_live_20261201/baseline/operator/a7db1c7b7d2042f89f1c8fbba5d47b60/swarm.yaml.__redacted__": "f72b25a413464e08aa19b9448360a48dcdcbaebbfbf7daec6e62d304a6cb60df",
+    "runs/five_native_phase_live_20261201/baseline/ownership.json": "38425b807a31379ff29fe0586a17aaa57a0c36ba768bd0d8033429894d76eb07",
+    "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone1.perception.json": "00cd7e86f64fb3ae05f3fd4a53e0cc76d864deef5a5979b8ee5bb2774b3e3dd2",
+    "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone2.perception.json": "6d5fa3482e9c2cf1ab9e7205a22ebfaabda9cc86a078a04226fbe6be834e3c52",
+    "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone3.perception.json": "f333f5a1f9902d705f14e6fccc5c606bfcc57b9831481c3b00c41b706e433c72",
+    "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone4.perception.json": "cd36d266a853f637cd753c58d996a0eca07f2cb5ca89c8113a182208678c3318",
+    "runs/five_native_phase_live_20261201/baseline/perception_audit/Drone5.perception.json": "8309f1c6f3bfecfa850107a92dd990b52611366c5ab1a594fdf7227d4b5147d3",
+    "runs/five_native_phase_live_20261201/baseline/preflight.json": "e3bfaf5537c56285c760d44ba2ca6856792434e76d5892263a6613a6826ef712",
+    "runs/five_native_phase_live_20261201/baseline/ue.log": "00c433960e11b30b4c83cf6f87a89d855e2b393d0c87f74cb6716a76d3f02df4",
+    "runs/five_native_phase_live_20261201/baseline/ue_stdout.log": "288d29ec8a80697358a2db76263200f59c59b07a5c1f149e584c7b7460b326ac",
+    "runs/five_native_phase_live_20261201/baseline/validated_task.json": "685920d2c81bf8cb645062d0f99287882fabe94a2be2c0055d003857bb61a036",
+    "runs/five_native_phase_live_20261201/inspect_progress.py": "3d4a63737b260857a6c471c8018c5169affb57761f71b9a36f1e1c3ffcdbec29",
+    "runs/five_native_phase_live_20261201/recover_owned.py": "2d17122b5f8e612c8fa137eea5a41aff221175561cca28c5bee172fd22121a5d",
+    "runs/five_native_phase_live_20261201/report.json": "d6f68438eee0bfe7a0e9433ed2ea3c6fdcf1632511ca49ecd8de33efc31deae6",
+    "runs/five_native_phase_live_20261201/run_live.py": "c7c54ea51b46f38f1479af4adc81aed49d02d7bd6c4eff9710eef576cbc57ec0",
+    "runs/five_native_phase_live_20261201/stdout.txt": "3f1f01bd168ee5298aac81295c211f1dfbb3e8ef4ac6d3b6f8af60b2b9c6335d",
+    "runs/native_phase_build_20261201/archive_native.py": "77a60c5e3170b22c4c91353a71265226f077f9ee142527096c099ac29b2cdac8",
+    "runs/native_phase_build_20261201/archive_phase_live.py": "37b25b24b2665c2228bd22930e6cc9cfb705f3bb27692bd0900f4db4bd1a7993",
+    "runs/native_phase_build_20261201/build_after_sdk_exit.json": "c8a68c94f2b4167e49005bf340550349163a3ab1d936660277dab710fa67b85a",
+    "runs/native_phase_build_20261201/build_after_sdk_stdout.txt": "1b526bf86d42b9da3f5bd849e8713525204e4f5ca7e0107f4d9ff896542877ea",
+    "runs/native_phase_build_20261201/build_exit.json": "9dfb49fdb3d81c609e06ec403302b844a40a3af922eba477f031e9ff2751020f",
+    "runs/native_phase_build_20261201/build_retry_stdout.txt": "a0754946599391ef9d3e967cdc23a0a31e56bad6ed84cd9945ccb49a34c2f99f",
+    "runs/native_phase_build_20261201/build_stdout.txt": "a0754946599391ef9d3e967cdc23a0a31e56bad6ed84cd9945ccb49a34c2f99f",
+    "runs/native_phase_build_20261201/cpu_sets.json": "d69eb9d16ed111e118dbcff06743be4411b9c641c6731a6a334f8c306c64b201",
+    "runs/native_phase_build_20261201/final_check.json": "ca84f5a1209d4f103d0a320577dc2de57ed924dacd3dfe91ce3eb0219397af4c",
+    "runs/native_phase_build_20261201/phase_live_final_check.json": "5b3ba7f69e40a3a3f7a536023e54e6445dec341545ed720c5a2f8401676e9fe7",
+    "runs/native_phase_build_20261201/phase_plan.json": "57e9e792aec372278f51dd4cb4b3765fc7d01004a62fc1189181afb02535a6d2",
+    "runs/native_phase_build_20261201/power_status.json": "44b21c497362c4c205ee8c13828ae6e225642b213ccd01c7e1764cee4f3fabdd",
+    "runs/native_phase_build_20261201/python_tests.xml": "50116810dd06907c2c0bd650cd248ba2b56b705fea82e54778bd8e54343c6100",
+    "runs/native_phase_build_20261201/query_cpu_sets.py": "cee75f0deb40ca8f1a367f7a7df642f91853951c2b9e76adb5fd7ddfab7c7e5b",
+    "runs/native_phase_build_20261201/run_schedule_test.cmd": "b5945badccd16998d65b4de35ca5c8d01c015f45a438fb0143c7fd047827c5bb",
+    "runs/native_phase_build_20261201/schedule_test_stdout.txt": "dddafaf971f5d09a90c2aa4a7641b91485aba771c1115a995c01c8a11ec6cb81",
+    "runs/phase_ground_after_sdk_20261201/end_initial_ground.py": "6df73f89c225f1b4fa4199348123ec8419cd401dab01a4a6ccb765d2edd0df0a",
+    "runs/phase_ground_after_sdk_20261201/off_1/initial_ground_observations.json": "bf93b7d44905794615b321119d2738a6a7b76e4b7c071b42dd6401d7353d19c4",
+    "runs/phase_ground_after_sdk_20261201/off_1/initial_ground_terminal.json": "ba69e728a97d11c5d3993c1d4a7873035030817f65585ecf04dbb1013ec46e79",
+    "runs/phase_ground_after_sdk_20261201/off_1/report.json": "8c2f1a51e4126bfc435ca4a90f451157ba4c4fb0b5cf8c36407b5b0323c62da0",
+    "runs/phase_ground_after_sdk_20261201/off_1/ue.log": "a50499f421ee160e8b52ea898e33dc4961b0a4bd8bc747b4f323b33a18955359",
+    "runs/phase_ground_after_sdk_20261201/off_1/ue_stdout.txt": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+    "runs/phase_ground_after_sdk_20261201/run_ground.py": "179d30a7d3082f61e057e8e6f26117d122e4a98c056f167e17bfe675e47ef0ad",
+    "runs/phase_ground_after_sdk_20261201/stdout.txt": "fd2f284cee229318e4929f06dc48fa477472d5552af780e17edff886f5c3db2f",
+    "runs/phase_ground_after_sdk_20261201_02/analysis.json": "3cb84989f02b86c2dedca88d427843a3421602dc1cf99644f4e0ffb4990730c7",
+    "runs/phase_ground_after_sdk_20261201_02/analyze.py": "0f3972b1b636c7a1a5e4d980b88e60e0fcdbbfd0cb27f2282485166471267213",
+    "runs/phase_ground_after_sdk_20261201_02/off_1/report.json": "f46f18a477a9bd697e427af41b085c51395882f96e832faaa93ff37f1f3015ed",
+    "runs/phase_ground_after_sdk_20261201_02/off_1/ue.log": "7221eedc3652eacc0281fec02812c4d7cb6fb5c45074a0255faffabfa53d4eea",
+    "runs/phase_ground_after_sdk_20261201_02/off_1/ue_stdout.txt": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+    "runs/phase_ground_after_sdk_20261201_02/off_2/report.json": "d64fa81c01d2c0a5e0fab227ae1380b8303fa5d0a6c257cd1a22f39c79b68953",
+    "runs/phase_ground_after_sdk_20261201_02/off_2/ue.log": "2e2b39d76b2a680f6b1019599e601c0216bf828f606f028d23f9513ad1442d93",
+    "runs/phase_ground_after_sdk_20261201_02/off_2/ue_stdout.txt": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+    "runs/phase_ground_after_sdk_20261201_02/on/report.json": "d8e74efb9d9b755f52508aae9756f673dca7dcef399ca58e7b89585a252852b7",
+    "runs/phase_ground_after_sdk_20261201_02/on/ue.log": "7fa487ca7a800dd2ae40d2293c8d5e5fc0c24a0aab31a0255a82f66c37bfd126",
+    "runs/phase_ground_after_sdk_20261201_02/on/ue_stdout.txt": "e21470c0a9062d8d306259f89a4875d0a476c62a4f446ceb44c9892fa00d49e9",
+    "runs/phase_ground_after_sdk_20261201_02/run_ground.py": "171a8d54c45df8b46c2b5c99259b8f14b79b3ce548a631503328a4f68a813b85",
+    "runs/phase_ground_after_sdk_20261201_02/stdout.txt": "ea902a23c8bf7e89ef80b3d532390aa15b3b3611bf4b47ce12f072d5e418868a",
+    "runs/prepare_phase_live_20261201.py": "00d06b54f54b9ec854192abecba2e15be7d9c45cd8abc7e6b4f61cce043fa322",
+    "runs/trace_Drone1_b210e1dd07944d008ba9f117301c59de.csv": "e91ebb3e51b67a34fd6ba8c665ae2e47651fabd059d844e29ca0ee254d6488de",
+    "runs/trace_Drone2_37785d330b9a4955b463f96bbd8bb198.csv": "c7257f13fab22ecb7d7f228119483b8b9f14558d3636687f5f12b44fe0cc1098",
+    "runs/trace_Drone3_70bfd9aeaa914ad981a3e813ba7a248e.csv": "378963f816761af3427f1f012d163ad3fc009bceddc70c82ccd886573e561243",
+    "runs/trace_Drone4_4522e33d1ed7419a83c530c3a5567a8e.csv": "b6efa2b03ae5e4da46743b5ce3c230b4e1da96fedf6b3c8dc8ac648f020ae4fe",
+    "runs/trace_Drone5_8144f3f76c2f459380a8c183baca957a.csv": "e6cf646bb8a4d18532de8fcb41e41c39b14230b2f9141588e6585271db5f489f",
+    "compiled_native_source/Plugins/AirSim/Source/AirLib/include/sensors/lidar/LidarSimple.hpp": "fabbb4f973470676dd9da06f46605dec98edee8bb6585077dc20d55b1d4ee41c",
+    "compiled_native_source/Plugins/AirSim/Source/UnrealSensors/UnrealLidarSensor.cpp": "144b4ceaaf3a18a7728674129a6054b2b10108d1d320db456d1680ad7c955dc4",
+    "compiled_native_source/LidarPhaseSchedule.hpp": "84d30c0767b34437d1111d46e4e5787f52951d730fcdfaa57f03e97297e36f75",
+    "compiled_native_source/patch_manifest.json": "782daec92d0c96116c38a9e8411bdbbd81147169b127195dd761b473341f816f"
+  },
+  "evidence_zip_sha256": "4f29affc567dd5bfd44aa42d00d85072a645054085ff3367fcac597777acb6d2",
+  "independent_csvs": 5
+}

@@ -199,6 +199,10 @@ class GatewayFlightClient:
         self.vehicle_name, self.controller_id = vehicle_name, controller_id
         self.motion_guard = None
         self.lifecycle_guard = None
+        self.motion_audit_context = None
+        self.dispatch_audit = None
+        self.final_motion_guard = None
+        self.lifecycle_journal = None
 
     def __getattr__(self, name):
         if name in self._FLIGHT:
@@ -212,12 +216,51 @@ class GatewayFlightClient:
                     self.lifecycle_guard(name, args, kwargs)
                 if self.motion_guard is not None and (name.startswith("move") or name == "hoverAsync"):
                     args, kwargs = self.motion_guard(name, args, kwargs)
-                # A safety/clearance callback may outlive or revoke a lease.
-                # Recheck ownership at the actual RPC boundary for all writes.
+                raw_call = getattr(self._raw, name)
+                audit = self.dispatch_audit if self.motion_guard is not None and name.startswith('move') else None
+                context = None
+                if audit is not None and self.motion_audit_context is not None:
+                    try:
+                        context = self.motion_audit_context()
+                    except Exception:
+                        audit.invalid_contexts += 1
+                # A callback may revoke the lease before a final motion check.
+                # Reject that revocation before using its safety context.
                 denied = self.gateway._authorized(self.vehicle_name, self.controller_id)
                 if denied:
                     raise PermissionError(denied.reason)
-                return getattr(self._raw, name)(*args, **kwargs)
+                if self.final_motion_guard is not None and name.startswith('move'):
+                    args,kwargs=self.final_motion_guard(name,args,kwargs)
+                # Every callback, including optional diagnostics, precedes the
+                # last deadline and authority checks at the actual RPC boundary.
+                denied = self.gateway._authorized(self.vehicle_name, self.controller_id)
+                if denied:
+                    raise PermissionError(denied.reason)
+                if audit is None or context is None:
+                    journal=self.lifecycle_journal
+                    intent=journal.begin(name,args,kwargs) if journal is not None else None
+                    try:
+                        if intent is not None:
+                            # Durable logging consumes time; recheck safety and lease afterwards.
+                            if self.lifecycle_guard is not None:self.lifecycle_guard(name,args,kwargs)
+                            denied=self.gateway._authorized(self.vehicle_name,self.controller_id)
+                            if denied:raise PermissionError(denied.reason)
+                        value=raw_call(*args, **kwargs)
+                    except BaseException:
+                        if intent is not None:journal.finish(intent,None,outcome='uncertain')
+                        raise
+                    if intent is not None:journal.finish(intent,value)
+                    return value
+                import time
+                duration = args[3] if len(args)>3 else kwargs.get('duration', 0.)
+                started = time.monotonic()
+                try:
+                    result = raw_call(*args, **kwargs)
+                except BaseException:
+                    audit.record(context,started,time.monotonic(),duration,'client_submit_raised')
+                    raise
+                audit.record(context,started,time.monotonic(),duration,'client_submit_returned')
+                return result
             return checked
         if name.startswith(("get", "simGet", "simList", "simPlot", "simPrint")) or name in {
                 "close", "ping", "confirmConnection", "isApiControlEnabled", "listVehicles"}:

@@ -1,0 +1,51 @@
+{
+  "evidence": "actual_flight_recording_replay_http",
+  "frames": [
+    {
+      "revision": 208,
+      "point_count": 24000,
+      "origin_ned_m": [
+        5.73184061050415,
+        -3.000000382364817,
+        -1.996944546699524
+      ],
+      "mode": "replay",
+      "source_kind": "live"
+    },
+    {
+      "revision": 209,
+      "point_count": 24000,
+      "origin_ned_m": [
+        5.838745594024658,
+        -3.0000004585689055,
+        -1.996944546699524
+      ],
+      "mode": "replay",
+      "source_kind": "live"
+    },
+    {
+      "revision": 210,
+      "point_count": 24000,
+      "origin_ned_m": [
+        5.945650577545166,
+        -3.0000005151201776,
+        -1.996944546699524
+      ],
+      "mode": "replay",
+      "source_kind": "live"
+    },
+    {
+      "revision": 211,
+      "point_count": 24000,
+      "origin_ned_m": [
+        6.052555561065674,
+        -3.0000005544398505,
+        -1.996944546699524
+      ],
+      "mode": "replay",
+      "source_kind": "live"
+    }
+  ],
+  "visual_validation": "not automated",
+  "live_browser_rendering_load_tested": false
+}

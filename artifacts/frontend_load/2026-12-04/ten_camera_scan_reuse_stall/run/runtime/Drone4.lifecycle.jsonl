@@ -1,0 +1,7 @@
+{"kind": "header", "version": 1, "role": "flight", "task_id": "swarm-mission", "vehicle": "Drone4", "vehicles_sha256": "606e67e8e2bf2ca77b8684e7bdfb9107e4223b8ddbe9836b8ca18db5932a1281", "simulator_identity": {"port": 41451, "pid": 12564, "process_start_filetime": 134408368381093661}, "sim_timestamp_ns": 1796363248158071040, "initial_released": true}
+{"kind": "intent", "sequence": 1, "api": "enableApiControl", "value": true}
+{"kind": "receipt", "sequence": 1, "outcome": "returned", "value": null}
+{"kind": "intent", "sequence": 2, "api": "armDisarm", "value": true}
+{"kind": "receipt", "sequence": 2, "outcome": "returned", "value": true}
+{"kind": "intent", "sequence": 3, "api": "takeoffAsync", "value": null}
+{"kind": "receipt", "sequence": 3, "outcome": "returned", "value": null}

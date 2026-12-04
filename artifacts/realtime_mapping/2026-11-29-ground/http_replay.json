@@ -1,0 +1,55 @@
+{
+  "evidence": "actual_ground_recording_http_replay",
+  "frames": [
+    {
+      "revision": 110,
+      "mode": "replay",
+      "source_kind": "live",
+      "point_count": 866,
+      "origin_ned_m": [
+        0.7000000029802322,
+        -6.0,
+        0.6781700253486633
+      ],
+      "captured_unix_ms": 1795950759829
+    },
+    {
+      "revision": 111,
+      "mode": "replay",
+      "source_kind": "live",
+      "point_count": 866,
+      "origin_ned_m": [
+        0.7000000029802322,
+        -6.0,
+        0.6781700253486633
+      ],
+      "captured_unix_ms": 1795950760329
+    },
+    {
+      "revision": 112,
+      "mode": "replay",
+      "source_kind": "live",
+      "point_count": 867,
+      "origin_ned_m": [
+        0.7000000029802322,
+        -6.0,
+        0.6781700253486633
+      ],
+      "captured_unix_ms": 1795950760829
+    },
+    {
+      "revision": 113,
+      "mode": "replay",
+      "source_kind": "live",
+      "point_count": 565,
+      "origin_ned_m": [
+        0.7000000029802322,
+        -6.0,
+        0.6781700253486633
+      ],
+      "captured_unix_ms": 1795950753324
+    }
+  ],
+  "flight_tested": false,
+  "visual_confirmation": "User confirmed preceding synthetic preview only"
+}

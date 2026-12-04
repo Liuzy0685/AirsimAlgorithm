@@ -1,0 +1,45 @@
+{
+  "comparison_trials": [
+    {
+      "pair": 1,
+      "version": "baseline",
+      "passed": true,
+      "runtime_source_manifest_sha256": "21caf5b75ee78fd04a976ca607d0f8bba9d797aa7a1f2bf7869e6e0d88559f90"
+    },
+    {
+      "pair": 1,
+      "version": "candidate",
+      "passed": true,
+      "runtime_source_manifest_sha256": "21caf5b75ee78fd04a976ca607d0f8bba9d797aa7a1f2bf7869e6e0d88559f90"
+    },
+    {
+      "pair": 2,
+      "version": "baseline",
+      "passed": false,
+      "runtime_source_manifest_sha256": "21caf5b75ee78fd04a976ca607d0f8bba9d797aa7a1f2bf7869e6e0d88559f90"
+    },
+    {
+      "pair": 2,
+      "version": "candidate",
+      "passed": true,
+      "runtime_source_manifest_sha256": "21caf5b75ee78fd04a976ca607d0f8bba9d797aa7a1f2bf7869e6e0d88559f90"
+    }
+  ],
+  "comparison_controller_sources_equal": true,
+  "failed_baseline_is_still_failed": true,
+  "recovered_baseline_cleanup_verified": true,
+  "immediate_retry_validation_failed_and_safely_recovered": true,
+  "immediate_retry_failed_ownership_browser_preview_is_a_template_not_actual_browser_evidence": true,
+  "final_source_validation_is_separate_from_comparison": true,
+  "final_source_verified_python_files": 141,
+  "final_source_implementation_commit": "d3a46cf2bbca7386b0eace92765a91c70acec715",
+  "frontend_current_source_sha256": {
+    "frontend/index.html": "b11510843d8adccfb18424ec89e2b3ab6cd7749fee9a094f618accde14e0e6d5",
+    "frontend/static/map3d.js": "c18577a3579a2dfda8df2fed0fb2bb0c0073bcf55df62bcb5498077d13a61706",
+    "frontend/static/map3d_protocol.mjs": "80f0439ea45b3597d7af419ddb3f1c089d99e5d8f796617ca83be46700d00ad8"
+  },
+  "browser_measurement": "Existing user-visible browser application self-reports, not independently measured GPU/presentation timing",
+  "new_optional_client_latency_stage_metrics_empirically_verified": false,
+  "rpc_measurement": "Client call invocation, not server ACK or physical execution",
+  "not_five_uav_camera_maze_close_encounter_acceptance": true
+}

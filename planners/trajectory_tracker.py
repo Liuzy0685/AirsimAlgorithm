@@ -25,6 +25,9 @@ class TrackerResult:
     curvature: float = 0.0
     lateral_error_m: float = 0.0
     yaw_rate_radps: float = 0.0
+    effective_speed_limit_mps: Optional[float] = None
+    tracking_mode: str = "legacy"
+    cross_track_error_m: Optional[float] = None
 
 
 class TrajectoryTracker:
@@ -43,7 +46,10 @@ class TrajectoryTracker:
                  terminal_goal_kp: float = 0.5,
                  terminal_goal_max_speed_mps: Optional[float] = None,
                  terminal_braking_accel_mps2: float = 0.35,
-                 terminal_capture_radius_m: float = 0.02) -> None:
+                 terminal_capture_radius_m: float = 0.02,
+                 geometric_tracking_enabled: bool = False) -> None:
+        if type(geometric_tracking_enabled) is not bool:raise ValueError("geometric flag must be boolean")
+        self.geometric_tracking_enabled=geometric_tracking_enabled
         self.lookahead_m = lookahead_m
         self.sample_spacing_m = sample_spacing_m
         self.forward_speed_mps = forward_speed_mps
@@ -81,6 +87,11 @@ class TrajectoryTracker:
         is_reverse: bool = False,
         goal_xy: Optional[Tuple[float, float]] = None,
         goal_ned: Optional[Tuple[float, float, float]] = None,
+        speed_limit_mps: Optional[float] = None,
+        speed_envelope=None,
+        profile_age_s: float = 0.,
+        arc_reference=None,
+        velocity_xy=None,
     ) -> TrackerResult:
         """Compute a body-frame velocity to track the cached trajectory.
 
@@ -175,6 +186,25 @@ class TrajectoryTracker:
         )
         res.vz = 0.0
 
+        if self.geometric_tracking_enabled and not is_reverse and goal_distance >= max(self.goal_blend_distance_m,self.goal_direct_distance_m,
+                self.terminal_goal_approach_radius_m,self.terminal_slowdown_radius_m):
+            from planners.geometric_path_tracker import ArcReference,geometric_command
+            res.tracking_mode="legacy_fallback_reference"
+            if isinstance(arc_reference,ArcReference) and tuple(tuple(p) for p in trajectory_points)==arc_reference.points:
+                try:
+                    cap=speed if speed_limit_mps is None else min(speed,float(speed_limit_mps))
+                    command=geometric_command(arc_reference,drone_position_ned,yaw_rad,cap,
+                        lateral_limit=self.lateral_speed_mps,yaw_gain=self.yaw_gain,
+                        max_yaw_rate=self.max_yaw_rate_radps,velocity_xy=velocity_xy)
+                    if command is not None:
+                        res.vx,res.vy=command['vx'],command['vy']
+                        res.yaw_rate_radps=command['yaw_rate']
+                        res.cross_track_error_m=command['cross_track_error']
+                        res.curvature=arc_reference.curvature
+                        res.tracking_mode="geometric_hold" if command['hold'] else "geometric"
+                except (ValueError,TypeError,ArithmeticError):
+                    res.tracking_mode="legacy_fallback_state"
+
         # Inside the terminal approach area, command toward the live goal and
         # apply a braking cap. This prevents a cached blue arc from carrying
         # the vehicle past MissionEnd before the dwell checker can stop it.
@@ -213,6 +243,27 @@ class TrajectoryTracker:
             res.vx = goal_vx
             res.vy = goal_vy
 
+        if speed_envelope is not None:
+            from planners.path_speed_envelope import SpeedEnvelope,cap_at_position
+            if isinstance(speed_envelope,SpeedEnvelope):
+                if tuple(tuple(p) for p in trajectory_points) == speed_envelope.points:
+                    live_cap = cap_at_position(speed_envelope,drone_position_ned,plan_age_s=profile_age_s)
+                else:
+                    live_cap = speed_envelope.legacy_cap
+                speed_limit_mps = min(speed_limit_mps,live_cap) if speed_limit_mps is not None else live_cap
+        res.effective_speed_limit_mps = speed_limit_mps
+        if speed_limit_mps is not None:
+            # Also applies after terminal-goal blending; that branch must not
+            # restore a faster command than the checked trajectory permits.
+            cap = float(speed_limit_mps)
+            if not math.isfinite(cap) or cap < 0:
+                res.vx = res.vy = res.yaw_rate_radps = 0.0
+            else:
+                magnitude = math.hypot(res.vx, res.vy)
+                if magnitude > cap:
+                    scale = cap / magnitude
+                    res.vx *= scale
+                    res.vy *= scale
         return res
 
     @staticmethod

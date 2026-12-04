@@ -106,6 +106,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--result-json", help="Write automatic flight result and verified cleanup outcome.")
     p.add_argument("--stop-file", help="Request cooperative stop by creating this file; cleanup is not interrupted.")
     p.add_argument("--mission-complete-file", help="Notify fleet supervisor before starting leader landing.")
+    p.add_argument('--startup-barrier-dir',help='Per-run fleet preflight coordination directory')
     p.add_argument("--confirm-simulation-clearance", action="store_true",
                    help="Required for auto mode.")
     p.add_argument("--perception-config",
@@ -351,7 +352,18 @@ def _run_auto(args: argparse.Namespace) -> int:
                 if not config.get("coordination", {}).get("enabled", True):
                     raise ValueError("state service requires coordination.enabled")
                 from control.swarm_flight_bridge import SwarmFlightBridge
-                bridge = SwarmFlightBridge(session, config, service_cfg, params)
+                trace_directory=Path(args.log_file).parent/'navigation_traces' if args.log_file else None
+                bridge = SwarmFlightBridge(session, config, service_cfg, params,trace_directory=trace_directory)
+                if args.startup_barrier_dir:
+                    from coordination.startup_barrier import StartupBarrier
+                    bridge.startup_barrier=StartupBarrier(args.startup_barrier_dir,service_cfg.task_id,
+                        [m['vehicle_name'] for m in config['drones']],session.vehicle_name,service_cfg.startup_timeout_s)
+                if args.log_file:
+                    import json
+                    from control.lifecycle_journal import LifecycleJournal
+                    bridge.proxy.lifecycle_journal=LifecycleJournal(Path(args.log_file).with_suffix('.lifecycle.jsonl'),
+                        task_id=service_cfg.task_id,name=session.vehicle_name,
+                        settings=json.loads(Path(args.settings_json).read_text(encoding='utf-8')),raw=session.client)
                 bridge.start()
 
         auto = AutomaticMode(
@@ -392,6 +404,7 @@ def _run_auto(args: argparse.Namespace) -> int:
             output = Path(args.result_json)
             output.parent.mkdir(parents=True, exist_ok=True)
             result_data["cleanup"] = {"phase": session.state.phase.name,
+                "readiness": getattr(bridge, "cleanup_diagnostic", None),
                 "landing_attempted": bool(session._land_command_sent),
                 "landing_confirmed": session.state.phase.name in {"LANDED","DISARMED","CONTROL_RELEASED"},
                 "control_released": session.state.phase.name == "CONTROL_RELEASED",

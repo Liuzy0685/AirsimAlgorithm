@@ -1,0 +1,21 @@
+{
+  "original_project_files_verified": 22,
+  "original_project_unchanged": true,
+  "lowpoly_ground_probe_passed": true,
+  "lowpoly_ground_object": "Object_30",
+  "last_five_point_counts": [
+    8836,
+    8825,
+    8690,
+    8690,
+    8659
+  ],
+  "both_imports_saved": true,
+  "procedural_runtime_probe_passed": false,
+  "no_flight_commands": true,
+  "city_project": "D:\\30817\\Adrone\\Map\\CityAirSimSandbox",
+  "local_maps": {
+    "ModularLowPolyCity.umap": "b876a1d45740143e5df52c4a0f20761ef7f6dab1f2a9d98cdfd1b3dae41740fd",
+    "ProceduralCity7.umap": "6ab85c64bebf1cb9ad15dac63d599e3552523f9e504b1c425072e12d51b9321b"
+  }
+}

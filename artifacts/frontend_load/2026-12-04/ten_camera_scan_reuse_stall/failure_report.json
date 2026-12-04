@@ -1,0 +1,44 @@
+{
+  "flight_acceptance_passed": false,
+  "source_commit": "fa4d8935af96150e58869bf53081420c4674a324",
+  "capture_utilization": 0.5,
+  "perception_reuse": true,
+  "elapsed_s": 76.86859900000036,
+  "min_sampled_separation_m": 2.9641874452053893,
+  "non_ground_collisions": 0,
+  "trigger": "Drone4/5 raw timestamp unchanged for 0.506s; lidar_invalid:stale",
+  "reuse": {
+    "Drone1": {
+      "polls": 95,
+      "errors": 0,
+      "computed": 22,
+      "reused": 73
+    },
+    "Drone2": {
+      "polls": 95,
+      "errors": 0,
+      "computed": 22,
+      "reused": 73
+    },
+    "Drone3": {
+      "polls": 94,
+      "errors": 0,
+      "computed": 22,
+      "reused": 72
+    },
+    "Drone4": {
+      "polls": 85,
+      "errors": 0,
+      "computed": 21,
+      "reused": 64
+    },
+    "Drone5": {
+      "polls": 84,
+      "errors": 0,
+      "computed": 21,
+      "reused": 63
+    }
+  },
+  "explicit_recovery_cleanup_verified": true,
+  "owned_simulator_normally_closed": true
+}

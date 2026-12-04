@@ -1,0 +1,24 @@
+{
+  "Drone1": {
+    "ground_confirmed": true,
+    "reported_landed_state": 0,
+    "confirmation": "sdk_landed_state",
+    "velocity": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "api_control": false
+  },
+  "Drone2": {
+    "ground_confirmed": true,
+    "reported_landed_state": 0,
+    "confirmation": "sdk_landed_state",
+    "velocity": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "api_control": false
+  }
+}

@@ -1,0 +1,495 @@
+{
+  "scope": "one ordered live-browser on/off dual-UAV pair with identical optional dispatch auditing",
+  "cases": {
+    "on": {
+      "passed": true,
+      "collision_events": 0,
+      "minimum_separation_m": 3.0,
+      "cleanup_verified": true,
+      "ue_exited": true,
+      "source_manifest_sha256": "edde564c217113b2ffcd83c37d79e58b732a4b6c9eacd09cc39f012f1dc7e4f5",
+      "config_sha256": {
+        "configs\\acceptance\\settings_2.json": "6ee01f2043017a18bb7f39beac0b17d88c94aabaa6062439b67d4e1288b4c2e7",
+        "configs\\acceptance\\swarm_2_navigation.yaml": "8891b293d2e6e078b584ab353688410bacfbb9f1634d6401043284f62e76531f",
+        "configs\\acceptance\\formation_2.yaml": "71ad34628eb3e911c5134ac45538f2c0b8baebf7c792e8de742194231239f64e",
+        "configs/acceptance/flight.yaml": "88a9a947da06dea6c0978953d4c39803804dc5f1163cfb59c896c7aeff318261",
+        "configs/acceptance/perception.yaml": "71df797186315e4234f5b2de31d5f72688f452a6e31fb22af1d2b52b1b56e3cc",
+        "configs/trajectory_planner.yaml": "1187fbe59fccd6311350ce0ad4d3fc1149a39ca56758c7e57bd711f2134d975c"
+      },
+      "vehicles": {
+        "Drone1": {
+          "architecture": {
+            "duration_s": 101.8,
+            "control_frames": 2034.0,
+            "control_hz_mean": 19.99,
+            "dt_median_ms": 50.01,
+            "dt_p95_ms": 50.72,
+            "dt_max_ms": 57.55,
+            "control_overrun_warn_count": 0.0,
+            "control_overrun_stop_count": 0.0,
+            "cbmba_completed": 0.0,
+            "cbmba_mean_ms": 0.0,
+            "cbmba_max_ms": 0.0,
+            "trajectory_plans_completed": 0.0,
+            "trajectory_mean_ms": 0.0,
+            "trajectory_max_ms": 0.0,
+            "perception_snapshot_age_mean_ms": 61.05,
+            "perception_snapshot_age_p95_ms": 107.55,
+            "perception_stale_count": 0.0,
+            "trajectory_dispatch_count": 0.0,
+            "hover_dispatch_count": 2033.0,
+            "hover_dispatch_total": 2033.0,
+            "hover_due_perception_stale": 0.0,
+            "hover_due_control_overrun": 0.0,
+            "hover_due_trajectory_stale": 0.0,
+            "hover_due_no_feasible": 0.0,
+            "hover_due_other": 2033.0,
+            "map_updates_completed": 0.0,
+            "map_mean_ms": 0.0,
+            "map_p95_ms": 0.0,
+            "map_max_ms": 0.0,
+            "map_requests_submitted": 0.0,
+            "map_requests_coalesced": 0.0,
+            "map_ipc_put_mean_ms": 0.0,
+            "map_ipc_poll_mean_ms": 0.0,
+            "loop_start_interval_median_ms": 50.01,
+            "loop_start_interval_p95_ms": 50.72,
+            "tight_loop_lt25ms_count": 0.0,
+            "tight_loop_lt40ms_count": 0.0,
+            "deadline_resync_count": 0.0,
+            "post_resync_tight_loop_count": 0.0,
+            "max_altitude_error_m": 0.308
+          },
+          "termination_reason": "mission_complete",
+          "audit": {
+            "total": 2033,
+            "retained": 2033,
+            "overwritten": 0,
+            "invalid_contexts": 0,
+            "summary": {
+              "rpc_submit_ms": {
+                "count": 2033,
+                "median": 0.19489999976940453,
+                "p95": 0.4159999993134988,
+                "minimum": 0.1267000006919261,
+                "maximum": 1.7084999999497086
+              },
+              "lidar_request_age_ms": {
+                "count": 2033,
+                "median": 117.42010000125447,
+                "p95": 230.0164600001153,
+                "minimum": 12.123500000598142,
+                "maximum": 315.8387000003131
+              },
+              "lidar_receive_age_ms": {
+                "count": 2033,
+                "median": 114.23759999888716,
+                "p95": 226.557959999991,
+                "minimum": 9.354300000268267,
+                "maximum": 312.3030999995535
+              },
+              "state_age_ms": {
+                "count": 2033,
+                "median": 108.66160000114178,
+                "p95": 200.34596000041347,
+                "minimum": 4.011200000604731,
+                "maximum": 227.46300000108022
+              },
+              "command_duration_ms": {
+                "count": 2033,
+                "median": 150.0,
+                "p95": 150.0,
+                "minimum": 50.0,
+                "maximum": 150.0
+              },
+              "budget_after_duration_ms": {
+                "count": 2033,
+                "median": 303.13830000122834,
+                "p95": 413.61953999985417,
+                "minimum": 134.1613000000507,
+                "maximum": 532.0394999991549
+              }
+            },
+            "scope": "client RPC invocation boundary, not server acknowledgement or actuator execution",
+            "server_acknowledged": false
+          },
+          "client_submit_raised": 0,
+          "negative_budget_samples": 0,
+          "gateway_rejections": []
+        },
+        "Drone2": {
+          "architecture": {
+            "duration_s": 101.3,
+            "control_frames": 2025.0,
+            "control_hz_mean": 19.98,
+            "dt_median_ms": 50.01,
+            "dt_p95_ms": 50.9,
+            "dt_max_ms": 55.76,
+            "control_overrun_warn_count": 0.0,
+            "control_overrun_stop_count": 0.0,
+            "cbmba_completed": 0.0,
+            "cbmba_mean_ms": 0.0,
+            "cbmba_max_ms": 0.0,
+            "trajectory_plans_completed": 0.0,
+            "trajectory_mean_ms": 0.0,
+            "trajectory_max_ms": 0.0,
+            "perception_snapshot_age_mean_ms": 59.89,
+            "perception_snapshot_age_p95_ms": 107.18,
+            "perception_stale_count": 0.0,
+            "trajectory_dispatch_count": 0.0,
+            "hover_dispatch_count": 2024.0,
+            "hover_dispatch_total": 2024.0,
+            "hover_due_perception_stale": 0.0,
+            "hover_due_control_overrun": 0.0,
+            "hover_due_trajectory_stale": 0.0,
+            "hover_due_no_feasible": 0.0,
+            "hover_due_other": 2024.0,
+            "map_updates_completed": 0.0,
+            "map_mean_ms": 0.0,
+            "map_p95_ms": 0.0,
+            "map_max_ms": 0.0,
+            "map_requests_submitted": 0.0,
+            "map_requests_coalesced": 0.0,
+            "map_ipc_put_mean_ms": 0.0,
+            "map_ipc_poll_mean_ms": 0.0,
+            "loop_start_interval_median_ms": 50.01,
+            "loop_start_interval_p95_ms": 50.9,
+            "tight_loop_lt25ms_count": 0.0,
+            "tight_loop_lt40ms_count": 0.0,
+            "deadline_resync_count": 0.0,
+            "post_resync_tight_loop_count": 0.0,
+            "max_altitude_error_m": 0.23
+          },
+          "termination_reason": "coordinated_stop",
+          "audit": {
+            "total": 2024,
+            "retained": 2024,
+            "overwritten": 0,
+            "invalid_contexts": 0,
+            "summary": {
+              "rpc_submit_ms": {
+                "count": 2024,
+                "median": 0.18050000016955892,
+                "p95": 0.398069998936989,
+                "minimum": 0.12340000102994964,
+                "maximum": 1.6856000002007931
+              },
+              "lidar_request_age_ms": {
+                "count": 2024,
+                "median": 118.24375000014697,
+                "p95": 230.28237999878903,
+                "minimum": 13.296999999511172,
+                "maximum": 317.2027000000526
+              },
+              "lidar_receive_age_ms": {
+                "count": 2024,
+                "median": 115.3276499999265,
+                "p95": 227.49329999951425,
+                "minimum": 10.353900001064176,
+                "maximum": 313.9976000002207
+              },
+              "state_age_ms": {
+                "count": 2024,
+                "median": 108.51519999960146,
+                "p95": 200.02793000003294,
+                "minimum": 4.842800000915304,
+                "maximum": 217.88290000040433
+              },
+              "command_duration_ms": {
+                "count": 2024,
+                "median": 150.0,
+                "p95": 150.0,
+                "minimum": 50.0,
+                "maximum": 150.0
+              },
+              "budget_after_duration_ms": {
+                "count": 2024,
+                "median": 301.99979999961215,
+                "p95": 404.5104500006346,
+                "minimum": 138.0487999991601,
+                "maximum": 527.1906999998464
+              }
+            },
+            "scope": "client RPC invocation boundary, not server acknowledgement or actuator execution",
+            "server_acknowledged": false
+          },
+          "client_submit_raised": 0,
+          "negative_budget_samples": 0,
+          "gateway_rejections": []
+        }
+      },
+      "browser": {
+        "source": "browser_self_report_not_independent_GPU_measurement",
+        "reports": 75,
+        "cruise_reports": 50,
+        "visible_reports": 50,
+        "active_reports": 50,
+        "visible_fraction": 1.0,
+        "fps_windows": {
+          "count": 50,
+          "median": 70.89165424919207,
+          "p05": 63.2613821096379,
+          "p95": 77.97159610875462,
+          "minimum": 62.049639711815686,
+          "maximum": 83.17883449419351
+        },
+        "max_point_count": 24000,
+        "applied_revisions": 158,
+        "source_age_ms": {
+          "count": 50,
+          "median": 861.5,
+          "p05": 535.6,
+          "p95": 1515.4999999999998,
+          "minimum": 437,
+          "maximum": 1589
+        }
+      }
+    },
+    "off": {
+      "passed": true,
+      "collision_events": 0,
+      "minimum_separation_m": 3.0,
+      "cleanup_verified": true,
+      "ue_exited": true,
+      "source_manifest_sha256": "edde564c217113b2ffcd83c37d79e58b732a4b6c9eacd09cc39f012f1dc7e4f5",
+      "config_sha256": {
+        "configs\\acceptance\\settings_2.json": "6ee01f2043017a18bb7f39beac0b17d88c94aabaa6062439b67d4e1288b4c2e7",
+        "configs\\acceptance\\swarm_2_navigation.yaml": "8891b293d2e6e078b584ab353688410bacfbb9f1634d6401043284f62e76531f",
+        "configs\\acceptance\\formation_2.yaml": "71ad34628eb3e911c5134ac45538f2c0b8baebf7c792e8de742194231239f64e",
+        "configs/acceptance/flight.yaml": "88a9a947da06dea6c0978953d4c39803804dc5f1163cfb59c896c7aeff318261",
+        "configs/acceptance/perception.yaml": "71df797186315e4234f5b2de31d5f72688f452a6e31fb22af1d2b52b1b56e3cc",
+        "configs/trajectory_planner.yaml": "1187fbe59fccd6311350ce0ad4d3fc1149a39ca56758c7e57bd711f2134d975c"
+      },
+      "vehicles": {
+        "Drone1": {
+          "architecture": {
+            "duration_s": 98.3,
+            "control_frames": 1966.0,
+            "control_hz_mean": 20.0,
+            "dt_median_ms": 50.01,
+            "dt_p95_ms": 50.72,
+            "dt_max_ms": 53.86,
+            "control_overrun_warn_count": 0.0,
+            "control_overrun_stop_count": 0.0,
+            "cbmba_completed": 0.0,
+            "cbmba_mean_ms": 0.0,
+            "cbmba_max_ms": 0.0,
+            "trajectory_plans_completed": 0.0,
+            "trajectory_mean_ms": 0.0,
+            "trajectory_max_ms": 0.0,
+            "perception_snapshot_age_mean_ms": 60.19,
+            "perception_snapshot_age_p95_ms": 107.29,
+            "perception_stale_count": 0.0,
+            "trajectory_dispatch_count": 0.0,
+            "hover_dispatch_count": 1965.0,
+            "hover_dispatch_total": 1965.0,
+            "hover_due_perception_stale": 0.0,
+            "hover_due_control_overrun": 0.0,
+            "hover_due_trajectory_stale": 0.0,
+            "hover_due_no_feasible": 0.0,
+            "hover_due_other": 1965.0,
+            "map_updates_completed": 0.0,
+            "map_mean_ms": 0.0,
+            "map_p95_ms": 0.0,
+            "map_max_ms": 0.0,
+            "map_requests_submitted": 0.0,
+            "map_requests_coalesced": 0.0,
+            "map_ipc_put_mean_ms": 0.0,
+            "map_ipc_poll_mean_ms": 0.0,
+            "loop_start_interval_median_ms": 50.01,
+            "loop_start_interval_p95_ms": 50.72,
+            "tight_loop_lt25ms_count": 0.0,
+            "tight_loop_lt40ms_count": 0.0,
+            "deadline_resync_count": 0.0,
+            "post_resync_tight_loop_count": 0.0,
+            "max_altitude_error_m": 0.315
+          },
+          "termination_reason": "mission_complete",
+          "audit": {
+            "total": 1965,
+            "retained": 1965,
+            "overwritten": 0,
+            "invalid_contexts": 0,
+            "summary": {
+              "rpc_submit_ms": {
+                "count": 1965,
+                "median": 0.16710000090824906,
+                "p95": 0.40274000093631906,
+                "minimum": 0.10830000064743217,
+                "maximum": 1.6651000005367678
+              },
+              "lidar_request_age_ms": {
+                "count": 1965,
+                "median": 114.88140000074054,
+                "p95": 206.74191999860335,
+                "minimum": 12.685800000326708,
+                "maximum": 311.80719999974826
+              },
+              "lidar_receive_age_ms": {
+                "count": 1965,
+                "median": 112.04820000057225,
+                "p95": 202.29211999976542,
+                "minimum": 9.073600000192528,
+                "maximum": 308.5353999995277
+              },
+              "state_age_ms": {
+                "count": 1965,
+                "median": 110.9388000004401,
+                "p95": 200.2764599990769,
+                "minimum": 2.927700001237099,
+                "maximum": 223.66699999838602
+              },
+              "command_duration_ms": {
+                "count": 1965,
+                "median": 150.0,
+                "p95": 150.0,
+                "minimum": 50.0,
+                "maximum": 150.0
+              },
+              "budget_after_duration_ms": {
+                "count": 1965,
+                "median": 303.5297000002174,
+                "p95": 409.84538000047905,
+                "minimum": 138.19280000061553,
+                "maximum": 514.5326000012574
+              }
+            },
+            "scope": "client RPC invocation boundary, not server acknowledgement or actuator execution",
+            "server_acknowledged": false
+          },
+          "client_submit_raised": 0,
+          "negative_budget_samples": 0,
+          "gateway_rejections": []
+        },
+        "Drone2": {
+          "architecture": {
+            "duration_s": 97.8,
+            "control_frames": 1954.0,
+            "control_hz_mean": 19.99,
+            "dt_median_ms": 50.02,
+            "dt_p95_ms": 50.8,
+            "dt_max_ms": 53.69,
+            "control_overrun_warn_count": 0.0,
+            "control_overrun_stop_count": 0.0,
+            "cbmba_completed": 0.0,
+            "cbmba_mean_ms": 0.0,
+            "cbmba_max_ms": 0.0,
+            "trajectory_plans_completed": 0.0,
+            "trajectory_mean_ms": 0.0,
+            "trajectory_max_ms": 0.0,
+            "perception_snapshot_age_mean_ms": 59.34,
+            "perception_snapshot_age_p95_ms": 107.06,
+            "perception_stale_count": 0.0,
+            "trajectory_dispatch_count": 0.0,
+            "hover_dispatch_count": 1953.0,
+            "hover_dispatch_total": 1953.0,
+            "hover_due_perception_stale": 0.0,
+            "hover_due_control_overrun": 0.0,
+            "hover_due_trajectory_stale": 0.0,
+            "hover_due_no_feasible": 0.0,
+            "hover_due_other": 1953.0,
+            "map_updates_completed": 0.0,
+            "map_mean_ms": 0.0,
+            "map_p95_ms": 0.0,
+            "map_max_ms": 0.0,
+            "map_requests_submitted": 0.0,
+            "map_requests_coalesced": 0.0,
+            "map_ipc_put_mean_ms": 0.0,
+            "map_ipc_poll_mean_ms": 0.0,
+            "loop_start_interval_median_ms": 50.02,
+            "loop_start_interval_p95_ms": 50.8,
+            "tight_loop_lt25ms_count": 0.0,
+            "tight_loop_lt40ms_count": 0.0,
+            "deadline_resync_count": 0.0,
+            "post_resync_tight_loop_count": 0.0,
+            "max_altitude_error_m": 0.216
+          },
+          "termination_reason": "coordinated_stop",
+          "audit": {
+            "total": 1953,
+            "retained": 1953,
+            "overwritten": 0,
+            "invalid_contexts": 0,
+            "summary": {
+              "rpc_submit_ms": {
+                "count": 1953,
+                "median": 0.17699999989417847,
+                "p95": 0.36926000066159753,
+                "minimum": 0.10419999853183981,
+                "maximum": 1.7681999997876119
+              },
+              "lidar_request_age_ms": {
+                "count": 1953,
+                "median": 114.84620000010182,
+                "p95": 208.11477999959604,
+                "minimum": 9.797200000321027,
+                "maximum": 304.3768000006821
+              },
+              "lidar_receive_age_ms": {
+                "count": 1953,
+                "median": 111.90270000042801,
+                "p95": 203.02839999931157,
+                "minimum": 7.1946999996725935,
+                "maximum": 300.9541999999783
+              },
+              "state_age_ms": {
+                "count": 1953,
+                "median": 108.40040000039153,
+                "p95": 200.1087599994207,
+                "minimum": 5.264299999907962,
+                "maximum": 221.90210000007937
+              },
+              "command_duration_ms": {
+                "count": 1953,
+                "median": 150.0,
+                "p95": 150.0,
+                "minimum": 50.0,
+                "maximum": 150.0
+              },
+              "budget_after_duration_ms": {
+                "count": 1953,
+                "median": 305.24469999872963,
+                "p95": 407.43680000086897,
+                "minimum": 151.35510000036447,
+                "maximum": 481.87700000125915
+              }
+            },
+            "scope": "client RPC invocation boundary, not server acknowledgement or actuator execution",
+            "server_acknowledged": false
+          },
+          "client_submit_raised": 0,
+          "negative_budget_samples": 0,
+          "gateway_rejections": []
+        }
+      },
+      "browser": {
+        "source": "browser_self_report_not_independent_GPU_measurement",
+        "reports": 73,
+        "cruise_reports": 48,
+        "visible_reports": 48,
+        "active_reports": 48,
+        "visible_fraction": 1.0,
+        "fps_windows": {
+          "count": 48,
+          "median": 70.7606398074605,
+          "p05": 61.659670754884715,
+          "p95": 77.22308894300016,
+          "minimum": 58.958728889766185,
+          "maximum": 79.78060334081276
+        },
+        "max_point_count": 0,
+        "applied_revisions": 0,
+        "source_age_ms": null
+      }
+    }
+  },
+  "sources_equal": true,
+  "configs_equal": true,
+  "limits": [
+    "one round per condition; not randomized repeats or statistical proof",
+    "browser application self-reports rendering loop, not independently measured presentation/GPU frame time",
+    "RPC ages measured at client call invocation; async RPC return is not server acknowledgement or actuator execution",
+    "not five-UAV/camera/maze/close-encounter acceptance",
+    "previous pair used a different browser workload and no dispatch audit; do not pool as matched repeated samples"
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "flight_acceptance_passed": true,
+  "elapsed_s": 234.66117429999997,
+  "minimum_sampled_separation_m": 2.9995657683803207,
+  "formation_settled_frames": 47,
+  "collision_events_excluding_landed_ground": 0,
+  "sim_to_wall_time_ratio": 0.29634827727736596,
+  "vehicle_results": {
+    "Drone1": {
+      "termination_reason": "mission_complete",
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "readiness": {
+          "reason": "ready",
+          "lidar_age_s": 0.05820779999999104,
+          "limit_s": 0.6,
+          "refresh_attempt_accepted": true,
+          "refresh_error": null,
+          "state_available": true,
+          "state_age_s": 0.052416900000025635
+        },
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    },
+    "Drone2": {
+      "termination_reason": "coordinated_stop",
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "readiness": {
+          "reason": "ready",
+          "lidar_age_s": 0.11323189999995975,
+          "limit_s": 0.6,
+          "refresh_attempt_accepted": true,
+          "refresh_error": null,
+          "state_available": true,
+          "state_age_s": 0.023142399999983354
+        },
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    },
+    "Drone3": {
+      "termination_reason": "coordinated_stop",
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "readiness": {
+          "reason": "ready",
+          "lidar_age_s": 0.11268620000009832,
+          "limit_s": 0.6,
+          "refresh_attempt_accepted": true,
+          "refresh_error": null,
+          "state_available": true,
+          "state_age_s": 0.022357199999987643
+        },
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    },
+    "Drone4": {
+      "termination_reason": "coordinated_stop",
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "readiness": {
+          "reason": "ready",
+          "lidar_age_s": 0.1260391000000709,
+          "limit_s": 0.6,
+          "refresh_attempt_accepted": true,
+          "refresh_error": null,
+          "state_available": true,
+          "state_age_s": 0.021698000000014872
+        },
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    },
+    "Drone5": {
+      "termination_reason": "coordinated_stop",
+      "landing_confirmed": true,
+      "disarmed": true,
+      "api_control_released": true,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "readiness": {
+          "reason": "ready",
+          "lidar_age_s": 0.22174370000004728,
+          "limit_s": 0.6,
+          "refresh_attempt_accepted": true,
+          "refresh_error": null,
+          "state_available": true,
+          "state_age_s": 0.022304200000007768
+        },
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    }
+  },
+  "terminal_observer": {
+    "scope": "postflight_terminal_geometry_observer_not_a_new_flight_permission",
+    "nominal_heading_rad": 0.0,
+    "heading_basis": "shared navigation maintain_heading=true, initial yaw=0; snapshot file lacks yaw",
+    "leader_goal_xy_tolerance_m": 1.0,
+    "altitude_tolerance_m": 0.4,
+    "relative_slot_tolerance_m": 0.25,
+    "maximum_speed_mps": 0.2,
+    "required_dwell_s": 2.0,
+    "required_distinct_frames": 3,
+    "longest_verified_dwell_s": 2.844128000000069,
+    "distinct_frames": 15,
+    "relative_errors_at_longest_dwell": {
+      "Drone2": 0.05000587155973303,
+      "Drone3": 0.05670356478770976,
+      "Drone4": 0.05128170601999564,
+      "Drone5": 0.04397068589860015
+    },
+    "leader_near_goal_frames": 135,
+    "terminal_convergence_observed": true,
+    "original_harness_passed": true
+  },
+  "source_commit": "9312085",
+  "owned_simulator_closed_after_verified_cleanup": true
+}

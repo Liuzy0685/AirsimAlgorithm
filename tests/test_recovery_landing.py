@@ -126,6 +126,41 @@ def test_known_ground_at_rest_can_be_cleaned_without_land_command(recovery):
     assert not any(c[0]=='land' for c in e.c.calls)
 
 
+def test_verified_exact_ground_name_does_not_allow_ground_prefixed_walls(recovery):
+    e=recovery;e.c.collision='Ground'
+    assert e.make().run()['cleanup_verified']
+    e.c.calls.clear();e.c.collision='GroundWall';e.c.api={n:True for n in e.p.names}
+    assert not e.make().run()['cleanup_verified']
+    assert not e.c.calls
+
+
+@pytest.mark.parametrize('bad',['wall','normal','depth','height'])
+@pytest.mark.parametrize('name',['Ground_2','Ground_3','Ground_4'])
+def test_exact_ground3_alias_preserves_contact_checks(recovery,monkeypatch,bad,name):
+    e=recovery;refs=startup_refs(e,monkeypatch);preexisting_lagging_ground(e)
+    read=e.c.simGetCollisionInfo
+    def collision(**kw):
+        c=read(**kw);c.object_name=name
+        if bad=='wall':c.object_name=name+'_Wall'
+        if bad=='normal':c.normal=vec(1,0,0)
+        if bad=='depth':c.penetration_depth=.021
+        return c
+    if bad=='height':refs['Drone1']['position_ned_m'][2]=4.
+    e.c.simGetCollisionInfo=collision
+    result=e.make(ground_reference=refs).run()
+    assert not result['cleanup_verified']
+    assert not any(c[0]=='arm' for c in e.c.calls)
+
+
+@pytest.mark.parametrize('name',['Ground_2','Ground_3','Ground_4'])
+def test_exact_verified_ground3_contact_can_confirm_lagging_sdk(recovery,monkeypatch,name):
+    e=recovery;refs=startup_refs(e,monkeypatch);preexisting_lagging_ground(e);read=e.c.simGetCollisionInfo
+    def collision(**kw):c=read(**kw);c.object_name=name;return c
+    e.c.simGetCollisionInfo=collision
+    result=e.make(ground_reference=refs,timeout_s=5.).run()
+    assert result['cleanup_verified'],result
+
+
 def test_lost_os_lock_or_revoked_lease_rejects_next_write(recovery):
     e=recovery;worker=e.make()
     original=e.c.landAsync
@@ -183,3 +218,176 @@ def test_lagging_landed_flag_never_hides_bad_new_ground_event(recovery,bad):
     result=e.make(timeout_s=5.,ground_reference=refs).run()
     assert not result['cleanup_verified']
     assert not any(c[0]=='arm' for c in e.c.calls)
+
+
+def startup_refs(e,monkeypatch):
+    from control.ground_reference import capture_ground_reference
+    e.p.map=NS(revision='map-r1')
+    identity=dict(port=41451,pid=123,process_start_filetime=456)
+    monkeypatch.setattr('control.local_simulator_identity.local_simulator_identity',lambda:dict(identity))
+    col=NS(has_collided=True,time_stamp=1,object_name='Ground_5',normal=vec(0.,0.,-1.),penetration_depth=0.)
+    return {n:capture_ground_reference(e.p,n,dict(landed_state=0,sim_timestamp_ns=99,
+        position_ned_m=[0.,e.p.settings['Vehicles'][n]['Y'],1.1],velocity_ned_mps=[0.,0.,0.]),
+        col,simulator_identity=identity) for n in e.p.names}
+
+
+def journal_fixture(e,monkeypatch):
+    from control.lifecycle_journal import vehicles_digest
+    for member in e.p.settings['Vehicles'].values():member['DefaultVehicleState']='Disarmed'
+    refs=startup_refs(e,monkeypatch)
+    headers={n:dict(kind='header',version=1,role='flight',task_id='task',vehicle=n,
+        vehicles_sha256=vehicles_digest(e.p.settings),simulator_identity=refs[n]['reference_simulator_identity'],
+        sim_timestamp_ns=100,initial_released=True) for n in e.p.names}
+    return refs,headers
+
+
+def journal_events(*calls):
+    out=[]
+    for i,(api,arg,value) in enumerate(calls,1):
+        out.extend([dict(kind='intent',sequence=i,api=api,value=arg),dict(kind='receipt',sequence=i,outcome='returned',value=value)])
+    return out
+
+
+def test_mixed_cleaned_and_airborne_vehicles_do_not_repeat_disarm(recovery,monkeypatch):
+    e=recovery;refs,h=journal_fixture(e,monkeypatch);e.c.landed['Drone1']=0;e.c.api['Drone1']=False
+    hist={'Drone1':[[h['Drone1'],*journal_events(('armDisarm',False,True),('enableApiControl',False,None))]]}
+    original=e.c.armDisarm
+    def arm(value,vehicle_name):
+        assert vehicle_name!='Drone1','already-disarmed vehicle must not repeat disarm'
+        return original(value,vehicle_name)
+    e.c.armDisarm=arm
+    result=e.make(ground_reference=refs,task_id='task',lifecycle_histories=hist).run()
+    assert result['cleanup_verified'],result
+    assert result['vehicle_results']['Drone1']['disarm_confirmation']=='disarm_receipt'
+    assert not any(c[1]=='Drone1' for c in e.c.calls)
+    assert ('land','Drone2') in e.c.calls
+
+
+def test_never_submitted_and_already_disarmed_with_residual_api(recovery,monkeypatch):
+    e=recovery;refs,h=journal_fixture(e,monkeypatch);e.c.landed={n:0 for n in e.p.names};e.c.api['Drone2']=False
+    hist={'Drone1':[[h['Drone1'],*journal_events(('armDisarm',False,True))]],'Drone2':[[h['Drone2']]]}
+    e.c.armDisarm=lambda *a,**kw:pytest.fail('no repeated disarm or arming allowed')
+    result=e.make(ground_reference=refs,task_id='task',lifecycle_histories=hist).run()
+    assert result['cleanup_verified'],result
+    assert e.c.calls==[('api','Drone1',False)]
+    assert result['vehicle_results']['Drone2']['disarm_confirmation']=='never_submitted'
+
+
+@pytest.mark.parametrize('bad',['wrong_task','pending','false_receipt','later_rearm','instance','future'])
+def test_untrusted_or_incomplete_journal_cannot_make_false_disarm_succeed(recovery,monkeypatch,bad):
+    e=recovery;refs,h=journal_fixture(e,monkeypatch);e.c.landed={n:0 for n in e.p.names}
+    rows=[h['Drone1'],*journal_events(('armDisarm',False,True))]
+    if bad=='wrong_task':h['Drone1']['task_id']='other'
+    if bad=='pending':rows.append(dict(kind='intent',sequence=2,api='armDisarm',value=True))
+    if bad=='false_receipt':rows[-1]['value']=False
+    if bad=='later_rearm':rows+= [dict(kind='intent',sequence=2,api='armDisarm',value=True),dict(kind='receipt',sequence=2,outcome='returned',value=True)]
+    if bad=='instance':h['Drone1']['simulator_identity']=dict(port=41451,pid=999,process_start_filetime=456)
+    if bad=='future':h['Drone1']['sim_timestamp_ns']=999999
+    e.c.armDisarm=lambda *a,**kw:False
+    result=e.make(ground_reference=refs,task_id='task',lifecycle_histories={'Drone1':[rows]}).run()
+    assert not result['cleanup_verified']
+    assert not result['vehicle_results']['Drone1']['disarmed']
+    assert not any(c==('api','Drone1',False) for c in e.c.calls)
+
+
+def test_recovery_header_alone_cannot_prove_never_armed(recovery,monkeypatch):
+    e=recovery;refs,h=journal_fixture(e,monkeypatch);h['Drone1']['role']='recovery'
+    e.c.armDisarm=lambda *a,**kw:False
+    result=e.make(ground_reference=refs,task_id='task',lifecycle_histories={'Drone1':[[h['Drone1']]]}).run()
+    assert not result['cleanup_verified']
+
+
+def test_completed_recovery_receipt_after_original_unconfirmed_flight(recovery,monkeypatch):
+    e=recovery;refs,h=journal_fixture(e,monkeypatch);e.c.landed={n:0 for n in e.p.names}
+    import copy
+    recovery_header=copy.deepcopy(h['Drone1']);recovery_header.update(role='recovery',initial_released=False)
+    history=[[h['Drone1'],*journal_events(('armDisarm',True,True))],
+             [recovery_header,*journal_events(('armDisarm',False,True))]]
+    result=e.make(ground_reference=refs,task_id='task',lifecycle_histories={'Drone1':history}).run()
+    assert result['cleanup_verified'],result
+    assert not any(c[0]=='arm' and c[1]=='Drone1' for c in e.c.calls)
+
+
+def preexisting_lagging_ground(e,pulse=False):
+    e.c.landed={n:0 for n in e.p.names}
+    get_state=e.c.getMultirotorState
+    def state(**kw):
+        s=get_state(**kw);s.landed_state=1;return s
+    def col(**kw):return NS(has_collided=pulse,time_stamp=2,object_name='Ground',normal=vec(0.,0.,-1.),penetration_depth=0.)
+    e.c.getMultirotorState=state;e.c.simGetCollisionInfo=col
+
+
+@pytest.mark.parametrize('pulse',[True,False])
+def test_preexisting_touchdown_uses_original_preflight_history_without_seeding_worker_baseline(recovery,monkeypatch,pulse):
+    e=recovery;refs=startup_refs(e,monkeypatch);preexisting_lagging_ground(e,pulse)
+    worker=e.make(timeout_s=5.,ground_reference=refs);result=worker.run()
+    assert result['cleanup_verified'],result
+    assert worker.baselines=={n:2 for n in e.p.names}  # takeover baseline was not rewritten to preflight1
+    assert all(v['landing_confirmation']=='verified_ground_contact' for v in result['vehicle_results'].values())
+    assert any(r['historical_contact'] and r['confirmed'] for r in result['observation_trace'])
+    assert all(('arm',n,False) in e.c.calls and ('api',n,False) in e.c.calls for n in e.p.names)
+
+
+@pytest.mark.parametrize('bad',['missing_history','unknown_identity','new_process','reused_pid','profile','reference_ahead',
+                              'normal','depth','height','speed','frozen'])
+def test_preexisting_sdk_lag_never_cleans_up_without_all_evidence(recovery,monkeypatch,bad):
+    e=recovery;refs=startup_refs(e,monkeypatch);preexisting_lagging_ground(e)
+    if bad=='missing_history':refs={n:{k:v for k,v in r.items() if not k.startswith('reference_') and not k.startswith('collision_')} for n,r in refs.items()}
+    if bad=='unknown_identity':
+        for r in refs.values():r['reference_simulator_identity']=None
+    if bad=='new_process':monkeypatch.setattr('control.local_simulator_identity.local_simulator_identity',lambda:dict(port=41451,pid=999,process_start_filetime=456))
+    if bad=='reused_pid':monkeypatch.setattr('control.local_simulator_identity.local_simulator_identity',lambda:dict(port=41451,pid=123,process_start_filetime=999))
+    if bad=='profile':e.p.map.revision='different-map'
+    if bad=='reference_ahead':
+        for r in refs.values():r['sim_timestamp_ns']=10000
+    if bad in ('normal','depth'):
+        original=e.c.simGetCollisionInfo
+        def col(**kw):
+            value=original(**kw)
+            if bad=='normal':value.normal=vec(1.,0.,0.)
+            else:value.penetration_depth=.021
+            return value
+        e.c.simGetCollisionInfo=col
+    if bad=='height':
+        for r in refs.values():r['position_ned_m'][2]=2.
+    if bad=='speed':
+        original=e.c.getMultirotorState
+        def state(**kw):s=original(**kw);s.kinematics_estimated.linear_velocity=vec(0.,0.,.06);return s
+        e.c.getMultirotorState=state
+    if bad=='frozen':e.c.freeze=True
+    result=e.make(timeout_s=5.,ground_reference=refs).run()
+    assert not result['cleanup_verified'],bad
+    assert not any(c[0]=='arm' or c[0]=='api' and c[2] is False for c in e.c.calls)
+
+
+def test_latched_wall_without_collision_pulse_is_rejected_before_api_write(recovery):
+    e=recovery;e.c.collision='Wall';original=e.c.simGetCollisionInfo
+    def col(**kw):value=original(**kw);value.has_collided=False;return value
+    e.c.simGetCollisionInfo=col
+    assert 'recovery_collision' in e.make().run()['reason']
+    assert not e.c.calls
+
+
+def test_new_wall_during_historical_recovery_cancels_landing(recovery,monkeypatch):
+    e=recovery;refs=startup_refs(e,monkeypatch);preexisting_lagging_ground(e);original=e.c.simGetCollisionInfo
+    def col(vehicle_name):
+        value=original(vehicle_name=vehicle_name)
+        if ('land',vehicle_name) in e.c.calls:value.time_stamp=3;value.object_name='Wall'
+        return value
+    e.c.simGetCollisionInfo=col
+    result=e.make(timeout_s=5.,ground_reference=refs).run()
+    assert not result['cleanup_verified']
+    assert ('cancel','Drone1') in e.c.calls
+    assert not any(c[0]=='arm' or c[0]=='api' and c[2] is False for c in e.c.calls)
+
+
+def test_regressed_collision_timestamp_cannot_be_rebased(recovery):
+    e=recovery;reads={n:0 for n in e.p.names}
+    def col(vehicle_name):
+        reads[vehicle_name]+=1
+        return NS(has_collided=False,time_stamp=2 if reads[vehicle_name]==1 else 1,
+                  object_name='Ground_5',normal=vec(0.,0.,-1.),penetration_depth=0.)
+    e.c.simGetCollisionInfo=col
+    result=e.make().run()
+    assert 'collision_timestamp_regressed' in result['reason']
+    assert not e.c.calls

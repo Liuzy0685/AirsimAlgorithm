@@ -1,0 +1,52 @@
+{
+  "reports": {
+    "df2eb10f-f895-4827-ae5d-6ee8992dd39a": [
+      {
+        "fps": 0,
+        "rendered_frames": 0,
+        "point_count": 24000,
+        "render_calls": 8,
+        "revision": 147,
+        "applied_revisions": 96,
+        "last_packet_age_ms": 73.30000000074506,
+        "source_age_ms": 245,
+        "visible": false,
+        "in_view": true,
+        "paused": false,
+        "latency": {},
+        "received_unix_ms": 1795958269152,
+        "session_id": "949c33c68dac4520a7e00eb89d5e0c0f",
+        "mode": "live",
+        "source": "browser_self_report",
+        "server_mapping_state": "LIVE"
+      }
+    ]
+  },
+  "mapping_status": {
+    "type": "mapping.status",
+    "version": 1,
+    "mode": "live",
+    "state": "STALE",
+    "session_id": "949c33c68dac4520a7e00eb89d5e0c0f",
+    "revision": 182,
+    "source_kind": "live",
+    "age_s": 31.61621490000107,
+    "capture_unix_ms": 1795958292392,
+    "point_count": 24000,
+    "error": "",
+    "recording_scans": 182,
+    "recording_error": "",
+    "processing": {
+      "map_process_ms": 62.701999999262625,
+      "prepare_total_ms": 77.67260000036913,
+      "spool_read_ms": 15.25220000257832,
+      "source_to_read_ms": 41.815673828125,
+      "export_queue_ms": 1,
+      "publish_to_read_ms": 17.815673828125
+    },
+    "spool_reads": 182,
+    "flight_authorized": false
+  },
+  "source": "browser_self_report_if_present_no_browser_claim",
+  "independent_gpu_measurement": false
+}

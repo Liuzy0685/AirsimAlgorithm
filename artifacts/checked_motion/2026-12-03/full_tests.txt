@@ -1,0 +1,148 @@
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+....................................FF.................................. [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+.............F.......................................................... [ 82%]
+.................................................................. [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+................................................................F....... [ 94%]
+........................................................................ [ 98%]
+.............................................                            [100%]
+================================== FAILURES ===================================
+___________ test_running_result_is_written_before_flight_execution ____________
+
+harness = namespace(session=namespace(state=namespace(phase=namespace(name='CONTROL_RELEASED')), initialize=<Mock id='1555677751...'C:\\Users\\Liuziyi\\AppData\\Local\\Temp\\pytest-of-30817\\pytest-189\\test_running_result_is_written0\\result.json'])
+
+    def test_running_result_is_written_before_flight_execution(harness):
+        from scripts import run_scene_trajectory as runner
+        import json
+        h=harness
+        def run():
+            pending=json.loads(h.output.read_text())
+            assert pending['flight_in_progress'] and pending['cleanup_verified'] is False
+            assert pending['termination_reason']=='running_cleanup_unverified'
+            return FlightResult()
+        h.auto.return_value.run.side_effect=run
+        h.session.cleanup.side_effect=lambda:setattr(h.session.state.phase,'name','CONTROL_RELEASED')
+>       assert runner.main(h.argv+['--fly','--confirm-simulation-clearance'])==0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = <function main at 0x0000016A32A5B7F0>((['--settings-json', 'settings', '--mission-profile', 'profile', '--blocks-project', 'project', ...] + ['--fly', '--confirm-simulation-clearance']))
+E        +    where <function main at 0x0000016A32A5B7F0> = <module 'scripts.run_scene_trajectory' from 'D:\\30817\\Adrone\\AirsimAlgorithm-git\\scripts\\run_scene_trajectory.py'>.main
+E        +    and   ['--settings-json', 'settings', '--mission-profile', 'profile', '--blocks-project', 'project', ...] = namespace(session=namespace(state=namespace(phase=namespace(name='CONTROL_RELEASED')), initialize=<Mock id='1555677751...'C:\\Users\\Liuziyi\\AppData\\Local\\Temp\\pytest-of-30817\\pytest-189\\test_running_result_is_written0\\result.json']).argv
+
+tests\test_city_stall_regression.py:132: AssertionError
+---------------------------- Captured stdout call -----------------------------
+{"success": false, "termination_reason": "scene_mission_error", "error": "'types.SimpleNamespace' object has no attribute '_traj_params'", "speed_envelope_requested": false, "prefer_checked_motion_requested": false, "flight_in_progress": false, "final_phase": "CONTROL_RELEASED", "cleanup_verified": true}
+------------------------------ Captured log call ------------------------------
+ERROR    root:run_scene_trajectory.py:72 Scene mission rejected or failed
+Traceback (most recent call last):
+  File "D:\30817\Adrone\AirsimAlgorithm-git\scripts\run_scene_trajectory.py", line 69, in main
+    result['speed_envelope_enabled']=auto._traj_params.speed_envelope_enabled
+                                     ^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute '_traj_params'
+_____________ test_verified_cleanup_updates_actual_landing_flags ______________
+
+harness = namespace(session=namespace(state=namespace(phase=namespace(name='CONTROL_RELEASED')), initialize=<Mock id='1555675650...'C:\\Users\\Liuziyi\\AppData\\Local\\Temp\\pytest-of-30817\\pytest-189\\test_verified_cleanup_updates_0\\result.json'])
+
+    def test_verified_cleanup_updates_actual_landing_flags(harness):
+        from scripts import run_scene_trajectory as runner
+        from dataclasses import dataclass
+        import json
+        @dataclass
+        class Result(FlightResult):
+            takeoff_completed:bool=True
+            landing_confirmed:bool=False
+            disarmed:bool=False
+            api_control_released:bool=False
+        h=harness;h.auto.return_value.run.return_value=Result()
+        h.session.cleanup.side_effect=lambda:setattr(h.session.state.phase,'name','CONTROL_RELEASED')
+>       assert runner.main(h.argv+['--fly','--confirm-simulation-clearance'])==0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = <function main at 0x0000016A32A5B7F0>((['--settings-json', 'settings', '--mission-profile', 'profile', '--blocks-project', 'project', ...] + ['--fly', '--confirm-simulation-clearance']))
+E        +    where <function main at 0x0000016A32A5B7F0> = <module 'scripts.run_scene_trajectory' from 'D:\\30817\\Adrone\\AirsimAlgorithm-git\\scripts\\run_scene_trajectory.py'>.main
+E        +    and   ['--settings-json', 'settings', '--mission-profile', 'profile', '--blocks-project', 'project', ...] = namespace(session=namespace(state=namespace(phase=namespace(name='CONTROL_RELEASED')), initialize=<Mock id='1555675650...'C:\\Users\\Liuziyi\\AppData\\Local\\Temp\\pytest-of-30817\\pytest-189\\test_verified_cleanup_updates_0\\result.json']).argv
+
+tests\test_city_stall_regression.py:148: AssertionError
+---------------------------- Captured stdout call -----------------------------
+{"success": false, "termination_reason": "scene_mission_error", "error": "'types.SimpleNamespace' object has no attribute '_traj_params'", "speed_envelope_requested": false, "prefer_checked_motion_requested": false, "flight_in_progress": false, "final_phase": "CONTROL_RELEASED", "cleanup_verified": true}
+------------------------------ Captured log call ------------------------------
+ERROR    root:run_scene_trajectory.py:72 Scene mission rejected or failed
+Traceback (most recent call last):
+  File "D:\30817\Adrone\AirsimAlgorithm-git\scripts\run_scene_trajectory.py", line 69, in main
+    result['speed_envelope_enabled']=auto._traj_params.speed_envelope_enabled
+                                     ^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute '_traj_params'
+______ test_flight_success_requires_verified_cleanup[CONTROL_RELEASED-0] ______
+
+harness = namespace(session=namespace(state=namespace(phase=namespace(name='CONTROL_RELEASED')), initialize=<Mock id='1555678946...'C:\\Users\\Liuziyi\\AppData\\Local\\Temp\\pytest-of-30817\\pytest-189\\test_flight_success_requires_v0\\result.json'])
+phase = 'CONTROL_RELEASED', exit_code = 0
+
+    @pytest.mark.parametrize('phase,exit_code',[('CONTROL_RELEASED',0),('MANUAL_INTERVENTION_REQUIRED',1)])
+    def test_flight_success_requires_verified_cleanup(harness,phase,exit_code):
+        h=harness;h.session.cleanup.side_effect=lambda:setattr(h.session.state.phase,'name',phase)
+>       assert runner.main(h.argv+['--fly','--confirm-simulation-clearance'])==exit_code
+E       AssertionError: assert 1 == 0
+E        +  where 1 = <function main at 0x0000016A32A5B7F0>((['--settings-json', 'settings', '--mission-profile', 'profile', '--blocks-project', 'project', ...] + ['--fly', '--confirm-simulation-clearance']))
+E        +    where <function main at 0x0000016A32A5B7F0> = runner.main
+E        +    and   ['--settings-json', 'settings', '--mission-profile', 'profile', '--blocks-project', 'project', ...] = namespace(session=namespace(state=namespace(phase=namespace(name='CONTROL_RELEASED')), initialize=<Mock id='1555678946...'C:\\Users\\Liuziyi\\AppData\\Local\\Temp\\pytest-of-30817\\pytest-189\\test_flight_success_requires_v0\\result.json']).argv
+
+tests\test_scene_runner.py:53: AssertionError
+---------------------------- Captured stdout call -----------------------------
+{"success": false, "termination_reason": "scene_mission_error", "error": "'types.SimpleNamespace' object has no attribute '_traj_params'", "speed_envelope_requested": false, "prefer_checked_motion_requested": false, "flight_in_progress": false, "final_phase": "CONTROL_RELEASED", "cleanup_verified": true}
+------------------------------ Captured log call ------------------------------
+ERROR    root:run_scene_trajectory.py:72 Scene mission rejected or failed
+Traceback (most recent call last):
+  File "D:\30817\Adrone\AirsimAlgorithm-git\scripts\run_scene_trajectory.py", line 69, in main
+    result['speed_envelope_enabled']=auto._traj_params.speed_envelope_enabled
+                                     ^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute '_traj_params'
+_____ TestStaleMapResultIgnored.test_stale_map_version_does_not_overwrite _____
+
+self = <test_trajectory_phase_c4r.TestStaleMapResultIgnored object at 0x0000016A3346D590>
+
+    def test_stale_map_version_does_not_overwrite(self):
+        w = _mapping_worker()  # not started
+        w._res_queue.put({
+            "request_id": 1, "map_version": 5, "occupied_points": [[1.0, 2.0]],
+            "compute_ms": 1.0, "obstacle_count": 1, "cells_updated": 10,
+            "rays": 5, "sensor_timestamp": 1.0,
+        })
+        w._res_queue.put({
+            "request_id": 2, "map_version": 3, "occupied_points": [[9.0, 9.0]],
+            "compute_ms": 1.0, "obstacle_count": 1, "cells_updated": 10,
+            "rays": 5, "sensor_timestamp": 2.0,
+        })
+        res = w.get_latest_result()
+>       assert res["map_version"] == 5  # stale 3 dropped
+               ^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests\test_trajectory_phase_c4r.py:202: TypeError
+=========================== short test summary info ===========================
+FAILED tests/test_city_stall_regression.py::test_running_result_is_written_before_flight_execution
+FAILED tests/test_city_stall_regression.py::test_verified_cleanup_updates_actual_landing_flags
+FAILED tests/test_scene_runner.py::test_flight_success_requires_verified_cleanup[CONTROL_RELEASED-0]
+FAILED tests/test_trajectory_phase_c4r.py::TestStaleMapResultIgnored::test_stale_map_version_does_not_overwrite
+4 failed, 2267 passed, 6 subtests passed in 264.34s (0:04:24)

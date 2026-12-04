@@ -24,7 +24,7 @@ def test_suspicious_contacts_are_not_hidden(changes):
     assert not is_stationary_ground_contact(replace(col,**changes),state)
 
 
-@pytest.mark.parametrize('name',['Ground_5','Ground_6'])
+@pytest.mark.parametrize('name',['Ground','Ground_5','Ground_6'])
 def test_flying_example_ground_keeps_all_contact_conditions(name):
     col,state=fixture()
     col=replace(col,object_name=name,is_new_collision_event=True)

@@ -1,0 +1,14 @@
+{
+  "implementation_commit": "43a4f4960cdecc7bf7fc722cc84abfaeee43bde0",
+  "flight_source_parent": "c8e8cc4",
+  "source_files_match_implementation_worktree": true,
+  "samples": "one ordered off/on pair; not statistical proof",
+  "flight_source_hashes_equal": true,
+  "flight_config_hashes_equal": true,
+  "targeted_python_tests": 205,
+  "node_tests": 3,
+  "on_recording_sha256": "5f67eca8ccca286a0b6cbac6cdb45b9ca79f7052dce6ab83bc0e7d932f48137b",
+  "live_browser_rendering_load_tested": false,
+  "five_vehicles_or_extra_cameras_tested": false,
+  "initial_preflight_abort_preserved": true
+}

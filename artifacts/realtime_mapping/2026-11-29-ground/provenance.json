@@ -1,0 +1,18 @@
+{
+  "source_commit": "14fece92574f9ea0b3022470c9c9016712785e6a",
+  "source_kind": "real_airsim_lidar",
+  "capture_mode": "landed_stationary_api_released_no_actuation",
+  "samples": 16,
+  "python_tests": 193,
+  "node_protocol_tests": 3,
+  "user_visual_confirmation": "Synthetic preview basic display confirmed; not a complete interaction or real-flight acceptance",
+  "real_recording_websocket_verified": true,
+  "flight_validation": false,
+  "recording_sha256": "3e4a6cee58a4588c4bf4d6744e862242d3c0b52e7473ecd5a2a399f464b625f5",
+  "source_sha256": {
+    "scripts/capture_mapping_ground.py": "d3e5c54ec9d323b43b97e7388ca39a6224492d9c4b6b485e6596d5d2beedb759",
+    "mapping/pointcloud_stream.py": "468160277db62a4e53b63632de46413f32add304675fbd7ecba1f7ccb6265304",
+    "mapping/service.py": "61126e34a4eb54efcc32e26fd5a999600a3c9b48a343161b660e6ba1c653549a",
+    "tests/test_mapping_ground.py": "75b94a893c986c2f6dd49e26c3a44ea8da4972ffc5cc34088415166b9c7fbdef"
+  }
+}

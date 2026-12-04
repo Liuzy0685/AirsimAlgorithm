@@ -1,0 +1,8 @@
+19:42:56 [WARNING] automatic_mode: runtime_heading_alignment  state=start  error_deg=-40.6  distance=0.50  action=hover_and_turn
+19:42:56 [INFO] automatic_mode: runtime_heading_alignment  state=turning  error_deg=-40.6  yaw_rate=-0.65  distance=0.50
+19:46:48 [INFO] flight_session: landing_confirmed  phase=LANDED
+19:46:48 [INFO] flight_session: disarm_completed
+19:46:48 [INFO] flight_session: disarm_completed
+19:46:48 [INFO] flight_session: api_control_released
+19:46:48 [INFO] flight_session: api_control_released
+19:46:48 [INFO] flight_session: Session cleanup complete (phase=CONTROL_RELEASED).

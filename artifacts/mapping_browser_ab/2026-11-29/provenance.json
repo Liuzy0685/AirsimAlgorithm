@@ -1,0 +1,24 @@
+{
+  "implementation_commit": "70962dc90b22b82ef397b15c2d409642c63b8b8f",
+  "flight_source_parent": "c1a1d78",
+  "runtime_python_source_files_match_current_worktree": 141,
+  "flight_source_and_config_hashes_equal": true,
+  "condition_order": [
+    "on",
+    "off"
+  ],
+  "targeted_python_tests": 212,
+  "node_protocol_tests": 3,
+  "browser_evidence": "User manually refreshed and kept 3D panel visible; normal application self-reports, no automated browser control or independent GPU timing",
+  "rpc_evidence": "Client RPC invocation boundary; not server acknowledgement or execution timing",
+  "audit_rows": 7975,
+  "live_browser_rendering_observed": true,
+  "five_uav_camera_conflict_matrix_tested": false,
+  "not_statistical_performance_guarantee": true,
+  "on_recording_sha256": "3ccff043a91a4fbbb7f5eceaf28c0b8be00307057805818cf4ebdfeea588bac0",
+  "frontend_source_sha256": {
+    "frontend/index.html": "1b390f2b741048d1237e23b476069109157474fced3a05e469dfdb703b43d6fb",
+    "frontend/static/map3d.js": "ac6dcd51c3dea1de3f02588c8968e85da5a99e66be6162a81e9dce82d1f1a0a9",
+    "frontend/static/map3d_protocol.mjs": "80f0439ea45b3597d7af419ddb3f1c089d99e5d8f796617ca83be46700d00ad8"
+  }
+}

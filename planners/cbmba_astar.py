@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import math
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, Optional, Set, Tuple
 
 
@@ -69,6 +69,10 @@ class CbmbaPlanResult:
     origin: List[float] = field(default_factory=lambda: [0.0, 0.0, 0.0])
     grid_size: int = 0
     max_lateral_deviation_m: float = 0.0
+    failure_reason: str = ""
+    start_connector: List[List[float]] = field(default_factory=list)
+    corridor_retry_used: bool = False
+    search_corridor_m: float = 0.0
 
 
 @dataclass
@@ -76,6 +80,7 @@ class CbmbaParams:
     """Configurable CBMBA A* parameters (matching old JS defaults)."""
 
     enabled: bool = True
+    horizontal_only: bool = False  # fixed-height route; default retains legacy 3D search
     resolution: float = 0.75
     inflation_radius: float = 1.5
     # LiDAR/map obstacles are already measured on the obstacle surface, so
@@ -112,6 +117,10 @@ class CbmbaParams:
     # Prevents the A* search from making arbitrarily large sideways detours
     # through unobserved space (Failure B: maze/irregular-pillar excursions).
     planning_bounds_xy_m: float = 12.0
+    exact_start_connector: bool = False
+    start_connector_radius_m: float = 2.0
+    # Optional search-domain expansion, not a physical obstacle margin.
+    retry_corridor_xy_m: float = 0.0
 
 
 # ── internal types ──
@@ -357,6 +366,8 @@ class CbmbaAStarPlanner:
 
         raw_start_cell = _vec3_to_cell(start, origin, p.resolution)
         raw_goal_cell = _vec3_to_cell(goal, origin, p.resolution)
+        if p.horizontal_only:
+            raw_goal_cell.z = raw_start_cell.z
         start_cell = self._ensure_free_cell(raw_start_cell, p.free_cell_search_radius)
         goal_cells = self._build_goal_cells(raw_goal_cell, p)
         path_cells = self._run_astar(start_cell, goal_cells, p.max_search_nodes, p)
@@ -369,6 +380,9 @@ class CbmbaAStarPlanner:
             return self.last_path
 
         sampled_path = [_cell_to_vec3(c, origin, p.resolution) for c in path_cells]
+        if p.horizontal_only:
+            for waypoint in sampled_path:
+                waypoint[2] = start[2]
         self.last_path = self._smooth_path(
             [list(start)] + sampled_path + [list(goal)], p,
         )
@@ -401,6 +415,7 @@ class CbmbaAStarPlanner:
         self._corridor_end = list(goal)
 
         if not p.enabled:
+            result.failure_reason = "planner_disabled"
             result.planning_time_ms = (_time_module.perf_counter() - t0) * 1000.0
             self.last_path = result.path_world
             return result
@@ -418,14 +433,49 @@ class CbmbaAStarPlanner:
 
         raw_start_cell = _vec3_to_cell(start, origin, p.resolution)
         raw_goal_cell = _vec3_to_cell(goal, origin, p.resolution)
+        if p.horizontal_only:
+            raw_goal_cell.z = raw_start_cell.z
         start_cell = self._ensure_free_cell(raw_start_cell, p.free_cell_search_radius)
         goal_cells = self._build_goal_cells(raw_goal_cell, p)
         result.start_cell = start_cell
-
-        path_cells, nodes_expanded = self._run_astar_with_stats(
-            start_cell, goal_cells, p.max_search_nodes, p,
-        )
+        start_options = None
+        if p.horizontal_only and p.exact_start_connector and start_cell.key() in self._grid:
+            start_options = self._exact_start_options(start,obstacles,p)
+        if start_options:
+            path_cells, nodes_expanded = self._run_astar_with_stats(
+                start_cell,goal_cells,p.max_search_nodes,p,start_options=start_options)
+        else:
+            path_cells,nodes_expanded=self._run_astar_with_stats(start_cell,goal_cells,p.max_search_nodes,p)
+        result.search_corridor_m = p.planning_bounds_xy_m
+        retry_width = p.retry_corridor_xy_m
+        if (not path_cells and p.horizontal_only
+                and getattr(self, "_last_search_failure", "") == "no_route"
+                and math.isfinite(retry_width)
+                and 0 < p.planning_bounds_xy_m < retry_width <= 30.0):
+            # Reuse the unchanged occupied grid. Both attempts share the search
+            # node/time budgets; expansion only changes the computational domain.
+            spent_ms = (_time_module.perf_counter() - t0) * 1000.0
+            remaining_ms = p.max_planning_time_ms - spent_ms
+            remaining_nodes = p.max_search_nodes - nodes_expanded
+            if remaining_nodes > 0 and (p.max_planning_time_ms <= 0 or remaining_ms > 1):
+                retry_params = replace(p, planning_bounds_xy_m=retry_width,
+                    max_planning_time_ms=max(remaining_ms, 0.0))
+                result.corridor_retry_used = True
+                result.search_corridor_m = retry_width
+                self.params = retry_params
+                try:
+                    if start_options:
+                        path_cells, retry_nodes = self._run_astar_with_stats(
+                            start_cell,goal_cells,remaining_nodes,retry_params,start_options=start_options)
+                    else:
+                        path_cells,retry_nodes = self._run_astar_with_stats(
+                            start_cell,goal_cells,remaining_nodes,retry_params)
+                    nodes_expanded += retry_nodes
+                finally:
+                    self.params = p
         result.nodes_expanded = nodes_expanded
+        if not path_cells:
+            result.failure_reason = getattr(self, "_last_search_failure", "no_route")
 
         if not path_cells:
             result.planning_time_ms = (_time_module.perf_counter() - t0) * 1000.0
@@ -440,9 +490,17 @@ class CbmbaAStarPlanner:
         result.success = True
 
         sampled_path = [_cell_to_vec3(c, origin, p.resolution) for c in path_cells]
-        smoothed = self._smooth_path(
-            [list(start)] + sampled_path + [list(goal)], p,
-        )
+        if p.horizontal_only:
+            for waypoint in sampled_path:
+                waypoint[2] = start[2]
+        if start_options:
+            # Preserve the separately checked continuous connector. The grid
+            # remains occupied at the actual start; never smooth across it.
+            result.start_cell=path_cells[0]
+            result.start_connector=[list(start),list(sampled_path[0])]
+            smoothed=[list(start)]+self._smooth_path(sampled_path+[list(goal)],p)
+        else:
+            smoothed = self._smooth_path([list(start)]+sampled_path+[list(goal)],p)
         result.path_world = smoothed
         result.planning_time_ms = (_time_module.perf_counter() - t0) * 1000.0
         result.max_lateral_deviation_m = self.path_max_lateral_deviation(smoothed)
@@ -549,6 +607,8 @@ class CbmbaAStarPlanner:
 
     def _build_goal_cells(self, goal_cell: _Cell, params: CbmbaParams) -> List[_Cell]:
         """Build multi-layer goal cells (matching old JS ``buildGoalCells``)."""
+        if params.horizontal_only:
+            return [goal_cell]
         cells: List[_Cell] = []
         step_count = max(1, params.goal_layer_count)
         vertical_cell_offset = max(
@@ -572,7 +632,7 @@ class CbmbaAStarPlanner:
         If ``cell`` is free, return it.  Otherwise search expanding
         radius 1..max_radius for first free neighbor.
         """
-        if cell.key() not in self._grid:
+        if self.params.horizontal_only or cell.key() not in self._grid:
             return cell
 
         for radius in range(1, max_radius + 1):
@@ -584,6 +644,59 @@ class CbmbaAStarPlanner:
                             return candidate
 
         return cell  # fallback: return original even though occupied
+
+    def _continuous_connector_clear(self,start,end,obstacles,params,deadline=None):
+        """Exact segment vs ORIGINAL padded boxes; no voxel clearing/shrinking.
+
+        Only admits a short virtual start edge. Local observed-space and
+        swept-command checks still own whether any part may be flown.
+        """
+        import time
+        if not all(math.isfinite(v) for v in list(start)+list(end)):return False
+        for obstacle in obstacles:
+            if deadline is not None and time.perf_counter()>deadline:return False
+            pos=obstacle["position"]
+            if any(not math.isfinite(v) for v in pos):continue
+            extent=_obstacle_half_extents(obstacle)
+            extra=math.ceil(params.line_of_sight_inflation/params.resolution)*params.resolution
+            pad=_effective_obstacle_inflation(obstacle,params.inflation_radius,params)+extra
+            ext=[extent.x+pad,extent.y+pad,extent.z+pad]
+            low=[pos[i]-ext[i] for i in range(3)];high=[pos[i]+ext[i] for i in range(3)]
+            if obstacle.get("type")=="building" and extent.z*2>=params.building_min_height:
+                high[2]+=params.building_downward_seal_depth
+            lo_t,hi_t=0.,1.
+            for i in range(3):
+                delta=end[i]-start[i]
+                if abs(delta)<1e-12:
+                    if not low[i]<=start[i]<=high[i]:lo_t,hi_t=1.,0.;break
+                else:
+                    a,b=(low[i]-start[i])/delta,(high[i]-start[i])/delta
+                    lo_t=max(lo_t,min(a,b));hi_t=min(hi_t,max(a,b))
+                if lo_t>hi_t:break
+            if lo_t<=hi_t:return False
+        return True
+
+    def _exact_start_options(self,start,obstacles,params):
+        import time
+        deadline=time.perf_counter()+.02
+        radius=params.start_connector_radius_m
+        if len(obstacles)>4096 or type(radius) not in (int,float) or not math.isfinite(radius) or not 0<radius<=2.:
+            return []
+        if not self._continuous_connector_clear(start,start,obstacles,params,deadline):return []
+        center=_vec3_to_cell(start,self.last_origin,params.resolution)
+        count=min(3,math.ceil(radius/params.resolution));options=[];candidates=[]
+        for dx in range(-count,count+1):
+            for dy in range(-count,count+1):
+                cell=_Cell(center.x+dx,center.y+dy,center.z)
+                if cell.key() in self._grid or not self._cell_in_corridor(cell,self.last_origin,params.resolution):continue
+                point=_cell_to_vec3(cell,self.last_origin,params.resolution);point[2]=start[2]
+                distance=math.dist(start,point)
+                if distance<=radius:candidates.append((distance,cell,point))
+        for distance,cell,point in sorted(candidates,key=lambda item:(item[0],item[1].key())):
+            if time.perf_counter()>deadline:return options
+            if self._continuous_connector_clear(start,point,obstacles,params,deadline):
+                options.append((cell,distance/params.resolution))
+        return options
 
     # ── ordered neighbors ──
 
@@ -607,7 +720,7 @@ class CbmbaAStarPlanner:
         for step in step_set:
             for dx in (-1, 0, 1):
                 for dy in (-1, 0, 1):
-                    for dz in (-1, 0, 1):
+                    for dz in ((0,) if params.horizontal_only else (-1, 0, 1)):
                         if dx == 0 and dy == 0 and dz == 0:
                             continue
                         neighbor = _Cell(
@@ -656,6 +769,7 @@ class CbmbaAStarPlanner:
         goal_cells: List[_Cell],
         max_search_nodes: int,
         params: CbmbaParams,
+        start_options=None,
     ) -> Tuple[List[_Cell], int]:
         """Run weighted A* with node count. Returns (path, nodes_expanded)."""
         import time as _time_module
@@ -663,6 +777,13 @@ class CbmbaAStarPlanner:
         if getattr(params, "max_planning_time_ms", 0.0) > 0.0:
             _deadline = _time_module.perf_counter() + params.max_planning_time_ms / 1000.0
 
+        self._last_search_failure = "no_route"
+        if params.horizontal_only and start_cell.key() in self._grid and not start_options:
+            self._last_search_failure = "start_occupied"
+            return [], 0
+        if params.horizontal_only and all(c.key() in self._grid for c in goal_cells):
+            self._last_search_failure = "goal_occupied"
+            return [], 0
         # ── data structures (matching old JS exactly) ──
         open_set: Dict[str, _Cell] = {}             # Map<string, Cell>
         came_from: Dict[str, str] = {}              # Map<string, string>
@@ -674,11 +795,11 @@ class CbmbaAStarPlanner:
         goal_keys = {c.key() for c in goal_cells}
         goal_reference = goal_cells[0]
 
-        open_set[start_key] = start_cell
-        g_score[start_key] = 0.0
-        f_score[start_key] = _heuristic(
-            start_cell, goal_reference, params.vertical_heuristic_weight,
-        )
+        for seed,cost in (start_options or [(start_cell,0.)]):
+            seed_key=seed.key()
+            open_set[seed_key]=seed
+            g_score[seed_key]=cost
+            f_score[seed_key]=cost+_heuristic(seed,goal_reference,params.vertical_heuristic_weight)
 
         iterations = 0
         while open_set and iterations < max_search_nodes:
@@ -688,6 +809,7 @@ class CbmbaAStarPlanner:
             # never blocked past max_planning_time_ms.  Returns no path; the
             # caller reuses the previous valid path.
             if _deadline is not None and _time_module.perf_counter() > _deadline:
+                self._last_search_failure = "search_budget_exhausted"
                 return [], iterations
 
             # ── linear scan for best fScore (matching old JS) ──
@@ -741,6 +863,10 @@ class CbmbaAStarPlanner:
                 ):
                     continue
 
+                if params.horizontal_only and not self._has_line_of_sight(
+                        _cell_to_vec3(current_cell,self.last_origin,params.resolution),
+                        _cell_to_vec3(neighbor,self.last_origin,params.resolution),params):
+                    continue
                 current_g = g_score.get(current_key, float("inf"))
                 traversal_cost = self._compute_traversal_cost(
                     current_cell, neighbor, current_key, came_from, params,
@@ -756,6 +882,7 @@ class CbmbaAStarPlanner:
                 f_score[neighbor_key] = tentative_g + h * params.weighted_heuristic
                 open_set[neighbor_key] = neighbor
 
+        self._last_search_failure = "node_limit" if iterations >= max_search_nodes else "no_route"
         return [], iterations
 
     # ── traversal cost ──
@@ -854,7 +981,7 @@ class CbmbaAStarPlanner:
             v1 = _vec3_normalize(_vec3_sub(compact[i], compact[i - 1]))       # incoming
             v2 = _vec3_normalize(_vec3_sub(compact[i + 1], compact[i]))       # outgoing
             angle = _vec3_angle_between(v1, v2)
-            if angle > 0.12:  # keep points where angle > ~6.9°
+            if angle > 0.12 or (params.horizontal_only and not self._has_line_of_sight(smooth[-1],compact[i+1],params)):  # never remove a necessary safe corner
                 smooth.append(compact[i])
         smooth.append(compact[-1])
         return smooth
@@ -865,6 +992,8 @@ class CbmbaAStarPlanner:
         self, start: List[float], end: List[float], params: CbmbaParams,
     ) -> bool:
         """Check if there's a clear line between start and end (matching old JS)."""
+        if params.horizontal_only:
+            return self._horizontal_supercover_clear(start,end,params)
         samples = max(4, params.line_of_sight_samples)
         for i in range(1, samples):
             t = i / samples
@@ -880,6 +1009,39 @@ class CbmbaAStarPlanner:
                         expanded = _Cell(cell.x + dx, cell.y + dy, cell.z)
                         if expanded.key() in self._grid:
                             return False
+        return True
+
+    def _horizontal_supercover_clear(self, start, end, params):
+        """Visit every crossed/touched cell, including corner and endpoint cells.
+
+        Rounded grid cells have half-integer boundaries. Fixed sample counts
+        may miss a thin wall along a long shortcut or adaptive search edge.
+        """
+        a=[(start[i]-self.last_origin[i])/params.resolution for i in range(2)]
+        b=[(end[i]-self.last_origin[i])/params.resolution for i in range(2)]
+        if not all(math.isfinite(v) for v in a+b):return False
+        times={0.,1.}
+        for axis in range(2):
+            delta=b[axis]-a[axis]
+            if abs(delta)<1e-12:continue
+            for boundary in range(math.ceil(min(a[axis],b[axis])-.5),math.floor(max(a[axis],b[axis])-.5)+1):
+                t=(boundary+.5-a[axis])/delta
+                if 0<t<1:times.add(t)
+        ordered=sorted(times)
+        probes=ordered+[(x+y)/2 for x,y in zip(ordered,ordered[1:])]
+        z=_vec3_to_cell(start,self.last_origin,params.resolution).z
+        inflation=math.ceil(params.line_of_sight_inflation/params.resolution)
+        for t in probes:
+            options=[]
+            for axis in range(2):
+                q=a[axis]+t*(b[axis]-a[axis])+.5
+                n=round(q)
+                options.append((n-1,n) if abs(q-n)<1e-9 else (math.floor(q),))
+            for x in options[0]:
+                for y in options[1]:
+                    for dx in range(-inflation,inflation+1):
+                        for dy in range(-inflation,inflation+1):
+                            if _Cell(x+dx,y+dy,z).key() in self._grid:return False
         return True
 
     # ── is path blocked ──

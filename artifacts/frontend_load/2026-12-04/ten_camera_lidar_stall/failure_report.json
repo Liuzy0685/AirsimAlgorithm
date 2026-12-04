@@ -1,0 +1,17 @@
+{
+  "flight_acceptance_passed": false,
+  "source_commit": "eda581e",
+  "elapsed_s": 81.6509774000001,
+  "minimum_sampled_separation_m": 2.944647443157197,
+  "collision_events_excluding_landed_ground": 0,
+  "trigger": "Drone5 LiDAR timestamp unchanged for 0.506s over 5 polls; invalid_lidar_frame_at_gateway",
+  "automatic_cleanup_verified_vehicles": [
+    "Drone1",
+    "Drone2",
+    "Drone3",
+    "Drone4"
+  ],
+  "explicit_recovery_cleanup_verified": true,
+  "owned_simulator_closed_after_recovery": true,
+  "scope": "failed ten-camera C-backend load trial; not browser rendering"
+}

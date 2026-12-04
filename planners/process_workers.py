@@ -148,6 +148,8 @@ def _cbmba_worker_main(req_q, res_q, planner_config: dict, poll_interval_s: floa
     wlog.info("cbmba_process_worker  started  resolution=%.2f",
               planner.params.resolution)
 
+    failure_samples = 0
+    last_failure_snapshot = -float('inf')
     while True:
         req = None
         # Drain the queue, keeping only the latest request (latest-request-wins).
@@ -181,6 +183,12 @@ def _cbmba_worker_main(req_q, res_q, planner_config: dict, poll_interval_s: floa
                 "request_id": req["request_id"],
                 "reason": req["reason"],
                 "success": res.success,
+                "failure_reason": res.failure_reason,
+                "start_connector": getattr(res,"start_connector",[]),
+                "corridor_retry_used": getattr(res,"corridor_retry_used",False),
+                "search_corridor_m": getattr(res,"search_corridor_m",0.0),
+                "start": req["start"],
+                "goal": req["goal"],
                 "path_world": res.path_world,
                 "nodes_expanded": res.nodes_expanded,
                 "planning_time_ms": res.planning_time_ms,
@@ -193,6 +201,9 @@ def _cbmba_worker_main(req_q, res_q, planner_config: dict, poll_interval_s: floa
                 "request_id": req["request_id"],
                 "reason": req["reason"],
                 "success": False,
+                "failure_reason": "worker_exception",
+                "start": req["start"],
+                "goal": req["goal"],
                 "path_world": [list(req["start"]), list(req["goal"])],
                 "nodes_expanded": 0,
                 "planning_time_ms": (time.perf_counter() - t0) * 1000.0,
@@ -200,6 +211,35 @@ def _cbmba_worker_main(req_q, res_q, planner_config: dict, poll_interval_s: floa
                 "max_lateral_deviation_m": 0.0,
                 "error": str(exc),
             }
+        if (planner.params.horizontal_only and not result["success"] and failure_samples < 3
+                and os.environ.get("AIRSIM_FLIGHT_LOG_FILE")):
+            try:
+                from pathlib import Path
+                import json
+                folder = Path(os.environ["AIRSIM_FLIGHT_LOG_FILE"]).resolve().parent
+                failure_samples += 1
+                diagnostic = dict(planner_config=planner_config, request=req, result=result,
+                                  obstacles_truncated=len(req["obstacles"]) > 4096)
+                diagnostic["request"] = dict(req, obstacles=req["obstacles"][:4096])
+                with (folder / ("route_search_failure_%d.json" % failure_samples)).open("x", encoding="utf-8") as f:
+                    json.dump(diagnostic, f, ensure_ascii=False)
+            except Exception as exc:
+                wlog.warning("route_failure_sample_error: %s", exc)
+        if (planner.params.horizontal_only and not result["success"]
+                and os.environ.get("AIRSIM_FLIGHT_LOG_FILE")
+                and time.monotonic()-last_failure_snapshot>=5.):
+            try:
+                from pathlib import Path
+                import json
+                folder=Path(os.environ["AIRSIM_FLIGHT_LOG_FILE"]).resolve().parent
+                sample=dict(planner_config=planner_config,
+                    request=dict(req,obstacles=req["obstacles"][:4096]),result=result,
+                    obstacles_truncated=len(req["obstacles"])>4096)
+                temporary=folder/'route_search_latest_failure.json.tmp'
+                temporary.write_text(json.dumps(sample,ensure_ascii=False),encoding='utf-8')
+                temporary.replace(folder/'route_search_latest_failure.json')
+                last_failure_snapshot=time.monotonic()
+            except Exception as exc:wlog.warning('route_latest_failure_sample_error: %s',exc)
         res_q.put(result)
 
 
@@ -386,10 +426,15 @@ def _local_worker_main(
     from planners.local_trajectory_planner import (
         LocalTrajectoryPlanner, TrajectoryMemory, TrajectoryPlannerParams,
     )
-    from mapping.occupancy_grid import UNKNOWN, OccupancyGridMap, OccupancyGridParams
+    from mapping.occupancy_grid import FREE, UNKNOWN, OccupancyGridMap, OccupancyGridParams
     from mapping.distance_field import DistanceField
 
     params = TrajectoryPlannerParams(**traj_config)
+    from planners.route_time_shadow import RouteTimeShadowObserver, write_shadow_record
+    time_shadow = RouteTimeShadowObserver()
+    from planners.route_replay import RouteReplayRecorder
+    replay_recorder = (RouteReplayRecorder(os.environ.get("AIRSIM_FLIGHT_LOG_FILE"))
+                       if params.route_time_replay_enabled else None)
     memory = TrajectoryMemory(history_length=memory_history_length)
     planner = LocalTrajectoryPlanner(params=params, memory=memory)
     # Mirror occupancy grid — kept in sync read-before-write so the worker's
@@ -418,6 +463,7 @@ def _local_worker_main(
         # so the stale family/memory can't pull the drone back to a dead end.
         if reset_requested:
             memory.reset()
+            planner._route_selector.reset()
             wlog.info("local_traj_memory_reset  reason=worker_reset_command")
 
         if req is None:
@@ -472,22 +518,36 @@ def _local_worker_main(
                 distance_field=dfield,
                 unknown_query=_is_unknown,
                 global_path_version=gv,
+                known_free_query=lambda x,y: occ_grid.state_at(x,y) == FREE,
+                speed_mps=float(req.get("speed_mps", 0.0)),
             )
             compute_ms = (time.perf_counter() - _plan_t0) * 1000.0
             wlog.info(
                 "trajectory_worker  request_id=%d  compute_ms=%.2f",
                 req["request_id"], compute_ms,
             )
+            if params.adaptive_candidates_enabled:
+                wlog.info(
+                    "trajectory_adaptive_worker request_id=%d generated=%d evaluated=%d "
+                    "adaptive=%d refined=%d budget_exhausted=%s fallback=%s source=%s",
+                    req["request_id"], result.generated, result.evaluated_count,
+                    result.adaptive_generated, result.refinement_count,
+                    result.budget_exhausted, result.fallback_reason or "none",
+                    result.selected.generation_source if result.selected else "no_feasible_candidate",
+                )
             path_xy = [
                 (float(wp[0]), float(wp[1]))
                 for wp in global_path if wp is not None and len(wp) >= 2
             ]
             gp_min_clear = (
-                dfield.trajectory_min_clearance(path_xy) if path_xy else float("inf")
+                (0.0 if result.route_guidance and result.route_guidance.replan_required else float("inf"))
+                if params.route_subgoals_enabled else
+                (dfield.trajectory_min_clearance(path_xy) if path_xy else float("inf"))
             )
             envelope = {
                 "request_id": req["request_id"],
                 "result": result,                     # TrajectoryPlanResult (picklable)
+                "global_path_version": gv,
                 "global_path_min_clearance": gp_min_clear,
                 "distance_field_build_ms": build_ms,
                 "planning_time_ms": compute_ms,
@@ -500,6 +560,7 @@ def _local_worker_main(
             envelope = {
                 "request_id": req["request_id"],
                 "result": None,
+                "global_path_version": gv,
                 "global_path_min_clearance": float("inf"),
                 "distance_field_build_ms": build_ms,
                 "planning_time_ms": 0.0,
@@ -509,6 +570,34 @@ def _local_worker_main(
                 "error": str(exc),
             }
         res_q.put(envelope)
+
+        # Publish the production result FIRST. Shadow recommendations stay in
+        # logs only: no result/route/memory mutation and no flight RPC.
+        if params.route_subgoals_enabled and params.route_time_shadow_enabled:
+            shadow = time_shadow.observe(envelope.get("result"), pos[:2], yaw,
+                dfield, lambda x,y: occ_grid.state_at(x,y) == FREE,
+                hard_clearance=params.hard_clearance_m,
+                max_speed=params.forward_speed_mps,
+                braking_accel=params.adaptive_braking_accel_mps2,
+                lateral_accel=params.adaptive_lateral_accel_mps2,
+                initial_speed=float(req.get("speed_mps",0.)), reference_route=global_path,
+                field_radius_m=dfield_radius_m)
+            if shadow is not None:
+                import json
+                write_shadow_record(shadow, os.environ.get("AIRSIM_FLIGHT_LOG_FILE"),
+                                    req["request_id"], gv)
+                wlog.info("route_time_shadow request_id=%s route_version=%s %s",
+                    req["request_id"],gv,json.dumps(shadow,allow_nan=False,separators=(",",":")))
+                if replay_recorder is not None:
+                    capture = replay_recorder.capture(req,envelope.get("result"),shadow,
+                        occ_grid,dfield,dict(hard_clearance=params.hard_clearance_m,
+                        max_speed=params.forward_speed_mps,
+                        braking_accel=params.adaptive_braking_accel_mps2,
+                        lateral_accel=params.adaptive_lateral_accel_mps2,
+                        field_radius_m=dfield_radius_m))
+                    if capture is not None:
+                        wlog.info("route_replay_capture request_id=%s %s",req["request_id"],
+                                  json.dumps(capture,allow_nan=False))
 
         # ── write step: integrate current lidar into the mirror map ──
         try:

@@ -1,0 +1,13 @@
+{"kind": "header", "version": 1, "role": "flight", "task_id": "five-exchange-20261204", "vehicle": "Drone1", "vehicles_sha256": "606e67e8e2bf2ca77b8684e7bdfb9107e4223b8ddbe9836b8ca18db5932a1281", "simulator_identity": {"port": 41451, "pid": 20296, "process_start_filetime": 134408585829297244}, "sim_timestamp_ns": 1796384995274126336, "initial_released": true}
+{"kind": "intent", "sequence": 1, "api": "enableApiControl", "value": true}
+{"kind": "receipt", "sequence": 1, "outcome": "returned", "value": null}
+{"kind": "intent", "sequence": 2, "api": "armDisarm", "value": true}
+{"kind": "receipt", "sequence": 2, "outcome": "returned", "value": true}
+{"kind": "intent", "sequence": 3, "api": "takeoffAsync", "value": null}
+{"kind": "receipt", "sequence": 3, "outcome": "returned", "value": null}
+{"kind": "intent", "sequence": 4, "api": "landAsync", "value": null}
+{"kind": "receipt", "sequence": 4, "outcome": "returned", "value": null}
+{"kind": "intent", "sequence": 5, "api": "armDisarm", "value": false}
+{"kind": "receipt", "sequence": 5, "outcome": "returned", "value": true}
+{"kind": "intent", "sequence": 6, "api": "enableApiControl", "value": false}
+{"kind": "receipt", "sequence": 6, "outcome": "returned", "value": null}
