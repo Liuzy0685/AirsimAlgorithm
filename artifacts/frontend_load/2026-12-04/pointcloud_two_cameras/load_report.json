@@ -1,0 +1,170 @@
+{
+  "source_commit": "c26417e985499cc5d985c0e7c3d25fdeae527928",
+  "stage": "pointcloud_two_cameras",
+  "scope": "real_C_backend_API_load_not_browser_rendering",
+  "flight_passed": true,
+  "elapsed_s": 235.03108490000022,
+  "min_sampled_separation_m": 2.9995052143983534,
+  "non_ground_collisions": 0,
+  "terminal": {
+    "scope": "postflight_terminal_geometry_observer_not_a_new_flight_permission",
+    "nominal_heading_rad": 0.0,
+    "heading_basis": "shared navigation maintain_heading=true, initial yaw=0; snapshot file lacks yaw",
+    "leader_goal_xy_tolerance_m": 1.0,
+    "altitude_tolerance_m": 0.4,
+    "relative_slot_tolerance_m": 0.25,
+    "maximum_speed_mps": 0.2,
+    "required_dwell_s": 2.0,
+    "required_distinct_frames": 3,
+    "longest_verified_dwell_s": 2.8659803999998985,
+    "distinct_frames": 15,
+    "relative_errors_at_longest_dwell": {
+      "Drone2": 0.056971875991999946,
+      "Drone3": 0.05447794243045982,
+      "Drone4": 0.03983299958099575,
+      "Drone5": 0.040154045950474504
+    },
+    "leader_near_goal_frames": 138,
+    "terminal_convergence_observed": true,
+    "original_harness_passed": true
+  },
+  "vehicles": {
+    "Drone1": {
+      "control_hz": 19.97,
+      "perception_age_p95_ms": 115.04,
+      "perception_stale_stops": 0.0,
+      "control_overrun_stops": 0.0,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "readiness": {
+          "reason": "ready",
+          "lidar_age_s": 0.42353410000032454,
+          "limit_s": 0.6,
+          "refresh_attempt_accepted": true,
+          "refresh_error": null,
+          "state_available": true,
+          "state_age_s": 0.15829949999988457
+        },
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    },
+    "Drone2": {
+      "control_hz": 19.98,
+      "perception_age_p95_ms": 115.11,
+      "perception_stale_stops": 0.0,
+      "control_overrun_stops": 0.0,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "readiness": {
+          "reason": "ready",
+          "lidar_age_s": 0.05159589999993841,
+          "limit_s": 0.6,
+          "refresh_attempt_accepted": true,
+          "refresh_error": null,
+          "state_available": true,
+          "state_age_s": 0.011861099999805447
+        },
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    },
+    "Drone3": {
+      "control_hz": 19.98,
+      "perception_age_p95_ms": 115.05,
+      "perception_stale_stops": 0.0,
+      "control_overrun_stops": 0.0,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "readiness": {
+          "reason": "ready",
+          "lidar_age_s": 0.09030150000035064,
+          "limit_s": 0.6,
+          "refresh_attempt_accepted": true,
+          "refresh_error": null,
+          "state_available": true,
+          "state_age_s": 0.1839365999999245
+        },
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    },
+    "Drone4": {
+      "control_hz": 19.97,
+      "perception_age_p95_ms": 114.96,
+      "perception_stale_stops": 0.0,
+      "control_overrun_stops": 0.0,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "readiness": {
+          "reason": "ready",
+          "lidar_age_s": 0.11663060000000769,
+          "limit_s": 0.6,
+          "refresh_attempt_accepted": true,
+          "refresh_error": null,
+          "state_available": true,
+          "state_age_s": 0.0020180000001346343
+        },
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    },
+    "Drone5": {
+      "control_hz": 19.97,
+      "perception_age_p95_ms": 114.15,
+      "perception_stale_stops": 0.0,
+      "control_overrun_stops": 0.0,
+      "cleanup": {
+        "phase": "CONTROL_RELEASED",
+        "readiness": {
+          "reason": "ready",
+          "lidar_age_s": 0.0602046000003611,
+          "limit_s": 0.6,
+          "refresh_attempt_accepted": true,
+          "refresh_error": null,
+          "state_available": true,
+          "state_age_s": 0.189702699999998
+        },
+        "landing_attempted": true,
+        "landing_confirmed": true,
+        "control_released": true,
+        "manual_intervention_required": false
+      }
+    }
+  },
+  "camera_count": 2,
+  "requested_fps_per_camera": 5,
+  "global_camera_budget_fps": 10,
+  "camera_http_ok": 2157,
+  "camera_http_errors": 3,
+  "saved_camera_frames": 2,
+  "mapping_binary_frames": 229,
+  "max_display_points": 24000,
+  "display_states": {
+    "WAITING": 23,
+    "LIVE": 152,
+    "STALE": 42
+  },
+  "observer_errors": [],
+  "all_owned_services_closed_after_verified_cleanup": true,
+  "camera_budget_observations": {
+    "Drone1/first": {
+      "sampled_unique_captures_lower_bound": 216,
+      "effective_fps_limit_median": 1.4568931131061982,
+      "note": "Backend-reported budget limit, not measured browser FPS; status sampling can miss captures"
+    },
+    "Drone1/third": {
+      "sampled_unique_captures_lower_bound": 216,
+      "effective_fps_limit_median": 1.4568931131061982,
+      "note": "Backend-reported budget limit, not measured browser FPS; status sampling can miss captures"
+    }
+  }
+}

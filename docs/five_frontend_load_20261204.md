@@ -13,3 +13,13 @@
 接收真实二进制点云230帧，显示地图最多24142点；全部观察阶段状态分布{'WAITING': 24, 'LIVE': 161, 'STALE': 42}（包含启动等待和降落后源停止阶段）。额外相机视角0，每路请求0FPS、全局采集预算10FPS，实际HTTP成功帧0，保存各视角样帧0。请求值不等于实际采集FPS，预算及慢RPC回退保持开启。
 
 五机控制频率19.98～19.98Hz，感知年龄P95最大115.21毫秒，感知过期及控制超时停止合计0.0。全部降落、解除武装、API释放后关闭本轮观察器和仿真；详见artifacts/frontend_load/2026-12-04/pointcloud_only。
+
+## pointcloud_two_cameras
+
+提交c26417e985499cc5d985c0e7c3d25fdeae527928；五机全流程通过，观察时长235.03秒，采样最小机间距离2.99951米，非地面碰撞0。终点固定航向槽位稳定2.866秒。
+
+接收真实二进制点云229帧，显示地图最多24000点；全部观察阶段状态分布{'WAITING': 23, 'LIVE': 152, 'STALE': 42}（包含启动等待和降落后源停止阶段）。额外相机视角2，每路请求5FPS、全局采集预算10FPS，HTTP成功响应数（含缓存）2157，保存各视角样帧2。请求值不等于实际采集FPS，预算及慢RPC回退保持开启。
+
+相机预算观测：{"Drone1/first": {"sampled_unique_captures_lower_bound": 216, "effective_fps_limit_median": 1.4568931131061982, "note": "Backend-reported budget limit, not measured browser FPS; status sampling can miss captures"}, "Drone1/third": {"sampled_unique_captures_lower_bound": 216, "effective_fps_limit_median": 1.4568931131061982, "note": "Backend-reported budget limit, not measured browser FPS; status sampling can miss captures"}}。
+
+五机控制频率19.97～19.98Hz，感知年龄P95最大115.11毫秒，感知过期及控制超时停止合计0.0。全部降落、解除武装、API释放后关闭本轮观察器和仿真；详见artifacts/frontend_load/2026-12-04/pointcloud_two_cameras。
