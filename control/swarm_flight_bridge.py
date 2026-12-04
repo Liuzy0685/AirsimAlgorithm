@@ -168,19 +168,20 @@ class SwarmFlightBridge:
             self.fail("authoritative_snapshot_unavailable")
 
     def _wait_startup_snapshot(self):
-        deadline=time.monotonic()+self.cfg.startup_timeout_s;last=None
+        deadline=time.monotonic()+self.cfg.startup_timeout_s;last=None;ready=False
         while time.monotonic()<deadline:
             stop=getattr(self.session,'stop_file',None)
             if not self.session._owns_lock or (stop is not None and stop.exists()):self.fail('startup_cancelled')
             ready=self.startup_barrier is None or self.startup_barrier.ready()
             snapshot,diagnostic=self.link.snapshot_with_diagnostic()
-            key=(ready,diagnostic['reason'],diagnostic['sequence_id'])
+            barrier_diagnostic=getattr(self.startup_barrier,'diagnostic',{})
+            key=(ready,diagnostic['reason'],diagnostic['sequence_id'],barrier_diagnostic.get('reason'),barrier_diagnostic.get('vehicle'))
             if key!=last:
-                logging.getLogger('swarm_startup').info('startup_snapshot vehicle=%s fleet_ready=%s diagnostic=%s',self.name,ready,json.dumps(diagnostic,allow_nan=False))
+                logging.getLogger('swarm_startup').info('startup_snapshot vehicle=%s fleet_ready=%s diagnostic=%s barrier=%s',self.name,ready,json.dumps(diagnostic,allow_nan=False),json.dumps(barrier_diagnostic,allow_nan=False))
                 last=key
             if ready and snapshot is not None:return
             time.sleep(.05)
-        self.fail('startup_authoritative_state_timeout')
+        self.fail('startup_barrier_timeout' if self.startup_barrier is not None and not ready else 'startup_authoritative_state_timeout')
 
     def preflight_ready(self):
         if self.startup_barrier is not None:self.startup_barrier.publish()

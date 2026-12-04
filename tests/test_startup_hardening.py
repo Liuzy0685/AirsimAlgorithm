@@ -1,6 +1,7 @@
 """Startup coordination waits only before control, never renews stale frames."""
 from types import SimpleNamespace as NS
 import pytest
+import os
 from coordination.controller_link import ControllerLink
 from coordination.runtime_config import ServiceConfig
 from coordination.startup_barrier import StartupBarrier
@@ -123,3 +124,69 @@ def test_genuinely_future_expired_or_invalid_marker_still_rejects(monkeypatch,tm
     path=tmp_path/'Drone1.json';value=json.loads(path.read_text());value['ready_at']=stamp
     path.write_text(json.dumps(value))
     with pytest.raises(RuntimeError,match='vehicle=Drone1 reason='):a.ready()
+
+
+def test_temporarily_unreadable_marker_waits_without_claiming_ready(monkeypatch,tmp_path):
+    from pathlib import Path
+    import coordination.startup_barrier as module
+    monkeypatch.setattr(module,'local_simulator_identity',lambda:dict(pid=1))
+    a=StartupBarrier(tmp_path,'task',['Drone1'],'Drone1',15.);a.publish()
+    original=Path.read_text;calls=[]
+    def read(path,*args,**kwargs):
+        calls.append(1)
+        if len(calls)==1:raise PermissionError(13,'temporarily unreadable')
+        return original(path,*args,**kwargs)
+    monkeypatch.setattr(Path,'read_text',read)
+    assert not a.ready()
+    assert a.diagnostic['reason']=='marker_unreadable'
+    assert a.diagnostic['vehicle']=='Drone1'
+    assert a.ready() and a.diagnostic==dict(reason='ready',read_error_count=1)
+
+
+def test_read_retry_does_not_renew_original_marker_deadline(monkeypatch,tmp_path):
+    from pathlib import Path
+    import coordination.startup_barrier as module
+    clock=NS(now=10.)
+    monkeypatch.setattr(module,'local_simulator_identity',lambda:dict(pid=1))
+    monkeypatch.setattr(module.time,'monotonic',lambda:clock.now)
+    a=StartupBarrier(tmp_path,'task',['Drone1'],'Drone1',15.);a.publish()
+    original=Path.read_text;calls=[]
+    def read(path,*args,**kwargs):
+        calls.append(1)
+        if len(calls)==1:raise PermissionError(13,'temporarily unreadable')
+        return original(path,*args,**kwargs)
+    monkeypatch.setattr(Path,'read_text',read)
+    assert not a.ready()
+    clock.now=26.
+    with pytest.raises(RuntimeError,match='reason=expired'):a.ready()
+
+
+def test_persistent_marker_read_failure_times_out_without_acquisition(monkeypatch):
+    b,c=fake_bridge(monkeypatch,lambda now:True)
+    b.startup_barrier=NS(ready=lambda:False,diagnostic=dict(reason='marker_unreadable',vehicle='Drone2'))
+    with pytest.raises(VelocityCommandRejected,match='startup_barrier_timeout'):
+        b.guard_lifecycle('enableApiControl',(True,),{})
+    assert not b._initial_acquire_checked and c.now>=.2
+
+
+@pytest.mark.skipif(os.name!='nt',reason='Native Windows file sharing semantics')
+def test_native_windows_sharing_denial_is_not_ready_until_handle_released(monkeypatch,tmp_path):
+    import ctypes
+    from ctypes import wintypes
+    import coordination.startup_barrier as module
+    monkeypatch.setattr(module,'local_simulator_identity',lambda:dict(pid=1))
+    a=StartupBarrier(tmp_path,'task',['Drone1'],'Drone1',15.);a.publish()
+    kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+    kernel.CreateFileW.argtypes=[wintypes.LPCWSTR,wintypes.DWORD,wintypes.DWORD,ctypes.c_void_p,wintypes.DWORD,wintypes.DWORD,wintypes.HANDLE]
+    kernel.CreateFileW.restype=wintypes.HANDLE
+    kernel.CloseHandle.argtypes=[wintypes.HANDLE];kernel.CloseHandle.restype=wintypes.BOOL
+    handle=kernel.CreateFileW(str(tmp_path/'Drone1.json'),0x80000000,0,None,3,0x80,None)
+    assert handle!=ctypes.c_void_p(-1).value,ctypes.get_last_error()
+    try:
+        assert not a.ready()
+        assert a.diagnostic['reason']=='marker_unreadable'
+        assert a.diagnostic['errno']==13
+        assert a.diagnostic['winerror'] in (None,5,32,33)
+    finally:
+        assert kernel.CloseHandle(handle)
+    assert a.ready()

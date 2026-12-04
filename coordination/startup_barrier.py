@@ -8,6 +8,7 @@ class StartupBarrier:
     def __init__(self,directory,task_id,names,name,timeout):
         self.directory=Path(directory);self.task_id=task_id;self.names=tuple(names);self.name=name;self.timeout=timeout
         self.identity=local_simulator_identity();self.released=False
+        self.read_error_count=0;self.diagnostic=dict(reason="not_checked")
     def publish(self):
         self.directory.mkdir(parents=True,exist_ok=True)
         path=self.directory/(self.name+'.json')
@@ -18,7 +19,16 @@ class StartupBarrier:
         records=[]
         for name in self.names:
             try:r=json.loads((self.directory/(name+'.json')).read_text())
-            except FileNotFoundError:return False
+            except FileNotFoundError:
+                self.diagnostic=dict(reason='marker_missing',vehicle=name,read_error_count=self.read_error_count)
+                return False
+            except PermissionError as exc:
+                # Unreadable is not ready. Let the existing startup deadline
+                # bound retries; never infer that a marker passed preflight.
+                self.read_error_count+=1
+                self.diagnostic=dict(reason='marker_unreadable',vehicle=name,errno=exc.errno,
+                    winerror=getattr(exc,'winerror',None),read_error_count=self.read_error_count)
+                return False
             records.append((name,r))
         # A peer can publish its marker while this reader traverses the files.
         # Compare every marker with time sampled AFTER observation, not before.
@@ -36,6 +46,7 @@ class StartupBarrier:
                     'expired' if age>=self.timeout else 'ready')
             if reason!='ready':
                 raise RuntimeError(f'startup ready marker expired or mismatched vehicle={name} reason={reason} age_s={age} timeout_s={self.timeout}')
+        self.diagnostic=dict(reason='ready',read_error_count=self.read_error_count)
         return True
     def abort(self):
         if not self.released:
