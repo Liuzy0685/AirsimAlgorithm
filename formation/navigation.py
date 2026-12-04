@@ -52,16 +52,22 @@ class FormationNavigation:
         for name in nominal:
             if name in blocked_names:self.blocked_since.setdefault(name,now)
             else:self.blocked_since.pop(name,None)
-        if not direct_clear or blocked:
-            if not self.trailing:
-                self.join_holds={name:tuple(snapshot.states[name].position_ned_m) for name in nominal}
-            self.trailing=True;self.clear_since=None
-        elif self.trailing:
-            if direct_clear and not blocked:
+        at_goal=(self.feedback[leader][0]['tracking_error_m']<.35 and
+            sum(v*v for v in snapshot.states[leader].linear_velocity_ned_mps)<.1**2)
+        # A straight return path is optional at a stopped leader: the
+        # transition planner checks a detour edge by edge, and A still checks
+        # every eventual command. Never release on unavailable A routes.
+        route_ready=all(self.feedback[name][0]['path_available'] for name in nominal)
+        can_exit=not blocked and (direct_clear or (at_goal and end_clear and route_ready))
+        if self.trailing:
+            if can_exit:
                 if self.clear_since is None:self.clear_since=now
                 if now-self.clear_since>=2.:
                     self.trailing=False;self.join_holds.clear()
             else:self.clear_since=None
+        elif not direct_clear or blocked:
+            self.join_holds={name:tuple(snapshot.states[name].position_ned_m) for name in nominal}
+            self.trailing=True;self.clear_since=None
         self.mode='trail' if self.trailing else 'nominal'
         if not self.trailing:
             if 'leader_wait' in self.status_reasons.get(leader,'').lower():

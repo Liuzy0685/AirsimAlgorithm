@@ -271,6 +271,33 @@ def test_B_distinguishes_A_leader_wait_from_follower_route_block():
     assert nav.passage_reason=='leader_waiting_for_formation'
 
 
+def test_B_can_leave_trail_for_checked_detour_when_leader_has_stopped():
+    snap=snapshot(2,positions={1:(4.,4.,-2.),2:(0.,3.,-2.)})
+    nav=FormationNavigation(NavigationConfig(enabled=True,adaptive_slots=True),
+        task_id='mission',vehicle_names=config().vehicle_names,safety_distance_m=2.)
+    nominal={'Drone2':(4.,7.,-2.)}
+    def update(now,path_available=True):
+        stamp=int((1.+now)*1e9)
+        for name in nav.names:
+            snap.states[name].timestamp=stamp
+            report=feedback([[2.,5.]],observation_id=stamp)
+            report['path_available']=path_available
+            if name=='Drone1':report['tracking_error_m']=.05
+            nav.ingest(dict(vehicle_name=name,task_id='mission',
+                navigation=report),received_at=now)
+        return nav.targets(snap,nominal,leader='Drone1',now=now+.01)
+    update(0.)
+    assert nav.trailing
+    update(1.,path_available=False)
+    assert nav.trailing and nav.clear_since is None
+    update(2.)
+    assert nav.passage_phase=='EXITING'
+    assert nav.trailing
+    targets=update(4.1)
+    assert not nav.trailing and nav.passage_phase=='CLEAR'
+    assert targets==nominal
+
+
 @pytest.mark.parametrize('values',[dict(adaptive_slots=True),dict(clearance_m=float('nan')),
     dict(resolution_m=.001),dict(max_expansions=10000000),dict(leader_resume_error_m=10.)])
 def test_invalid_navigation_profiles_fail_before_flight(values):
