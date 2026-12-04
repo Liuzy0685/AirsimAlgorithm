@@ -1,0 +1,27 @@
+{
+  "Drone1": {
+    "observed_column_clearance_m": 2.5049137258427874,
+    "hard_clearance_m": 0.9,
+    "raw_timestamp_ns": 1796384994692113920
+  },
+  "Drone2": {
+    "observed_column_clearance_m": 2.5049137259410315,
+    "hard_clearance_m": 0.9,
+    "raw_timestamp_ns": 1796384994692113920
+  },
+  "Drone3": {
+    "observed_column_clearance_m": 2.5049132488935664,
+    "hard_clearance_m": 0.9,
+    "raw_timestamp_ns": 1796384994692113920
+  },
+  "Drone4": {
+    "observed_column_clearance_m": 2.504913726053316,
+    "hard_clearance_m": 0.9,
+    "raw_timestamp_ns": 1796384994692113920
+  },
+  "Drone5": {
+    "observed_column_clearance_m": 2.504951660779937,
+    "hard_clearance_m": 0.9,
+    "raw_timestamp_ns": 1796384994692113920
+  }
+}

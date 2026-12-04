@@ -1,0 +1,11 @@
+{
+  "scope": "independent_terminal_readonly_trace_review",
+  "terminal_convergence_observed": false,
+  "longest_verified_dwell_s": 0.0,
+  "distinct_timestamp_frames": 0,
+  "endpoint_errors_m": null,
+  "goal_tolerance_m": 0.25,
+  "speed_limit_mps": 0.2,
+  "max_observation_gap_s": 0.6,
+  "limitation": "Measured snapshot dwell, not a continuous-time collision proof; no claims about B formation recovery"
+}
