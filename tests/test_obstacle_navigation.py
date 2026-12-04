@@ -204,6 +204,73 @@ def test_trail_uses_leader_history_through_corner_and_stages_missing_history():
     assert not nav.trailing and goals['Drone2']==(4.,7.,-2.)
 
 
+def test_B_passage_reports_yield_timeout_and_stable_exit_from_fresh_A_feedback():
+    snap=snapshot(2,positions={2:(0.,3.,-2.)})
+    nav=FormationNavigation(NavigationConfig(enabled=True,adaptive_slots=True),
+        task_id='mission',vehicle_names=config().vehicle_names,safety_distance_m=2.)
+    nominal={'Drone2':(0.,3.,-2.)}
+    def update(now,blocked,reason=''):
+        stamp=int((1.+now)*1e9)
+        for name in nav.names:
+            snap.states[name].timestamp=stamp
+            report=feedback(observation_id=stamp)
+            if name=='Drone2':
+                report['path_available']=not blocked
+                report['tracking_error_m']=2. if blocked else 0.
+            assert nav.ingest(dict(vehicle_name=name,task_id='mission',
+                navigation=report,reason=reason if name=='Drone2' else ''),
+                received_at=now)
+        return nav.targets(snap,nominal,leader='Drone1',now=now+.01)
+    update(0.,True,'passage_wait')
+    assert nav.passage_phase=='YIELDING'
+    assert nav.passage_reason=='peer_yielding:Drone2'
+    for tick in range(1,9):
+        update(float(tick),True,'passage_wait')
+    update(8.1,True,'passage_timeout_no_verified_retreat')
+    assert nav.passage_phase=='BLOCKED_TIMEOUT'
+    assert nav.passage_reason=='blocked_timeout:Drone2'
+    update(8.2,False)
+    assert nav.passage_phase=='EXITING' and nav.trailing
+    update(10.3,False)
+    assert nav.passage_phase=='CLEAR' and not nav.trailing
+    assert nav.passage_reason==''
+
+
+def test_B_passage_timeout_does_not_count_stale_feedback_gap():
+    snap=snapshot(2,positions={2:(0.,3.,-2.)})
+    nav=FormationNavigation(NavigationConfig(enabled=True,adaptive_slots=True),
+        task_id='mission',vehicle_names=config().vehicle_names,safety_distance_m=2.)
+    nominal={'Drone2':(0.,3.,-2.)}
+    for now in (0.,10.):
+        stamp=int((1.+now)*1e9)
+        for name in nav.names:
+            snap.states[name].timestamp=stamp
+            report=feedback(observation_id=stamp)
+            if name=='Drone2':report['path_available']=False
+            nav.ingest(dict(vehicle_name=name,task_id='mission',
+                navigation=report),received_at=now)
+        if now==10.:
+            assert nav.passage_phase=='HOLDING'
+        nav.targets(snap,nominal,leader='Drone1',now=now+.01)
+        if now==0.:
+            assert nav.targets(snap,nominal,leader='Drone1',now=5.) is None
+            assert nav.passage_phase=='HOLDING'
+    assert nav.passage_phase=='OCCUPYING'
+
+
+def test_B_distinguishes_A_leader_wait_from_follower_route_block():
+    snap=snapshot(2,positions={2:(0.,3.,-2.)})
+    nav=FormationNavigation(NavigationConfig(enabled=True,adaptive_slots=True),
+        task_id='mission',vehicle_names=config().vehicle_names,safety_distance_m=2.)
+    for name in nav.names:
+        nav.ingest(dict(vehicle_name=name,task_id='mission',
+            navigation=feedback(),reason='leader_waiting_for_formation'
+            if name=='Drone1' else ''),received_at=0.)
+    nav.targets(snap,{'Drone2':(0.,3.,-2.)},leader='Drone1',now=.01)
+    assert nav.passage_phase=='LEADER_WAITING'
+    assert nav.passage_reason=='leader_waiting_for_formation'
+
+
 @pytest.mark.parametrize('values',[dict(adaptive_slots=True),dict(clearance_m=float('nan')),
     dict(resolution_m=.001),dict(max_expansions=10000000),dict(leader_resume_error_m=10.)])
 def test_invalid_navigation_profiles_fail_before_flight(values):

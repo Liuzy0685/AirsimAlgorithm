@@ -79,6 +79,7 @@ async def _run_swarm_loop(cfg, formation, planner, producer, gate, navigator,
                           map_obstacles=()):
     delay = 0.5
     last_navigation_mode = None
+    last_passage_phase = None
     last_snapshot = None
     while not stopping():
         connection = None
@@ -145,6 +146,10 @@ async def _run_swarm_loop(cfg, formation, planner, producer, gate, navigator,
                     if navigator.mode!=last_navigation_mode:
                         print(f'formation_navigation mode={navigator.mode}',flush=True)
                         last_navigation_mode=navigator.mode
+                    if navigator.passage_phase!=last_passage_phase:
+                        print(f'formation_passage phase={navigator.passage_phase} '
+                              f'reason={navigator.passage_reason}',flush=True)
+                        last_passage_phase=navigator.passage_phase
                     commands = planner.plan(snap, received_at_monotonic_s=snap.timestamp,
                         snapshot_stream_id=env.stream_id,
                         coordination_state=operator.planning_state(state) if operator else state,
@@ -155,10 +160,11 @@ async def _run_swarm_loop(cfg, formation, planner, producer, gate, navigator,
                                 else 'recovering' if any(c.mode == 'velocity' for c in commands.values())
                                 else 'nominal')
                         operator.update_status(snap, targets, mode=mode,
-                                               reason=('obstacle_constrained' if mode == 'trail' else
+                                               reason=(navigator.passage_reason if mode == 'trail' else
                                                        transition.reason if transition is not None and transition.reason else
                                                        'formation_switching' if transition is not None and transition.phase == 'switching' else
-                                                       state.lower() if mode != 'nominal' else ''))
+                                               state.lower() if mode != 'nominal' else
+                                               navigator.passage_reason))
                     for command in commands.values():
                         if deformed:command.formation_id=f'{planner.config.shape}:trail'
                         elif transition is not None and transition.phase in ('switching', 'recovering'):
