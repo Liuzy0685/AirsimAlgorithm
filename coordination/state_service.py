@@ -179,8 +179,14 @@ class SwarmStateService:
         snap = self._publisher.latest_snapshot
         if snap is None:
             return None
+        completed_age = self._clock() - snap.timestamp
+        # The earliest state request can predate collection completion by the
+        # full collection duration. ACK admission must use the same bound as
+        # subscribing controllers, rather than granting another full TTL.
+        source_age = completed_age + snap.collection_duration
         if (not snap.collection_complete or set(snap.states) != set(self._publisher.configured_names)
-                or not 0 <= self._clock() - snap.timestamp <= self._snapshot_max_age_s):
+                or completed_age < 0
+                or not 0 <= source_age < self._snapshot_max_age_s):
             return None
         stamps = [s.timestamp for s in snap.states.values() if s.timestamp > 0]
         return max(stamps) if stamps else None
