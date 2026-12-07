@@ -25,6 +25,7 @@ def main(argv=None):
     p.add_argument('--speed-envelope',action='store_true',help='Experimental path-progress speed caps, with legacy fallback')
     p.add_argument('--fly',action='store_true');p.add_argument('--confirm-simulation-clearance',action='store_true')
     p.add_argument('--log-file');p.add_argument('--result-json');p.add_argument('--stop-file')
+    p.add_argument('--lifecycle-json',help='Optional task API cleanup progress; no control changes')
     args=p.parse_args(argv);_configure_logging(log_file=args.log_file)
     if sum((args.speed_envelope,args.prefer_checked_motion,args.geometric_tracking))>1:p.error('Evaluate city motion experiments separately')
     if args.fly and not args.confirm_simulation_clearance:p.error('--fly requires --confirm-simulation-clearance')
@@ -51,7 +52,10 @@ def main(argv=None):
             session._scene_landing_prepare=SceneLandingPreparation(session,session._scene_landing_surfaces)
         goal=checked['goal_xy']
         logging.info('scene_mission_admitted algorithm=trajectory goal_xy=%s radius_m=%.1f exact_ground_count=%d',goal,mission.radius,len(checked['ground_names']))
-        if not args.fly:
+        if args.fly and args.stop_file and Path(args.stop_file).exists():
+            result=dict(success=False,termination_reason='coordinated_stop',control_never_acquired=True,
+                landing_required=False,scene_preflight_passed=True)
+        elif not args.fly:
             result=dict(success=True,termination_reason='scene_preflight_passed_no_flight',goal_xy=goal,geofence_radius_m=mission.radius)
         else:
             # If the operator kills the terminal, retain an explicit incomplete
@@ -82,6 +86,8 @@ def main(argv=None):
         result=dict(success=False,termination_reason='scene_mission_error',error=str(exc))
         logging.exception('Scene mission rejected or failed')
     finally:
+        if args.fly and args.lifecycle_json:
+            _write_result(args.lifecycle_json,dict(phase='CLEANING_UP'))
         session.cleanup()
         if scene_export is not None:scene_export.close()
         prepare=getattr(session,'_scene_landing_prepare',None)
@@ -91,7 +97,9 @@ def main(argv=None):
         result['prefer_checked_motion_requested']=args.prefer_checked_motion
         result['flight_in_progress']=False
         result['final_phase']=session.state.phase.name
-        if args.fly and result['final_phase']!='CONTROL_RELEASED':
+        if args.fly and result.get('control_never_acquired') is True and result['final_phase']=='INITIALIZED':
+            result['cleanup_verified']=True
+        elif args.fly and result['final_phase']!='CONTROL_RELEASED':
             result['success']=False
             result['cleanup_verified']=False
         elif args.fly:

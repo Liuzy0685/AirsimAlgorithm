@@ -13,6 +13,7 @@ if(Test-Path -LiteralPath $Dependencies){$env:PYTHONPATH=$Dependencies+';'+$env:
 $env:AIRSIM_PYTHONCLIENT_PATH=Join-Path $repo '..\airsim\AirSim-main\PythonClient'
 & (Join-Path $PSScriptRoot 'run_modular_city.ps1') -Project $Project -EditorExe $EditorExe -PythonExe $PythonExe -Dependencies $Dependencies
 if($LASTEXITCODE -ne 0){throw 'City read-only preflight failed; display not started'}
+& (Join-Path $PSScriptRoot 'start_city_operator.ps1') -Project $Project -PythonExe $PythonExe
 try {
     $existing=Invoke-RestMethod 'http://127.0.0.1:8000/scene/status' -TimeoutSec 2
     if($existing.mode -eq 'city_readonly' -and $existing.ready -eq $true){
@@ -20,7 +21,7 @@ try {
     }
 } catch { }
 Write-Host 'Open http://127.0.0.1:8000/ manually. This command does not take off.'
-Write-Host 'Fly from a second terminal: .\scripts\run_modular_city.ps1 -Fly'
+Write-Host 'Task API is ready on 8790. Copy runs\city_operator\operator.token into the webpage, connect, preflight, create, then explicitly start.'
 Push-Location $repo
 try { & $PythonExe -m telemetry.scene_server --blocks-project ((Resolve-Path -LiteralPath $Project).Path) --spool $env:UAV_MAPPING_SPOOL }
 finally { Pop-Location }

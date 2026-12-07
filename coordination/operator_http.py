@@ -107,6 +107,8 @@ class OperatorHandler(BaseHTTPRequestHandler):
             require(secrets.compare_digest(self._token(),self.server.token), 'unauthorized','Operator credential required',401)
             if self.command=='GET' and path=='/api/v1/capabilities':
                 p=manager.profile
+                if callable(getattr(p, 'capabilities', None)):
+                    return self._json(200, p.capabilities())
                 return self._json(200,dict(api_version=1, flight_enabled=p.allow_flight,
                     vehicle_names=p.names, leader=p.service.leader, shapes=['line','column','vee'],
                     spacing_m={'min':p.safety_distance+.7,'max':8.}, safety_distance_m=p.safety_distance,

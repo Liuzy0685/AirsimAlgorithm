@@ -47,6 +47,24 @@ def test_failed_admission_never_starts_flight(harness):
     assert not result['success'] and result['error']=='scene_marker_or_origin_mismatch'
 
 
+def test_stop_during_admission_cancels_before_controller(harness,tmp_path):
+    h=harness
+    stop=tmp_path/'stop.requested'
+    def admitted(client):
+        stop.touch()
+        return dict(goal_xy=[72.1,-61.9],ground_names=frozenset({'Object_38'}),bounds=(-12,163,-89,45))
+    h.mission.verify.side_effect=admitted
+    lifecycle=tmp_path/'lifecycle.json'
+    assert runner.main(h.argv+['--fly','--confirm-simulation-clearance','--stop-file',str(stop),
+        '--lifecycle-json',str(lifecycle)]) == 1
+    h.auto.assert_not_called()
+    h.session.cleanup.assert_called_once()
+    result=json.loads(h.output.read_text())
+    assert result['control_never_acquired'] and result['cleanup_verified']
+    assert result['landing_required'] is False
+    assert json.loads(lifecycle.read_text())['phase']=='CLEANING_UP'
+
+
 @pytest.mark.parametrize('phase,exit_code',[('CONTROL_RELEASED',0),('MANUAL_INTERVENTION_REQUIRED',1)])
 def test_flight_success_requires_verified_cleanup(harness,phase,exit_code):
     h=harness;h.session.cleanup.side_effect=lambda:setattr(h.session.state.phase,'name',phase)

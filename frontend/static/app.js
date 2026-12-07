@@ -238,6 +238,10 @@
     ["goal-x", "goal-y", "goal-z", "formation-shape", "formation-spacing"].forEach((id) => {
       $(id).disabled = locked;
     });
+    if (state.capabilities?.supports?.initial_formation === false) {
+      $("formation-shape").disabled = true;
+      $("formation-spacing").disabled = true;
+    }
     setButton("validate-mission", Boolean(state.capabilities) && !locked);
     setButton("create-mission", Boolean(state.capabilities) && !locked);
     const note = $("goal-z-note");
@@ -246,6 +250,7 @@
     } else if (note && locked) {
       note.textContent = "任务执行中，终点已锁定；当前版本不支持飞行中修改终点。";
     }
+    if (note && state.capabilities?.supports?.goal_edit === false) note.textContent = "城市单机使用已验证的 PlayerStart → MissionEnd；终点和巡航高度固定。";
   }
 
   function formValues() {
@@ -295,6 +300,17 @@
       : `Z 由后端能力接口固定为巡航高度 ${Number.isFinite(cruiseZ) ? cruiseZ.toFixed(1) : "—"} m；当前版本不支持自由修改。直接点击地图会填写 X/Y。`;
     $("formation-limit").textContent = `安全距离 ${Number(caps.safety_distance_m).toFixed(1)} m；间距 ${Number(caps.spacing_m.min).toFixed(1)}–${Number(caps.spacing_m.max).toFixed(1)} m；巡航 Z=${Number.isFinite(cruiseZ) ? cruiseZ.toFixed(1) : "—"} m`;
     const supports = caps.supports || {};
+    if (supports.initial_formation === false) {
+      $("formation-shape").innerHTML = '<option value="single">单机</option>';
+      $("formation-spacing").value = "0";
+    } else if (!$("formation-shape").querySelector('option[value="line"]')) {
+      $("formation-shape").innerHTML = '<option value="line">横队 line</option><option value="column">纵队 column</option><option value="vee">V 字 vee</option>';
+    }
+    document.querySelector('.formation-block').hidden = supports.initial_formation === false;
+    ["goal-x", "goal-y"].forEach((id, i) => {
+      $(id).readOnly = supports.goal_edit === false;
+      if (supports.goal_edit === false && caps.default_goal_ned_m) $(id).value = Number(caps.default_goal_ned_m[i]).toFixed(2);
+    });
     $("capabilities-detail").innerHTML = `
       <div class="capability-row"><span>飞行开关</span><strong>${caps.flight_enabled ? "已开启" : "未开启 --allow-flight"}</strong></div>
       <div class="capability-row"><span>机群与领航机</span><strong>${caps.vehicle_names.join(", ")} / ${caps.leader}</strong></div>
@@ -456,15 +472,20 @@
     $("formation-settled").textContent = convergence?.physical_settled ? "已实际收敛" :
       (convergence ? `未确认（${convergence.reason || "等待稳定"}）` : "未知");
     $("formation-status-reason").textContent = runtimeFormation?.reason || (mission.formation_runtime_stale ? "实际编队状态未接入或已过期。" : "等待真实编队状态回报。");
+    if (state.capabilities?.supports?.initial_formation === false) {
+      ["requested-formation", "applied-formation", "effective-formation", "formation-settled"].forEach((id) => { $(id).textContent = "单机，不适用"; });
+      $("formation-status-reason").textContent = "城市单机由现有轨迹规划与安全网关控制。";
+    }
     if (mission.reason) requestMessage(`后端：${mission.reason}`, ["FAILED","INTERRUPTED"].includes(mission.state) ? "error" : "success");
     if (mission.manual_intervention_required) {
-      requestMessage(mission.state === "LANDING" ? "后端正在执行受控恢复，请等待各机清理结果。" :
+      requestMessage(state.capabilities?.mission_mode === 'city_single' ? "城市任务清理未确认，已阻止再次起飞；需要独立核实落地、解除武装和控制进程退出，不能用只读检查代替。" : mission.state === "LANDING" ? "后端正在执行受控恢复，请等待各机清理结果。" :
         "任务清理未确认。仍在空中可请求失败任务恢复降落；已安全落地并释放控制权后可做只读恢复检查。", "error");
     }
     const cleanupResults = mission.recovery?.vehicle_results || mission.vehicle_results || {};
     const cleanupEntries = Object.entries(cleanupResults);
     $("vehicle-cleanup").innerHTML = cleanupEntries.length ? cleanupEntries.map(([name,result]) => {
       const value = result || {};
+      if (value.control_never_acquired === true && value.cleanup_verified === true) return `<p><strong>${escapeHtml(name)}</strong>：起飞前取消，从未接管控制，无需降落或解除武装。</p>`;
       return `<p><strong>${escapeHtml(name)}</strong>：落地 ${value.landing_confirmed === true ? "已确认" : "未确认"}；电机解除武装 ${value.disarmed === true ? "已确认" : "未确认"}；API 释放 ${value.api_control_released === true ? "已确认" : "未确认"}${value.reason ? ` · ${escapeHtml(value.reason)}` : ""}</p>`;
     }).join("") : "尚无各机清理结果。";
     renderRuntime(mission.runtime);
@@ -479,7 +500,8 @@
     setButton("recovery-land", Boolean(state.capabilities?.flight_enabled) && !active);
     updateMissionEditingState();
     const supports = state.capabilities?.supports || {};
-    setButton("apply-formation", Boolean(mission.mission_id) && (mission.state === "READY" || (mission.state === "RUNNING" && supports.runtime_formation === "requires_B_heartbeat")));
+    setButton("apply-formation", supports.initial_formation !== false && Boolean(mission.mission_id) && (mission.state === "READY" || (mission.state === "RUNNING" && supports.runtime_formation === "requires_B_heartbeat")));
+    $("apply-formation").hidden = supports.initial_formation === false;
   }
 
   function renderOperation(operation) {
@@ -795,9 +817,14 @@
       state.capabilities = caps; state.map = map; state.savedVehicleNames = [...(caps.vehicle_names || [])]; persist(); renderCapabilities(); renderMap(); renderCameras();
       setPill("operator-connection", true, "任务 API 已连接"); message("能力和真实地图已读取。", "success");
       if (state.savedMissionId) {
-        await loadMission(state.savedMissionId);
-        startMissionPolling();
-        await recoverPendingOperation(state.savedMissionId);
+        try {
+          await loadMission(state.savedMissionId);
+          startMissionPolling();
+          await recoverPendingOperation(state.savedMissionId);
+        } catch (error) {
+          if (error.code !== 'mission_not_found') throw error;
+          state.savedMissionId = null; state.mission = null; persist();
+        }
       }
       startEventLoop();
     } catch (error) {
@@ -1013,6 +1040,10 @@
     // pointer-transparent so clicking it still selects a new endpoint.
     if (event.target.closest(".drone-marker") || ACTIVE_MISSION_STATES.has(state.mission?.state)) return;
     if (!state.map) return;
+    if (state.capabilities?.supports?.goal_edit === false) {
+      $("map-coordinates").textContent = "城市单机终点固定为场景中的 MissionEnd";
+      return;
+    }
     const rect = $("map").getBoundingClientRect(); const [dataMinX, dataMaxX, dataMinY, dataMaxY] = state.map.bounds_xy_m; const centerX = (dataMinX + dataMaxX) / 2; const centerY = (dataMinY + dataMaxY) / 2; const aspect = rect.width / rect.height; const viewWidth = Math.max(dataMaxX - dataMinX, (dataMaxY - dataMinY) * aspect) / state.mapZoom; const viewHeight = viewWidth / aspect; const minX = centerX - viewWidth / 2; const maxY = centerY + viewHeight / 2; const x = minX + ((event.clientX - rect.left) / rect.width) * viewWidth; const y = maxY - ((event.clientY - rect.top) / rect.height) * viewHeight; if (x < dataMinX || x > dataMaxX || y < dataMinY || y > dataMaxY) { $("map-coordinates").textContent = "选点超出地图数据覆盖范围"; return; } const z = Number($("goal-z").value); state.selectedGoal = [x, y, Number.isFinite(z) ? z : Number(state.capabilities?.cruise_z_ned_m ?? -2)]; $("goal-x").value = x.toFixed(2); $("goal-y").value = y.toFixed(2); $("map-coordinates").textContent = `已选择领航机终点：${x.toFixed(2)}, ${y.toFixed(2)} NED`; resetFormRequests();
   });
   window.addEventListener("online", () => { if (state.savedMissionId) loadMission(state.savedMissionId); });
@@ -1042,9 +1073,9 @@
       state.savedVehicleNames = ['Drone1'];
       state.cameraNamesKey = '';
       $('camera-base').value = state.cameraBase;
-      if ($('operator-status')) $('operator-status').textContent = '城市只读展示；飞行请使用终端命令';
+      $('operator-token').placeholder = '读取 runs/city_operator/operator.token';
       const notice = document.createElement('p');
-      notice.textContent = '城市单机实时展示：飞行由终端启动，网页任务控制暂不可用。当前仅第一视角，1 FPS。';
+      notice.textContent = '城市单机：连接任务 API 后可预检、启动和停止避障任务，查看降落与控制权释放结果。令牌位于 runs/city_operator/operator.token；终点固定为 MissionEnd。第一视角 1 FPS。';
       notice.setAttribute('role', 'status');
       document.querySelector('main')?.prepend(notice);
       $('camera-fps').disabled = true;
