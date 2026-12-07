@@ -50,6 +50,7 @@
     cameraLastAttemptAt: -Infinity,
     cameraFrameAbort: null,
     cameraSelectionBusy: false,
+    cameraActivationAttemptAt: -Infinity,
     cameraLightboxOpen: false,
     capabilities: null,
     map: null,
@@ -516,6 +517,10 @@
 
   function renderRuntime(runtime) {
     if (!runtime || typeof runtime !== "object") return;
+    // A completed job's last snapshot must not overwrite a fresh live stream.
+    const liveAt = Number(state.telemetryFrame?.diagnostics?.received_at_unix_ms);
+    const liveAge = Date.now() - liveAt;
+    if (state.telemetryFrame?.status !== 'OFFLINE' && Number.isFinite(liveAt) && liveAge >= 0 && liveAge < 2000) return;
     const frame = { type: "telemetry", timestamp: runtime.timestamp_unix_ms, status: runtime.stale ? "PARTIAL_STATE" : "NORMAL", source: "operator-api/runtime", sequence_id: runtime.snapshot_id || "—", stream_id: runtime.stream_id || "runtime", drones: {}, coordination_state: "未知", snapshot: { collection_complete: runtime.collection_complete, collection_duration_s: null, max_receive_skew_s: null }, diagnostics: { received_at_unix_ms: runtime.timestamp_unix_ms, transport_latency_ms: null } };
     const coordination = runtime.coordination || {};
     const states = Object.values(coordination).map((item) => item?.state).filter(Boolean);
@@ -732,6 +737,13 @@
         .map((item) => Number(item.effective_fps_limit)).filter((value) => Number.isFinite(value) && value > 0);
       const budgetLabel = limits.length ? ` · 单路预算上限 ${Math.min(...limits).toFixed(1)} FPS` : "";
       $("camera-service-status").textContent = `${statusText}${fpsLabel}${budgetLabel}`;
+      const needsActivation = selected.some(({ vehicle, view }) => {
+        const item = cameras?.[vehicle]?.[view];
+        return item?.active === false && item?.status !== 'offline';
+      });
+      if (needsActivation && !state.cameraSelectionBusy && Date.now() - state.cameraActivationAttemptAt >= 5000) {
+        void activateCameraSelection();
+      }
     } catch (error) {
       state.cameraServiceOnline = false;
       document.querySelectorAll(".camera-time").forEach((node) => { node.textContent = `图像服务离线 · ${error.message}`; });
@@ -745,6 +757,7 @@
     const cameras = state.cameraSelection.cameras || [];
     if (!base || !cameras.length) return;
     state.cameraSelectionBusy = true;
+    state.cameraActivationAttemptAt = Date.now();
     try {
       const response = await fetch(`${base}/api/cameras/active`, {
         method: "POST",
