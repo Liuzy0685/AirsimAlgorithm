@@ -47,6 +47,7 @@
     cameraServiceOnline: false,
     cameraNamesKey: "",
     cameraRefreshBusy: false,
+    cameraLastAttemptAt: -Infinity,
     cameraFrameAbort: null,
     cameraSelectionBusy: false,
     cameraLightboxOpen: false,
@@ -643,11 +644,16 @@
 
   async function refreshCameraFrames() {
     if (state.cameraRefreshBusy || state.cameraLightboxOpen || document.hidden) return;
+    const now = performance.now();
+    const interval = 1000 / ([1, 5, 10, 20].includes(state.cameraFps) ? state.cameraFps : 1);
+    if (now - state.cameraLastAttemptAt < interval) return;
     const images = [...document.querySelectorAll("img[data-camera-frame]")];
     if (!images.length) return;
+    state.cameraLastAttemptAt = now;
     const controller = new AbortController();
     state.cameraFrameAbort = controller;
     state.cameraRefreshBusy = true;
+    const requestTimeout = setTimeout(() => controller.abort(), 4000);
     try {
       await Promise.all(images.map(async (image) => {
         try {
@@ -670,6 +676,7 @@
         }
       }));
     } finally {
+      clearTimeout(requestTimeout);
       if (state.cameraFrameAbort === controller) state.cameraFrameAbort = null;
       state.cameraRefreshBusy = false;
     }

@@ -56,3 +56,60 @@ def test_stationary_ground_can_publish_actual_scan(tmp_path):
     source.raw=NS(isApiControlEnabled=lambda **kw:False)
     source.lidar=NS(read=lambda:calls.append('read') or frame())
     source.collect();assert calls==['read'] and source.scan_mode=='ground_readonly'
+
+
+def test_camera_uses_separate_client_and_one_second_budget(monkeypatch):
+    import sys
+    from adapters.airsim_client import AirSimClientAdapter
+    import telemetry.scene_server as scene
+    calls=[];clock=[10.]
+    monkeypatch.setattr(scene.time,'monotonic',lambda:clock[0])
+    monkeypatch.setattr(AirSimClientAdapter,'_ensure_airsim_importable',lambda:None)
+    class Camera:
+        def __init__(self,**kwargs):
+            assert kwargs==dict(timeout_value=2)
+            self.client=NS(close=lambda:None)
+        def simGetImage(self,*args,**kwargs):calls.append(args);return b'png'
+    monkeypatch.setitem(sys.modules,'airsim',NS(MultirotorClient=Camera,ImageType=NS(Scene=0)))
+    source=SceneSource.__new__(SceneSource)
+    source.image=None;source.image_at=0.;source.camera_attempt_at=-float('inf');source.camera_raw=None;source.camera_error=None
+    source.raw=NS(simGetImage=lambda *a,**kw:(_ for _ in ()).throw(AssertionError('shared state client used')))
+    assert source.camera()==(b'png',10.)
+    clock[0]=10.5;source.camera();assert len(calls)==1
+    clock[0]=11.;source.camera();assert len(calls)==2
+    source.camera_raw.simGetImage=lambda *a,**kw:(_ for _ in ()).throw(TimeoutError('camera timeout'))
+    clock[0]=12.;source.camera()
+    assert source.camera_error=='camera timeout' and source.camera_raw is None
+
+
+def test_city_camera_http_active_contract_and_frame(monkeypatch,tmp_path):
+    import asyncio
+    from aiohttp.test_utils import TestClient,TestServer
+    import telemetry.scene_server as scene
+    class Source:
+        def __init__(self,*args):
+            self.mission=NS(value={'map_asset':'/Game/CityMaps/ModularLowPolyCity'})
+            self.image_at=0.;self.camera_error=None
+        def camera(self):
+            self.image_at=scene.time.monotonic()
+            return b'\x89PNG\r\n\x1a\n',self.image_at
+        def close_camera(self):pass
+    async def upstream(self):
+        self.ready=True
+        while not self.stop_event.is_set():await asyncio.sleep(.01)
+    monkeypatch.setattr(scene,'SceneSource',Source)
+    monkeypatch.setattr(scene.SceneGateway,'upstream_loop',upstream)
+    async def check():
+        app=scene.make_app(NS(spool=str(tmp_path),settings_json='',mission_profile='',blocks_project=''))
+        async with TestClient(TestServer(app)) as client:
+            await asyncio.sleep(.02)
+            response=await client.get('/api/cameras')
+            assert (await response.json())['Drone1']['first']['active'] is False
+            response=await client.post('/api/cameras/active',json=dict(cameras=[dict(vehicle='Drone1',view='first')],fps=1))
+            assert response.status==200
+            response=await client.get('/frame/Drone1/first')
+            assert response.status==200 and await response.read()==b'\x89PNG\r\n\x1a\n'
+            response=await client.get('/api/cameras')
+            first=(await response.json())['Drone1']['first']
+            assert first['active'] and first['status']=='online' and first['effective_fps_limit']==1
+    asyncio.run(check())
