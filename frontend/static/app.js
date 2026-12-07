@@ -570,7 +570,7 @@
   function renderCameras(names = []) {
     const list = $("camera-list"); const base = state.cameraBase.replace(/\/+$/, "");
     const vehicleNames = [...new Set(names.length ? names : (state.capabilities?.vehicle_names || state.savedVehicleNames || []))];
-    const available = vehicleNames.flatMap((vehicle) => ["first", "third"].map((view) => ({ vehicle, view })));
+    const available = vehicleNames.flatMap((vehicle) => (state.sceneReadOnly ? ["first"] : ["first", "third"]).map((view) => ({ vehicle, view })));
     const availableKeys = new Set(available.map(({ vehicle, view }) => `${vehicle}:${view}`));
     let selected = (Array.isArray(state.cameraSelection.cameras) ? state.cameraSelection.cameras : [])
       .filter((item) => item && availableKeys.has(`${item.vehicle}:${item.view}`))
@@ -1029,4 +1029,26 @@
   // camera metadata and error polling from competing with image requests.
   setInterval(refreshCameraFrames, 50);
   setInterval(refreshCameraStatus, 1000);
+  void (async () => {
+    try {
+      const response = await fetch('/scene/status', { cache: 'no-store' });
+      if (!response.ok) return;
+      const scene = await response.json();
+      if (scene.mode !== 'city_readonly') return;
+      state.sceneReadOnly = true;
+      state.cameraBase = window.location.origin;
+      state.cameraFps = 1;
+      state.cameraSelection = { cameras: [{ vehicle: 'Drone1', view: 'first' }] };
+      state.savedVehicleNames = ['Drone1'];
+      state.cameraNamesKey = '';
+      $('camera-base').value = state.cameraBase;
+      if ($('operator-status')) $('operator-status').textContent = '城市只读展示；飞行请使用终端命令';
+      const notice = document.createElement('p');
+      notice.textContent = '城市单机实时展示：飞行由终端启动，网页任务控制暂不可用。当前仅第一视角，1 FPS。';
+      notice.setAttribute('role', 'status');
+      document.querySelector('main')?.prepend(notice);
+      $('camera-fps').disabled = true;
+      renderCameras(['Drone1']);
+    } catch (_) { /* The standard multi-UAV dashboard has no city endpoint. */ }
+  })();
 })();

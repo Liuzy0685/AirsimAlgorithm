@@ -39,6 +39,7 @@ def main(argv=None):
     session._lock_fh=lock;session._owns_lock=True
     if args.stop_file:session.stop_file=Path(args.stop_file)
     result=dict(success=False,termination_reason='scene_preflight_not_completed')
+    scene_export=None
     try:
         with socket.create_connection(('127.0.0.1',41451),timeout=2):pass
         session.initialize()
@@ -65,6 +66,11 @@ def main(argv=None):
             if args.geometric_tracking:cli['trajectory_geometric_tracking']=True
             auto=AutomaticMode(session,perception_config_path=str(ROOT/'configs/perception.yaml'),
                 flight_config_path=args.flight_config,params=params,cli_overrides=cli)
+            from mapping.pointcloud_stream import optional_spool_writer
+            from mapping.scene_display import SceneScanExport
+            writer=optional_spool_writer('Drone1')
+            if writer is not None:
+                scene_export=SceneScanExport(writer);auto._scene_display=scene_export
             result=asdict(auto.run())
             result['geometric_tracking_enabled']=getattr(auto,'_geometric_tracking_enabled',False)
             result['geometric_tracking_frames']=getattr(auto,'_geometric_tracking_frames',0)
@@ -77,6 +83,7 @@ def main(argv=None):
         logging.exception('Scene mission rejected or failed')
     finally:
         session.cleanup()
+        if scene_export is not None:scene_export.close()
         prepare=getattr(session,'_scene_landing_prepare',None)
         if prepare is not None:result['landing_site']=prepare.result
         result['geometric_tracking_requested']=args.geometric_tracking

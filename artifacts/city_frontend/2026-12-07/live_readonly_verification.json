@@ -1,0 +1,51 @@
+{
+  "scene": {
+    "mode": "city_readonly",
+    "map_asset": "/Game/CityMaps/ModularLowPolyCity",
+    "vehicle_names": [
+      "Drone1"
+    ],
+    "ready": true,
+    "error": null,
+    "scan_mode": "ground_readonly",
+    "flight_enabled": false,
+    "camera_views": [
+      "first"
+    ],
+    "camera_fps": 1
+  },
+  "mapping": {
+    "type": "mapping.status",
+    "version": 1,
+    "mode": "live",
+    "state": "LIVE",
+    "session_id": "2c7886f634f34ceba7a86c7a0e332a0a",
+    "revision": 471,
+    "source_kind": "live",
+    "age_s": 0.799234099999012,
+    "capture_unix_ms": 1796652287357,
+    "point_count": 3645,
+    "error": "",
+    "recording_scans": 0,
+    "recording_error": "",
+    "processing": {
+      "map_process_ms": 14.424299999518553,
+      "prepare_total_ms": 16.68459999928018,
+      "spool_read_ms": 5.148200001713121,
+      "source_to_read_ms": 59.89404296875,
+      "export_queue_ms": 1,
+      "publish_to_read_ms": 52.89404296875
+    },
+    "spool_reads": 471,
+    "flight_authorized": false
+  },
+  "telemetry_status": "NORMAL",
+  "mapping_websocket_points": 3645,
+  "browser_render_verified": false,
+  "browser_blocker": "saved browser permission denied automatic open",
+  "final_readonly_state": {
+    "landed": 0,
+    "speed_mps": 0.0,
+    "api_enabled": false
+  }
+}

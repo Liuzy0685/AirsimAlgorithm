@@ -5242,6 +5242,9 @@ class AutomaticMode:
                 # Round 9: valid non-empty frame — bookkeep empty-hold exit so a
                 # transient empty burst is fully forgotten on recovery.
                 self._lidar_valid_nonempty_frames += 1
+                _scene_export = getattr(self, '_scene_display', None)
+                if _scene_export is not None:
+                    _scene_export.submit(lf)
                 self._lidar_last_nonempty_ts_ns = getattr(lf, "raw_timestamp_ns", None)
                 self._lidar_last_valid_point_count = getattr(lf, "point_count", 0)
                 self._lidar_prev_ts_ns = getattr(lf, "raw_timestamp_ns", None)

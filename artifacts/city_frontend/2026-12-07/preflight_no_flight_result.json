@@ -1,0 +1,17 @@
+{
+  "success": true,
+  "termination_reason": "scene_preflight_passed_no_flight",
+  "goal_xy": [
+    72.0999984741211,
+    -61.900001525878906
+  ],
+  "geofence_radius_m": 110.0,
+  "landing_site": {
+    "status": "not_started"
+  },
+  "geometric_tracking_requested": false,
+  "speed_envelope_requested": false,
+  "prefer_checked_motion_requested": false,
+  "flight_in_progress": false,
+  "final_phase": "INITIALIZED"
+}
