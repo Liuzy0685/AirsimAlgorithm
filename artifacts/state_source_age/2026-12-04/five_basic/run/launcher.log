@@ -1,0 +1,51 @@
+Launching Drone1: log=D:\30817\Adrone\AirsimAlgorithm-git\runs\source_age_five_basic_20261204_213638_live\runtime\Drone1.log
+Launching Drone2: log=D:\30817\Adrone\AirsimAlgorithm-git\runs\source_age_five_basic_20261204_213638_live\runtime\Drone2.log
+Launching Drone3: log=D:\30817\Adrone\AirsimAlgorithm-git\runs\source_age_five_basic_20261204_213638_live\runtime\Drone3.log
+Launching Drone4: log=D:\30817\Adrone\AirsimAlgorithm-git\runs\source_age_five_basic_20261204_213638_live\runtime\Drone4.log
+Launching Drone5: log=D:\30817\Adrone\AirsimAlgorithm-git\runs\source_age_five_basic_20261204_213638_live\runtime\Drone5.log
+Fleet mission completed; requesting coordinated landing.
+Detailed log file: D:\30817\Adrone\AirsimAlgorithm-git\runs\source_age_five_basic_20261204_213638_live\runtime\Drone1.log
+Connected!
+Client Ver:1 (Min Req: 1), Server Ver:1 (Min Req: 1)
+
+Connected!
+Client Ver:1 (Min Req: 1), Server Ver:1 (Min Req: 1)
+
+
+  Result: AutomaticFlightResult(success=True, termination_reason='mission_complete', frames_completed=3813, flight_duration_s=190.9048797999999, api_control_acquired=True, armed=True, takeoff_completed=True, airborne=True, landing_confirmed=False, disarmed=False, api_control_released=False, startup_floor_contact_baseline=False)
+Detailed log file: D:\30817\Adrone\AirsimAlgorithm-git\runs\source_age_five_basic_20261204_213638_live\runtime\Drone5.log
+Connected!
+Client Ver:1 (Min Req: 1), Server Ver:1 (Min Req: 1)
+
+Connected!
+Client Ver:1 (Min Req: 1), Server Ver:1 (Min Req: 1)
+
+
+  Result: AutomaticFlightResult(success=False, termination_reason='coordinated_stop', frames_completed=3750, flight_duration_s=187.74329089999992, api_control_acquired=True, armed=True, takeoff_completed=True, airborne=True, landing_confirmed=False, disarmed=False, api_control_released=False, startup_floor_contact_baseline=False)
+Detailed log file: D:\30817\Adrone\AirsimAlgorithm-git\runs\source_age_five_basic_20261204_213638_live\runtime\Drone2.log
+Connected!
+Client Ver:1 (Min Req: 1), Server Ver:1 (Min Req: 1)
+
+Connected!
+Client Ver:1 (Min Req: 1), Server Ver:1 (Min Req: 1)
+
+
+  Result: AutomaticFlightResult(success=False, termination_reason='coordinated_stop', frames_completed=3827, flight_duration_s=191.5994850000002, api_control_acquired=True, armed=True, takeoff_completed=True, airborne=True, landing_confirmed=False, disarmed=False, api_control_released=False, startup_floor_contact_baseline=False)
+Detailed log file: D:\30817\Adrone\AirsimAlgorithm-git\runs\source_age_five_basic_20261204_213638_live\runtime\Drone3.log
+Connected!
+Client Ver:1 (Min Req: 1), Server Ver:1 (Min Req: 1)
+
+Connected!
+Client Ver:1 (Min Req: 1), Server Ver:1 (Min Req: 1)
+
+
+  Result: AutomaticFlightResult(success=False, termination_reason='coordinated_stop', frames_completed=3827, flight_duration_s=191.59404940000013, api_control_acquired=True, armed=True, takeoff_completed=True, airborne=True, landing_confirmed=False, disarmed=False, api_control_released=False, startup_floor_contact_baseline=False)
+Detailed log file: D:\30817\Adrone\AirsimAlgorithm-git\runs\source_age_five_basic_20261204_213638_live\runtime\Drone4.log
+Connected!
+Client Ver:1 (Min Req: 1), Server Ver:1 (Min Req: 1)
+
+Connected!
+Client Ver:1 (Min Req: 1), Server Ver:1 (Min Req: 1)
+
+
+  Result: AutomaticFlightResult(success=False, termination_reason='coordinated_stop', frames_completed=3741, flight_duration_s=187.63812880000023, api_control_acquired=True, armed=True, takeoff_completed=True, airborne=True, landing_confirmed=False, disarmed=False, api_control_released=False, startup_floor_contact_baseline=False)

@@ -1,0 +1,12 @@
+{
+  "vehicle": "Drone1",
+  "mode": "live",
+  "detection_source": "ground_preview",
+  "point_count": 3690,
+  "highlight_points": 594,
+  "horizontal_fans": 8,
+  "frame": "world_ned",
+  "original_capture_unix_ms": 1796711588820,
+  "expired_after_ms": 2001,
+  "flight_authorized": false
+}

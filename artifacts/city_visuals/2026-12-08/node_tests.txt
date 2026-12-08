@@ -1,0 +1,16 @@
+✔ controller expiry uses original scan age; replay cannot become live (0.8965ms)
+✔ sensor orientation rotates fan with aircraft and preserves NED height (0.9018ms)
+✔ missing returns and stale sectors never show a live obstacle/safe region (0.2957ms)
+✔ oversized points, false authorization and extended age rejected (0.1933ms)
+✔ back sector wraps correctly instead of drawing a 315 degree fan (0.162ms)
+✔ NED transform preserves handedness and turns down into negative height (1.0434ms)
+✔ unaligned JSON header binary points parse little endian (0.8632ms)
+✔ wrong frame, synthetic live, huge count, infinity and truncated packet rejected (0.4301ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.1151

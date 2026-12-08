@@ -82,6 +82,14 @@ class SwarmStatePublisher:
         """
         try:
             snapshot = self._provider.get_snapshot()
+            envelope = build_swarm_snapshot_envelope(
+                snapshot,
+                configured_names=self.configured_names,
+                producer_id=self._producer_id,
+                stream_id=self._stream_id,
+                wall_clock=self._wall_clock,
+                mono_clock=self._mono_clock,
+            )
         except Exception as exc:  # noqa: BLE001 - fail-closed on any refusal
             self._latest_envelope = None
             self._latest_snapshot = None
@@ -89,14 +97,6 @@ class SwarmStatePublisher:
             self._last_error = f"{type(exc).__name__}: {exc}"
             return None
 
-        envelope = build_swarm_snapshot_envelope(
-            snapshot,
-            configured_names=self.configured_names,
-            producer_id=self._producer_id,
-            stream_id=self._stream_id,
-            wall_clock=self._wall_clock,
-            mono_clock=self._mono_clock,
-        )
         self._latest_envelope = envelope
         self._latest_snapshot = snapshot
         self._authoritative = True

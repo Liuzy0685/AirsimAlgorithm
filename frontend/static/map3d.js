@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { decodeSnapshot, nedToView, MAX_POINTS } from './map3d_protocol.mjs';
+import { detectionState, sectorFan, sectorColor } from './map3d_detection.mjs';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('mapping-stage');
@@ -40,6 +41,8 @@ function start() {
   scanner.visible = false; scene.add(scanner);
   const scanLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#4de0d2' })); scene.add(scanLine);
   const overlays = new THREE.Group(); scene.add(overlays);
+  const detectionGroup = new THREE.Group(); scene.add(detectionGroup);
+  let detectionKey = '', detectionSummary = '';
   const staticGroup = new THREE.Group(); overlays.add(staticGroup);
   const aircraftGroup = new THREE.Group(); overlays.add(aircraftGroup);
   const taskGroup = new THREE.Group(); overlays.add(taskGroup);
@@ -78,7 +81,7 @@ function start() {
     for (let i = 0; i < points.length; i += 3) {
       positions[i] = points[i]; positions[i + 1] = -points[i + 2]; positions[i + 2] = points[i + 1];
       const height = Math.min(1, Math.max(0, -points[i + 2] / 8));
-      colors[i] = .24 + height * .45; colors[i + 1] = .72 + height * .12; colors[i + 2] = .65 + height * .35;
+      colors[i] = .46 + height * .18; colors[i + 1] = .51 + height * .18; colors[i + 2] = .59 + height * .18;
     }
     geometry.attributes.position.needsUpdate = true; geometry.attributes.color.needsUpdate = true;
     geometry.setDrawRange(0, header.point_count);
@@ -99,6 +102,39 @@ function start() {
       if (Number.isFinite(header.map_ready_unix_ms)) data.latency.server_ready_to_receive_ms=Math.max(0,data.observed.receivedUnix-header.map_ready_unix_ms);
       data.needsFirstRender=true;
     }
+  }
+
+  function drawDetection() {
+    detectionGroup.visible = $('mapping-detection').checked;
+    if (!detectionGroup.visible) { $('mapping-detection-status').textContent = '检测图层已隐藏。'; return; }
+    const header=latest?.header, state=detectionState(header), d=header?.detection;
+    const key=`${session}|${revision}|${state}`;
+    if (key === detectionKey) { $('mapping-detection-status').textContent=detectionSummary; return; }
+    detectionKey=key;disposeGroup(detectionGroup);
+    if (!d) { detectionSummary='检测扇区：当前数据源尚未提供算法检测结果。'; $('mapping-detection-status').textContent=detectionSummary; return; }
+    const fresh=state==='live'||state==='preview';
+    const horizontal=d.sectors.filter((s) => s.elevation_min_rad < 0 && s.elevation_max_rad > 0 && Math.abs(s.azimuth_max_rad-s.azimuth_min_rad) < 2*Math.PI-.01);
+    const measured=[];
+    const directionNames={front:'前方',back:'后方',left:'左侧',right:'右侧',frontLeft:'左前',frontRight:'右前',backLeft:'左后',backRight:'右后'};
+    for(const sector of horizontal){
+      const shape=sectorFan(header,sector), color=sectorColor(d,sector,state);
+      const outline=new THREE.Line(new THREE.BufferGeometry().setFromPoints(shape.outline.map((p)=>new THREE.Vector3(...nedToView(p)))),new THREE.LineBasicMaterial({color,transparent:true,opacity:fresh ? .8 : .3}));
+      detectionGroup.add(outline);
+      if(fresh && sector.has_return){
+        const flat=[];for(let i=0;i<shape.triangles.length;i+=3)flat.push(...nedToView(shape.triangles.slice(i,i+3)));
+        const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(flat,3));
+        detectionGroup.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.09,side:THREE.DoubleSide,depthWrite:false})));
+        measured.push(`${directionNames[sector.name] || sector.name} ${sector.distance_m.toFixed(1)}m`);
+      }
+    }
+    if(d.current_points_ned_m.length){
+      const flat=[];for(let i=0;i<d.current_points_ned_m.length;i+=3)flat.push(...nedToView(d.current_points_ned_m.slice(i,i+3)));
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(flat,3));
+      detectionGroup.add(new THREE.Points(geo,new THREE.PointsMaterial({size:.14,color:fresh?'#48ecf1':'#8493a7',transparent:true,opacity:fresh?1:.3})));
+    }
+    const stateLabel={live:'飞行算法实测',preview:'地面只读预览 · 非飞行许可',expired:'检测数据已过期 · 不显示有效检测',replay:'历史检测回放 · 非实时'}[state];
+    detectionSummary=`${stateLabel}；${fresh?measured.join(' · '):'保留灰色历史位置，不随当前无人机移动'}。无回波仍为未知。`;
+    $('mapping-detection-status').textContent=detectionSummary;
   }
 
   function addMarker(group, point, color, size=.3) {
@@ -223,7 +259,7 @@ function start() {
     if (document.hidden || !inView) return;
     const now = performance.now();
     if (connected && now-lastMessage > 3500) { $('mapping-status').textContent = '地图心跳已过期'; }
-    if (now-lastOverlay > 500) { drawOverlays(); lastOverlay = now; }
+    if (now-lastOverlay > 200) { drawOverlays(); drawDetection(); lastOverlay = now; }
     controls.update(); renderer.render(scene, camera); frameCount++; reportFrames++;
     if (latest?.needsFirstRender) {
       latest.latency.receive_to_first_render_ms=performance.now()-latest.observed.received;

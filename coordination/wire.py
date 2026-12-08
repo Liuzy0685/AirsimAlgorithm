@@ -216,6 +216,16 @@ def serialize_swarm_snapshot_payload(
 
     mono_now = mono_clock()
     wall_now = wall_clock()
+    # Carry a relative age, never a sender monotonic epoch or wall-clock age.
+    # Collection start is a conservative lower bound for every state request.
+    timing = (mono_now, snapshot.timestamp, snapshot.collection_duration)
+    if any(type(v) not in (int, float) or not math.isfinite(v) for v in timing):
+        raise WireError("invalid source snapshot timing")
+    if snapshot.collection_duration < 0 or mono_now < snapshot.timestamp:
+        raise WireError("invalid source snapshot timing")
+    freshness_age = mono_now - snapshot.timestamp + snapshot.collection_duration
+    if not math.isfinite(freshness_age):
+        raise WireError("invalid source snapshot timing")
     vehicles: dict[str, dict] = {}
     for name in names:
         state = snapshot.states.get(name)
@@ -242,6 +252,7 @@ def serialize_swarm_snapshot_payload(
         "snapshot_id": int(snapshot.sequence_id),
         "collection_complete": bool(snapshot.collection_complete),
         "collection_duration_s": float(snapshot.collection_duration),
+        "freshness_age_s": float(freshness_age),
         "max_receive_skew_s": float(snapshot.max_time_skew),
         "max_sim_skew_s": float(snapshot.max_sim_timestamp_skew),
         "vehicles": vehicles,
@@ -385,7 +396,11 @@ def build_command_ack(
 
 
 def parse_swarm_snapshot(envelope, *, received_at):
-    """Decode World NED and rebase freshness to the subscriber's own clock."""
+    """Rebase known source age to the subscriber clock without renewing it.
+
+    Relative age includes collection and publisher residence, but cannot measure
+    network transit on an unsolicited stream with unsynchronized clocks.
+    """
     from coordination.state_provider import SwarmStateSnapshot, _world_attitude
     from coordination.coordinate_transform import IDENTITY_ROTATION
     if envelope.message_type != TYPE_SWARM_SNAPSHOT:
@@ -394,6 +409,18 @@ def parse_swarm_snapshot(envelope, *, received_at):
     try:
         if type(p["collection_complete"]) is not bool:
             raise ValueError("invalid snapshot identity/completeness")
+        durations = [p[k] for k in ("collection_duration_s", "max_receive_skew_s", "max_sim_skew_s")]
+        if any(type(v) not in (int, float) or not math.isfinite(v) or v < 0 for v in durations):
+            raise ValueError("invalid snapshot timing")
+        age = p.get("freshness_age_s", durations[0])
+        if (type(age) not in (int, float) or not math.isfinite(age)
+                or age < durations[0]):
+            raise ValueError("invalid snapshot freshness age")
+        if type(received_at) not in (int, float) or not math.isfinite(received_at):
+            raise ValueError("invalid snapshot receive time")
+        freshness_at = received_at - age
+        if not math.isfinite(freshness_at):
+            raise ValueError("invalid snapshot freshness anchor")
         vehicles = p["vehicles"]
         if not isinstance(vehicles, dict) or not 1 <= len(vehicles) <= 5:
             raise ValueError("invalid vehicles")
@@ -427,18 +454,15 @@ def parse_swarm_snapshot(envelope, *, received_at):
             _, roll, pitch, yaw = _world_attitude(IDENTITY_ROTATION, q)
             states[name] = VehicleState(**vectors,
                 timestamp=_require_int(raw["timestamp"], "timestamp", minimum=1),
-                received_monotonic_seconds=received_at, ready=ready, readiness_available=readiness,
+                received_monotonic_seconds=freshness_at, ready=ready, readiness_available=readiness,
                 can_arm=bool(raw.get("can_arm", False)), landed_state=raw.get("landed_state"),
                 roll_rad=roll, pitch_rad=pitch, yaw_rad=yaw)
-        durations = [p[k] for k in ("collection_duration_s", "max_receive_skew_s", "max_sim_skew_s")]
-        if any(type(v) not in (int, float) or not math.isfinite(v) or v < 0 for v in durations):
-            raise ValueError("invalid snapshot timing")
         if p["collection_complete"] and errors:
             raise ValueError("complete snapshot contains invalid vehicles")
-        return SwarmStateSnapshot(sequence_id=_require_int(p["snapshot_id"], "snapshot_id"), timestamp=received_at,
+        return SwarmStateSnapshot(sequence_id=_require_int(p["snapshot_id"], "snapshot_id"), timestamp=freshness_at,
             states=states, errors=errors, collection_complete=p["collection_complete"],
             collection_duration=durations[0], max_time_skew=durations[1],
-            max_sim_timestamp_skew=durations[2], acquired_at={n: received_at for n in states})
+            max_sim_timestamp_skew=durations[2], acquired_at={n: freshness_at for n in states})
     except (KeyError, TypeError, ValueError) as exc:
         raise WireError(f"invalid snapshot: {exc}") from exc
 

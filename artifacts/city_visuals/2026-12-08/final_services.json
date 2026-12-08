@@ -1,0 +1,69 @@
+{
+  "detection_module_http": 200,
+  "scene": {
+    "mode": "city_readonly",
+    "map_asset": "/Game/CityMaps/ModularLowPolyCity",
+    "vehicle_names": [
+      "Drone1"
+    ],
+    "ready": true,
+    "error": null,
+    "state_age_s": 0.16783129999998891,
+    "scan_mode": "ground_readonly",
+    "flight_enabled": false,
+    "camera_views": [
+      "first",
+      "third"
+    ],
+    "camera_fps": 1,
+    "camera_max_total_fps": 2
+  },
+  "mapping": {
+    "type": "mapping.status",
+    "version": 1,
+    "mode": "live",
+    "state": "LIVE",
+    "session_id": "4a96374ee6354b8c90596c0eff887d05",
+    "revision": 54,
+    "source_kind": "live",
+    "age_s": 0.5438377000000401,
+    "capture_unix_ms": 1796712100324,
+    "point_count": 3654,
+    "error": "",
+    "recording_scans": 0,
+    "recording_error": "",
+    "processing": {
+      "map_process_ms": 12.216700000180936,
+      "prepare_total_ms": 13.992400000006455,
+      "spool_read_ms": 5.087400000093112,
+      "source_to_read_ms": 46.66064453125,
+      "export_queue_ms": 1,
+      "publish_to_read_ms": 41.66064453125
+    },
+    "spool_reads": 55,
+    "flight_authorized": false
+  },
+  "cameras": {
+    "Drone1": {
+      "first": {
+        "active": true,
+        "status": "online",
+        "error": null,
+        "effective_fps_limit": 1,
+        "captured_at_unix_ms": 1796712100368
+      },
+      "third": {
+        "active": true,
+        "status": "online",
+        "error": null,
+        "effective_fps_limit": 1,
+        "captured_at_unix_ms": 1796712100912
+      }
+    },
+    "_meta": {
+      "fps": 1,
+      "max_total_fps": 2
+    }
+  },
+  "flight_requested": false
+}

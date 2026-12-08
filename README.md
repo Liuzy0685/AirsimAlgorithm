@@ -269,3 +269,16 @@ MIT（与 AirSim PythonClient 保持一致）。
 统一双机/五机与 maze/FlyingExampleMap 启动方案、Ground 地面预检及失败任务恢复降落，
 见 [联调与恢复说明](docs/前端联调与恢复_2026-11-22.md)。`recovery/check` 仍只读，
 显式恢复降落由 A 的独立受控进程执行；浏览器不直接调用 AirSim 飞控。
+
+## 2026-12-07 城市单机任务接入
+
+ModularLowPolyCity 的地图、真实预检、启动避障、协同停止和清理回执已接入操作台任务 API。
+运行 `scripts/run_city_frontend.ps1` 后，使用本机 `runs/city_operator/operator.token` 连接网页；
+启动服务不会起飞，终点固定为场景 `MissionEnd`。接口、停止与验收范围见
+[城市单机任务 API](docs/城市单机任务API_2026-12-07.md)。
+
+城市单机另支持机载第一视角、外部跟随第三视角，以及由真实感知扇区驱动的三维点云检测显示。
+共享配置重启和验证边界见 [城市双视角与检测扇区](docs/城市双视角与检测扇区_2026-12-08.md)。
+
+UE 内部也支持真实三维回波、距离分色、检测扇区和分层路线显示，见
+[UE 扫描与路线显示优化](docs/UE扫描与路线显示优化_2026-12-08.md)。

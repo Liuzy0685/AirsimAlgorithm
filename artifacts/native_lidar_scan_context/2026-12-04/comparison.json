@@ -1,0 +1,34 @@
+{
+  "scope": "scan_context_ABBA_ground_only_not_flight_acceptance",
+  "trials": {
+    "baseline_A1": {
+      "median_sim_to_wall_ratio": 0.4254246790279849,
+      "max_scan_change_gap_s": 0.3380664999999681,
+      "gaps_over_half_second": 0,
+      "loaded_dll_sha256": "5C0841A0BAFC4D2FFABCC3487C89A9A233E0A75E062C53C2D930377FCF0692D5"
+    },
+    "context_B1": {
+      "median_sim_to_wall_ratio": 0.39145192109021426,
+      "max_scan_change_gap_s": 0.3340939000004255,
+      "gaps_over_half_second": 0,
+      "loaded_dll_sha256": "9F7BBEF87F247E13B978D1746B9AF179E5623E551F1D9B8700349A632113854A"
+    },
+    "context_B2": {
+      "median_sim_to_wall_ratio": 0.4090745631144886,
+      "max_scan_change_gap_s": 0.33540149999998903,
+      "gaps_over_half_second": 0,
+      "loaded_dll_sha256": "9F7BBEF87F247E13B978D1746B9AF179E5623E551F1D9B8700349A632113854A"
+    },
+    "baseline_A2": {
+      "median_sim_to_wall_ratio": 0.41311772065085195,
+      "max_scan_change_gap_s": 0.33592529999987164,
+      "gaps_over_half_second": 0,
+      "loaded_dll_sha256": "5C0841A0BAFC4D2FFABCC3487C89A9A233E0A75E062C53C2D930377FCF0692D5"
+    }
+  },
+  "relative_sim_progress_change": -0.04533571050038032,
+  "math_exact_comparisons": 320000,
+  "python_patch_protection_tests_passed": 18,
+  "default_plugin_changed": false,
+  "flight_accepted": false
+}

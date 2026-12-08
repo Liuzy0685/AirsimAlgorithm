@@ -1,0 +1,10 @@
+{
+  "landed_state": 0,
+  "api_control_enabled": false,
+  "velocity_ned_mps": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "flight_requested": false
+}

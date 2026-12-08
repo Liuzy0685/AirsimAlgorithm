@@ -94,7 +94,8 @@ class MappingHub:
             voxel_m=self.map.voxel_m, radius_m=self.map.radius_m,
             map_ready_unix_ms=int(time.time()*1000),
             timing=dict(map_process_ms=map_ms,**scan.get('_display_read_timing',{})),
-            coverage='partial_observed_surface_not_occupancy', flight_authorized=False), self.map.points())
+            coverage='partial_observed_surface_not_occupancy', flight_authorized=False,
+            **({'detection':scan['detection']} if 'detection' in scan else {})), self.map.points())
         self.processing=dict(map_process_ms=map_ms,
             prepare_total_ms=(time.perf_counter()-processing_started)*1000,
             **scan.get('_display_read_timing',{}))

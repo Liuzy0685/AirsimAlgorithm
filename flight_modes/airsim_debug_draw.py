@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import logging
 import queue
+import math
+import time
 import threading
 from typing import Any, List, Optional, Sequence, Tuple
 
@@ -36,6 +38,30 @@ def _v3(x: float, y: float, z: float):
     return airsim.Vector3r(float(x), float(y), float(z))
 
 
+def make_debug_scan(frame,filtered_points,directional,*,warning=2.5,emergency=.8,draw_sectors=True,draw_points=True):
+    """Bounded immutable observer copy. No RPC, filtering or age renewal."""
+    import numpy as np
+    try:
+        if not frame.frame_valid or not directional.frame_valid or frame.raw_timestamp_ns!=directional.raw_timestamp_ns:return None
+        pose=frame.sensor_pose
+        origin=tuple(float(pose['position'][k]) for k in ('x','y','z'))
+        orientation=tuple(float(pose['orientation'][k]) for k in ('x','y','z','w'))
+        started=frame.request_started_monotonic_seconds
+        if not all(math.isfinite(x) for x in (*origin,*orientation,started,warning,emergency)):return None
+        if abs(sum(x*x for x in orientation)-1)>.01 or not 0<emergency<=warning:return None
+        if not 0<=time.monotonic()-started<.6:return None
+        points=np.asarray(filtered_points)
+        if points.ndim!=2 or points.shape[1]!=3:return None
+        stride=max(1,math.ceil(len(points)/200))
+        copied=np.asarray(points[::stride],dtype=np.float32).copy() if draw_points else np.empty((0,3))
+        if not np.isfinite(copied).all():return None
+        copied.flags.writeable=False
+        return dict(points=copied,origin=origin,orientation=orientation,expires_at=started+.6,
+            warning=float(warning),emergency=float(emergency),draw_sectors=bool(draw_sectors),
+            sectors=tuple(directional.sectors.values())[:32])
+    except Exception:return None
+
+
 class AirSimDebugDrawer:
     """Thin, guarded wrapper over the AirSim ``simPlot*`` / ``simPrintLogMessage`` RPCs."""
 
@@ -51,6 +77,8 @@ class AirSimDebugDrawer:
         duration_s: float = 0.3,
         async_mode: bool = True,
         queue_size: int = 1,
+        display_mode: str = 'legacy',
+        max_draw_rpcs: int = 8,
     ) -> None:
         self._adapter = adapter
         self.enabled = bool(enabled)
@@ -60,6 +88,12 @@ class AirSimDebugDrawer:
         self.goal_marker_size_m = max(0.5, float(goal_marker_size_m))
         self.goal_marker_height_m = max(0.0, float(goal_marker_height_m))
         self.duration_s = duration_s
+        if display_mode not in ('legacy','clean','diagnostic'):raise ValueError('invalid debug display mode')
+        self.display_mode=display_mode
+        self.max_draw_rpcs=max(1,min(12,int(max_draw_rpcs)))
+        self._frame_rpc_count=None
+        self._history=[]
+        self._scan_history=[]
         self._async_mode = bool(async_mode)
         self._draw_adapter = None
         self._draw_queue: Optional[queue.Queue] = None
@@ -99,8 +133,15 @@ class AirSimDebugDrawer:
     ) -> None:
         if not self.enabled:
             return
+        if self._frame_rpc_count is not None:
+            if self._frame_rpc_count>=self.max_draw_rpcs:return
+            self._frame_rpc_count+=1
         try:
-            fn(*args)
+            name = rpc_name or getattr(fn, '__name__', 'unknown_rpc')
+            raw_call=getattr(getattr(self._client(),'client',None),'call',None)
+            if name in self._legacy_rpcs and legacy_args is not None and callable(raw_call):
+                raw_call(name,*legacy_args)
+            else:fn(*args)
         except Exception as exc:  # noqa: BLE001 — drawing must never crash flight
             name = rpc_name or getattr(fn, "__name__", "unknown_rpc")
             # Older AirSim builds expose simPlot* without the final
@@ -108,6 +149,9 @@ class AirSimDebugDrawer:
             # mismatch; other errors should not be sent twice.
             if legacy_args is not None and "argument count" in str(exc).lower():
                 try:
+                    if self._frame_rpc_count is not None:
+                        if self._frame_rpc_count>=self.max_draw_rpcs:return
+                        self._frame_rpc_count+=1
                     raw_client = self._client()
                     rpc_client = getattr(raw_client, "client", None)
                     raw_call = getattr(rpc_client, "call", None)
@@ -137,26 +181,30 @@ class AirSimDebugDrawer:
                 )
             logger.debug("airsim_debug_draw skipped: %s", exc, exc_info=True)
 
-    def _line(self, pts: Sequence[Tuple[float, float, float]], rgba, persistent: bool) -> None:
+    def _line(self, pts: Sequence[Tuple[float, float, float]], rgba, persistent: bool, *, duration_s=None, thickness=None) -> None:
         if len(pts) < 2:
             return
         vectors = [_v3(p[0], p[1], p[2]) for p in pts]
+        duration=self.duration_s if duration_s is None else duration_s
+        width=self.line_thickness if thickness is None else thickness
         self._safe(
             self._client().simPlotLineList,
-            vectors, rgba, self.line_thickness, self.duration_s, persistent,
+            vectors, rgba, width, duration, persistent,
             rpc_name="simPlotLineList",
-            legacy_args=(vectors, rgba, self.line_thickness, self.duration_s),
+            legacy_args=(vectors, rgba, width, duration),
         )
 
-    def _points(self, pts: Sequence[Tuple[float, float, float]], rgba, persistent: bool) -> None:
+    def _points(self, pts: Sequence[Tuple[float, float, float]], rgba, persistent: bool, *, duration_s=None, size=None) -> None:
         if not pts:
             return
         vectors = [_v3(p[0], p[1], p[2]) for p in pts]
+        duration=self.duration_s if duration_s is None else duration_s
+        point_size=self.point_size if size is None else size
         self._safe(
             self._client().simPlotPoints,
-            vectors, rgba, self.point_size, self.duration_s, persistent,
+            vectors, rgba, point_size, duration, persistent,
             rpc_name="simPlotPoints",
-            legacy_args=(vectors, rgba, self.point_size, self.duration_s),
+            legacy_args=(vectors, rgba, point_size, duration),
         )
 
     # ── primitives ──
@@ -242,6 +290,8 @@ class AirSimDebugDrawer:
         z: float = 0.0,
         goal_z: Optional[float] = None,
         hud_message: Optional[str] = None,
+        scan=None,
+        actual_position=None,
     ) -> bool:
         """Queue a diagnostic frame without waiting for an AirSim RPC.
 
@@ -261,6 +311,9 @@ class AirSimDebugDrawer:
             "z": float(z),
             "goal_z": float(z if goal_z is None else goal_z),
             "hud_message": hud_message,
+            "scan": scan,
+            "actual_position": actual_position,
+            "submitted_at": time.monotonic(),
         }
         if not self._async_mode or self._draw_queue is None:
             self._draw_frame(frame)
@@ -283,6 +336,12 @@ class AirSimDebugDrawer:
         return True
 
     def _draw_frame(self, frame: dict) -> None:
+        if self.display_mode!='legacy':
+            self._frame_rpc_count=0
+            try:self._draw_clean_frame(frame)
+            except Exception as exc:logger.debug('Optional UE display skipped: %s',exc)
+            finally:self._frame_rpc_count=None
+            return
         z = frame["z"]
         goal_z = frame.get("goal_z", z)
         self.draw_global_path(frame["global_path"], z)
@@ -297,6 +356,74 @@ class AirSimDebugDrawer:
             self.draw_goal_line(start_xy, goal_xy, goal_z)
         if frame["hud_message"]:
             self.hud_status(frame["hud_message"])
+
+    def _draw_clean_frame(self,frame):
+        # Never replay a delayed diagnostic frame as if it were current motion.
+        if time.monotonic()-frame['submitted_at']>1.:return
+        z=frame['z']
+        if frame['selected_trajectory']:
+            points=[(float(x),float(y),z) for x,y in frame['selected_trajectory']]
+            self._line([p for a,b in zip(points,points[1:]) for p in (a,b)], [.1,.9,1.,1.],False,thickness=3.)
+        scan=frame.get('scan')
+        if scan is not None:self._draw_scan(scan)
+        position=frame.get('actual_position')
+        if position is not None and all(math.isfinite(x) for x in position):
+            if not self._history or math.dist(position,self._history[-1])>.15:
+                self._history.append(tuple(position));self._history=self._history[-96:]
+            pairs=[p for a,b in zip(self._history,self._history[1:]) for p in (a,b)]
+            self._line(pairs,[.9,.94,1.,.7],False,thickness=1.5)
+        if frame['global_path']:
+            points=[(float(p[0]),float(p[1]),z) for p in frame['global_path']]
+            self._line([p for a,b in zip(points,points[1:]) for p in (a,b)], [.25,.45,.8,.55],False,thickness=1.)
+        if frame['mission_goal'] is not None:
+            x,y=frame['mission_goal'];self._points([(x,y,frame['goal_z'])],[1.,.8,.2,1.],False,size=8.)
+        if self.display_mode=='diagnostic':
+            if frame['goal_line'] is not None:
+                a,b=frame['goal_line'];self._line([(a[0],a[1],z),(b[0],b[1],z)],[.65,.55,.2,.4],False,thickness=1.)
+            if frame['hud_message']:self.hud_status(frame['hud_message'])
+        # Historical surfaces are lowest priority and use only spare RPC budget.
+        if self._frame_rpc_count<self.max_draw_rpcs:
+            recent=[(stamp,points) for stamp,points in self._scan_history[:-1] if time.monotonic()-stamp<2.]
+            if recent:
+                import numpy as np
+                points=np.concatenate([points for _,points in recent])[-400:]
+                ttl=min(self.duration_s,min(stamp+2.-time.monotonic() for stamp,_ in recent))
+                if ttl>.02:self._points(points.tolist(),[.45,.5,.6,.3],False,duration_s=ttl)
+
+    def _draw_scan(self,scan):
+        from transforms.lidar_to_local_ned import sensor_to_local_ned
+        import numpy as np
+        def lifetime():return min(self.duration_s,scan['expires_at']-time.monotonic())
+        if lifetime()<=.02:return
+        world=sensor_to_local_ned(scan['points'],scan['origin'],scan['orientation'])
+        observed=scan['expires_at']-.6
+        self._scan_history=[(stamp,points) for stamp,points in self._scan_history if 0<=time.monotonic()-stamp<2.]
+        if not self._scan_history or observed!=self._scan_history[-1][0]:
+            self._scan_history.append((observed,world.copy()))
+            self._scan_history=self._scan_history[-4:]
+        distances=np.linalg.norm(scan['points'],axis=1)
+        masks=[distances<=scan['emergency'],(distances>scan['emergency'])&(distances<=scan['warning']),distances>scan['warning']]
+        palette=[[1.,.2,.25,1.],[1.,.65,.2,1.],[.2,.85,.95,.8]]
+        for mask,color in zip(masks,palette):
+            ttl=lifetime()
+            if ttl<=.02:return
+            self._points(world[mask].tolist(),color,False,duration_s=ttl)
+        if not scan['draw_sectors']:return
+        segments=[]
+        for s in scan['sectors']:
+            if not (s.has_return and s.elevation_min_rad<0<s.elevation_max_rad):continue
+            if not math.isfinite(s.distance_m) or not 0<s.distance_m<=s.max_range_m:continue
+            width=s.azimuth_max_rad-s.azimuth_min_rad
+            if width<=0:width+=2*math.pi
+            if width>math.pi:continue
+            angles=np.linspace(s.azimuth_min_rad,s.azimuth_min_rad+width,9)
+            rim=np.column_stack((s.distance_m*np.cos(angles),s.distance_m*np.sin(angles),np.zeros(9)))
+            rim=sensor_to_local_ned(rim,scan['origin'],scan['orientation']).tolist()
+            segments.extend([scan['origin'],rim[0]])
+            for a,b in zip(rim,rim[1:]):segments.extend([a,b])
+            segments.extend([rim[-1],scan['origin']])
+        ttl=lifetime()
+        if ttl>.02:self._line(segments,[.15,.7,.8,.5],False,duration_s=ttl,thickness=1.)
 
     def _draw_worker(self) -> None:
         clone = None

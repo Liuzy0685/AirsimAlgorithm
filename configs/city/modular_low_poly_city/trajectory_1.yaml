@@ -212,22 +212,27 @@ lidar_health:
   max_consecutive_empty_frames: 5
 trajectory_debug:
   enabled: true
+  display_mode: clean          # clean / diagnostic; visual-only, no control changes
+  max_draw_rpcs: 8             # bounded RPC budget per 0.5s display update
   async: true
   queue_size: 1
-  line_thickness: 5.0
-  point_size: 20.0
+  line_thickness: 2.0
+  point_size: 5.0
   goal_marker_size_m: 2.0
   goal_marker_height_m: 0.0
   goal_z_offset_m: 0.0
-  duration_s: 0.45
+  duration_s: 0.5
   update_period_s: 0.5
   max_obstacle_points: 200
   draw_global_path: true
   draw_selected_trajectory: true
-  draw_obstacles: true
+  draw_obstacles: false        # old flattened occupancy dots; use real XYZ below
+  draw_current_scan: true
+  draw_detection_sectors: true
+  draw_actual_path: true
   draw_mission_goal: true
-  draw_goal_line: true
-  hud_status: true
+  draw_goal_line: false        # direct goal line may pass through buildings
+  hud_status: false            # console/trace retain diagnostics
   trace_csv: true
   trace_output_dir: runs
 mission_progress:

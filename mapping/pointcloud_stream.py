@@ -43,6 +43,9 @@ def validate_scan(value):
     if (origin.shape != (3,) or not np.isfinite(origin).all() or not np.isfinite(points).all()
             or np.abs(origin).max() > 1e6 or (points.size and np.abs(points).max() > 1e6)):
         raise ValueError('invalid point geometry')
+    if 'detection' in value:
+        from mapping.detection_overlay import validate_detection
+        validate_detection(value['detection'])
     return points, origin
 
 
@@ -129,7 +132,7 @@ class ScanSpoolWriter:
         self.thread = threading.Thread(target=self._run, name='mapping-spool', daemon=True)
         self.thread.start()
 
-    def submit(self, points, origin, sim_timestamp_ns, request_age_s):
+    def submit(self, points, origin, sim_timestamp_ns, request_age_s, *, detection=None):
         try:
             now = self.clock()
             if self.closed.is_set() or now - self.last_at < self.interval_s:
@@ -147,6 +150,12 @@ class ScanSpoolWriter:
                         export_enqueued_unix_ms=int(time.time()*1000),
                         points_ned_m=copied)
             self.sequence += 1
+            if detection is not None:
+                from mapping.detection_overlay import validate_detection
+                validate_detection(detection)
+                # Detach caller-owned lists before the asynchronous writer uses them.
+                import copy
+                scan['detection']=copy.deepcopy(detection)
             if not self.lock.acquire(blocking=False):
                 self.dropped += 1
                 return False

@@ -4845,6 +4845,8 @@ class AutomaticMode:
                         duration_s=float(self._traj_debug_cfg.get("duration_s", 0.3)),
                         async_mode=bool(self._traj_debug_cfg.get("async", True)),
                         queue_size=int(self._traj_debug_cfg.get("queue_size", 1)),
+                        display_mode=str(self._traj_debug_cfg.get('display_mode','legacy')),
+                        max_draw_rpcs=int(self._traj_debug_cfg.get('max_draw_rpcs',8)),
                     )
                 # CSV trace (sec 21).
                 if self._traj_debug_cfg.get("trace_csv", False):
@@ -5242,6 +5244,7 @@ class AutomaticMode:
                 # Round 9: valid non-empty frame — bookkeep empty-hold exit so a
                 # transient empty burst is fully forgotten on recovery.
                 self._lidar_valid_nonempty_frames += 1
+                _scene_export = getattr(self, '_scene_display', None)
                 self._lidar_last_nonempty_ts_ns = getattr(lf, "raw_timestamp_ns", None)
                 self._lidar_last_valid_point_count = getattr(lf, "point_count", 0)
                 self._lidar_prev_ts_ns = getattr(lf, "raw_timestamp_ns", None)
@@ -5306,6 +5309,9 @@ class AutomaticMode:
                 if rays is None:
                     term = "perception:none"
                     break
+                if _scene_export is not None:
+                    _scene_export.submit(lf,directional=dd,source='controller_perception',
+                        warning=self._params.front_threshold_m,emergency=self._params.emergency_distance_m)
                 if self._swarm_bridge is not None:
                     self._swarm_bridge.update_lidar(lf)
                     # A stop immediately after takeoff must collect the same
@@ -7134,6 +7140,14 @@ class AutomaticMode:
                                 (_px, _py), (_mission_goal[0], _mission_goal[1]),
                             )
                         _draw_hud = None
+                        _draw_scan = None
+                        if (self._traj_debug_cfg.get('display_mode','legacy')!='legacy'
+                            and (self._traj_debug_cfg.get('draw_current_scan',True) or self._traj_debug_cfg.get('draw_detection_sectors',True))):
+                            from flight_modes.airsim_debug_draw import make_debug_scan
+                            _draw_scan=make_debug_scan(lf,fr.filtered_points_sensor,dd,
+                                warning=self._params.front_threshold_m,emergency=self._params.emergency_distance_m,
+                                draw_points=self._traj_debug_cfg.get('draw_current_scan',True),
+                                draw_sectors=self._traj_debug_cfg.get('draw_detection_sectors',True))
                         if self._traj_debug_cfg.get("hud_status", True):
                             _draw_hud = (
                                 f"{command_source} {_family} "
@@ -7155,6 +7169,8 @@ class AutomaticMode:
                                 ))
                             ),
                             hud_message=_draw_hud,
+                            scan=_draw_scan,
+                            actual_position=tuple(st.position_ned_m) if self._traj_debug_cfg.get('draw_actual_path',True) else None,
                         )
                     _log_enqueue_ms = (time.perf_counter() - _log_t0) * 1000.0
 

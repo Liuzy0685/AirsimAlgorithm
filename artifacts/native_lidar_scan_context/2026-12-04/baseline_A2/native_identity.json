@@ -1,0 +1,29 @@
+{
+  "loaded_dll": "D:\\30817\\Adrone\\airsim\\experiments\\LidarParamValueBaseline\\Plugins\\AirSim\\Binaries\\Win64\\UE4Editor-AirSim.dll",
+  "sha256": "5C0841A0BAFC4D2FFABCC3487C89A9A233E0A75E062C53C2D930377FCF0692D5",
+  "native_manifest": {
+    "scope": "isolated_lidar_parameter_experiment_not_flight_accepted",
+    "parameter_passing": "original_value_copy",
+    "original_project": "D:\\30817\\Adrone\\blocks\\Blocks.uproject",
+    "sandbox_project": "D:\\30817\\Adrone\\airsim\\experiments\\LidarParamValueBaseline\\Blocks.uproject",
+    "original_sources_sha256": {
+      "Plugins/AirSim/Source/UnrealSensors/UnrealLidarSensor.h": "0179a27a9b205e4c91ff05dc5188d980c78019e4e318ffcfccb3ed038ddec21c",
+      "Plugins/AirSim/Source/UnrealSensors/UnrealLidarSensor.cpp": "29d1bddf85a883a442d5fcbd24ce23d233f6e14098ff650162eaae3bad191d16"
+    },
+    "patched_sources_sha256": {
+      "Plugins/AirSim/Source/UnrealSensors/UnrealLidarSensor.h": "0179a27a9b205e4c91ff05dc5188d980c78019e4e318ffcfccb3ed038ddec21c",
+      "Plugins/AirSim/Source/UnrealSensors/UnrealLidarSensor.cpp": "29d1bddf85a883a442d5fcbd24ce23d233f6e14098ff650162eaae3bad191d16"
+    },
+    "map_assets_sha256": {
+      "Content/Corridor.umap": "99ab9a05da8a8255694558a7bd903bc096b8aa771d99383f19e2cde048568c1a",
+      "Content/maze.umap": "2de5cca0b23e85e1c1b1aca925d45f801aa3b22f001bff560de4ee5dc634443f",
+      "Content/oneBarrierCorridor.umap": "bdc451dfe5bb84af585433ef4261d0fbb954725b0aca79d2cf4cfc03dcac262e",
+      "Content/regularMaze.umap": "605c1fccd0382589e0292afb23a7ae99e3b56e533be94869da9c2cf9a83fd4d3",
+      "Content/uShapedBarrier.umap": "17118c393bf14f9aa4840f694366dfda56afaef5f50d267f08fddf4810daa5a4",
+      "Content/FlyingCPP/Maps/FlyingExampleMap.umap": "a0fa58a356583f8642dba9585315a670e86f719af5358a8fbb1120a067068a84"
+    },
+    "settings_changed": false,
+    "ray_generation_changed": false,
+    "collision_checks_changed": false
+  }
+}

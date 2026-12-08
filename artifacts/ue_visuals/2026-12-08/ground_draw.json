@@ -1,0 +1,16 @@
+{
+  "scan_points": 197,
+  "sector_count": 16,
+  "draw_seconds": 0.032635600000048726,
+  "warned_rpcs": [],
+  "legacy_rpcs": [],
+  "landed_state": 0,
+  "api_control_enabled": false,
+  "velocity_ned_mps": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "flight_requested": false,
+  "sample_sensor_z_span_m": 15.790365219116211
+}

@@ -12,6 +12,15 @@ param(
 $ErrorActionPreference = 'Stop'
 if (([int]$SpeedEnvelope.IsPresent+[int]$PreferCheckedMotion.IsPresent+[int]$GeometricTracking.IsPresent) -gt 1) { throw 'Evaluate city motion experiments separately.' }
 $repo = Split-Path $PSScriptRoot -Parent
+if (-not $env:UAV_MAPPING_SPOOL) {
+    try {
+        $display = Invoke-RestMethod 'http://127.0.0.1:8000/scene/status' -TimeoutSec 1
+        if ($display.mode -eq 'city_readonly' -and $display.ready -eq $true) {
+            $env:UAV_MAPPING_SPOOL = Join-Path $repo 'runs\city_display\live'
+        }
+    } catch { }
+}
+if ($env:UAV_MAPPING_SPOOL) { $env:UAV_MAPPING_VEHICLE = 'Drone1' }
 $Project = (Resolve-Path -LiteralPath $Project).Path
 $profile = Join-Path $repo 'configs\city\modular_low_poly_city\mission.json'
 $settings = Join-Path $repo 'configs\city\modular_low_poly_city\settings_1.json'
@@ -59,9 +68,26 @@ if ($Fly) { $cmdArgs += @('--fly','--confirm-simulation-clearance') }
 Write-Host "Logs: $run"
 if ($Fly) { Write-Host "Current trajectory obstacle avoidance: PlayerStart -> MissionEnd. Stop request: create $run\STOP" }
 else { Write-Host 'Read-only preflight. Add -Fly to execute the current obstacle avoidance mission.' }
+$pauseFile = if ($env:UAV_MAPPING_SPOOL) { Join-Path $env:UAV_MAPPING_SPOOL 'flight.active' } else { $null }
+$pauseOwner = $null
+if ($Fly -and $pauseFile -and -not (Test-Path -LiteralPath $pauseFile)) {
+    New-Item -ItemType Directory -Path $env:UAV_MAPPING_SPOOL -Force | Out-Null
+    $pauseOwner = [Guid]::NewGuid().ToString()
+    @{owner=$pauseOwner;run=$run;purpose='pause extra ground LiDAR before flight'} | ConvertTo-Json | Set-Content -LiteralPath $pauseFile -Encoding utf8
+}
 Push-Location $repo
 try {
     & $PythonExe @cmdArgs
     $runExit = $LASTEXITCODE
-} finally { Pop-Location }
+} finally {
+    Pop-Location
+    $resultFile = Join-Path $run 'result.json'
+    if ($pauseOwner -and (Test-Path -LiteralPath $resultFile) -and (Test-Path -LiteralPath $pauseFile)) {
+        $result = Get-Content -LiteralPath $resultFile -Raw | ConvertFrom-Json
+        $owner = Get-Content -LiteralPath $pauseFile -Raw | ConvertFrom-Json
+        if ($result.cleanup_verified -eq $true -and $owner.owner -eq $pauseOwner) {
+            Remove-Item -LiteralPath $pauseFile
+        }
+    }
+}
 exit $runExit

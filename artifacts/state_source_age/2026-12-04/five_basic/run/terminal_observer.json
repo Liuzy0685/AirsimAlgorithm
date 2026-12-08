@@ -1,0 +1,22 @@
+{
+  "scope": "postflight_terminal_geometry_observer_not_a_new_flight_permission",
+  "nominal_heading_rad": 0.0,
+  "heading_basis": "shared navigation maintain_heading=true, initial yaw=0; snapshot file lacks yaw",
+  "leader_goal_xy_tolerance_m": 1.0,
+  "altitude_tolerance_m": 0.4,
+  "relative_slot_tolerance_m": 0.25,
+  "maximum_speed_mps": 0.2,
+  "required_dwell_s": 2.0,
+  "required_distinct_frames": 3,
+  "longest_verified_dwell_s": 14.32483400000001,
+  "distinct_frames": 71,
+  "relative_errors_at_longest_dwell": {
+    "Drone2": 0.018864396411723838,
+    "Drone3": 0.02011020497640616,
+    "Drone4": 0.021385868878761306,
+    "Drone5": 0.02108990112666162
+  },
+  "leader_near_goal_frames": 196,
+  "terminal_convergence_observed": true,
+  "original_harness_passed": true
+}

@@ -1,4 +1,5 @@
 export const MAX_POINTS = 24000;
+import {validateDetection} from './map3d_detection.mjs';
 
 export function nedToView(point) {
   if (!Array.isArray(point) || point.length !== 3 || !point.every(Number.isFinite)) throw new Error('无效坐标');
@@ -22,6 +23,7 @@ export function decodeSnapshot(buffer) {
   nedToView(header.origin_ned_m);
   if (!Array.isArray(header.scan_trail_ned_m) || header.scan_trail_ned_m.length > 256) throw new Error('无效扫描轨迹');
   header.scan_trail_ned_m.forEach(nedToView);
+  if (header.detection !== undefined) validateDetection(header.detection);
   const view = new DataView(buffer, offset);
   const points = new Float32Array(header.point_count * 3);
   for (let i = 0; i < points.length; i++) {

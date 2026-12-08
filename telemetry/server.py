@@ -248,8 +248,8 @@ class TelemetryGateway:
         await asyncio.gather(*getattr(self, "tasks", []), return_exceptions=True)
 
 
-def create_app(config: TelemetryConfig | None = None, *, mapping=None) -> web.Application:
-    gateway = TelemetryGateway(config or load_config())
+def create_app(config: TelemetryConfig | None = None, *, mapping=None, gateway=None) -> web.Application:
+    gateway = gateway if gateway is not None else TelemetryGateway(config or load_config())
     app = web.Application(client_max_size=MAX_FRAME_BYTES)
     app[GATEWAY_KEY] = gateway
 

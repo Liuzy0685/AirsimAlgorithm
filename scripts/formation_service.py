@@ -113,7 +113,7 @@ async def _run_swarm_loop(cfg, formation, planner, producer, gate, navigator,
                     state = gate.state_for_snapshot(now=received)
                     if not snap.collection_complete:
                         continue
-                    if not planner._valid_snapshot(snap, received, received):
+                    if not planner._valid_snapshot(snap, snap.timestamp, received):
                         continue
                     if (last_snapshot is not None and last_snapshot[0] == env.stream_id
                             and snap.sequence_id <= last_snapshot[1]):
@@ -129,6 +129,10 @@ async def _run_swarm_loop(cfg, formation, planner, producer, gate, navigator,
                         else nominal)
                     targets=navigator.targets(snap,nav_nominal,
                         leader=planner.config.leader,now=received)
+                    if navigator.passage_phase!=last_passage_phase:
+                        print(f'formation_passage phase={navigator.passage_phase} '
+                              f'reason={navigator.passage_reason}',flush=True)
+                        last_passage_phase=navigator.passage_phase
                     if targets is None:
                         if operator:
                             operator.update_status(snap, nominal, mode='holding', reason='navigation_feedback_unavailable')
@@ -146,11 +150,7 @@ async def _run_swarm_loop(cfg, formation, planner, producer, gate, navigator,
                     if navigator.mode!=last_navigation_mode:
                         print(f'formation_navigation mode={navigator.mode}',flush=True)
                         last_navigation_mode=navigator.mode
-                    if navigator.passage_phase!=last_passage_phase:
-                        print(f'formation_passage phase={navigator.passage_phase} '
-                              f'reason={navigator.passage_reason}',flush=True)
-                        last_passage_phase=navigator.passage_phase
-                    commands = planner.plan(snap, received_at_monotonic_s=received,
+                    commands = planner.plan(snap, received_at_monotonic_s=snap.timestamp,
                         snapshot_stream_id=env.stream_id,
                         coordination_state=operator.planning_state(state) if operator else state,
                         target_overrides=targets)
