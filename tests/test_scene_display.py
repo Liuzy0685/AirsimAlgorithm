@@ -6,7 +6,7 @@ from telemetry.scene_server import SceneSource
 
 class Writer:
     def __init__(self):self.calls=[];self.closed=False
-    def submit(self,*args):self.calls.append(args);return True
+    def submit(self,*args,**kwargs):self.calls.append(args);self.detection=kwargs.get('detection');return True
     def close(self):self.closed=True
 
 def frame(stamp=10):
@@ -58,6 +58,16 @@ def test_stationary_ground_can_publish_actual_scan(tmp_path):
     source.collect();assert calls==['read'] and source.scan_mode=='ground_readonly'
 
 
+def test_stopped_simulator_is_not_reported_ready_from_old_connection(monkeypatch):
+    import telemetry.scene_server as scene
+    monkeypatch.setattr(scene.time,'monotonic',lambda:10.)
+    gateway=NS(ready=True,last_received=9.9,error=None)
+    assert scene.display_health(gateway)[0] is True
+    gateway.last_received=7.
+    ready,age,error=scene.display_health(gateway)
+    assert not ready and age==3. and 'fresh telemetry' in error
+
+
 def test_camera_uses_separate_client_and_one_second_budget(monkeypatch):
     import sys
     from adapters.airsim_client import AirSimClientAdapter
@@ -72,14 +82,16 @@ def test_camera_uses_separate_client_and_one_second_budget(monkeypatch):
         def simGetImage(self,*args,**kwargs):calls.append(args);return b'png'
     monkeypatch.setitem(sys.modules,'airsim',NS(MultirotorClient=Camera,ImageType=NS(Scene=0)))
     source=SceneSource.__new__(SceneSource)
-    source.image=None;source.image_at=0.;source.camera_attempt_at=-float('inf');source.camera_raw=None;source.camera_error=None
+    from scripts.camera_service import CameraConfig
+    source.camera_views=['first'];source.camera_states={'first':dict(image=None,at=0.,attempt=-float('inf'),error=None)}
+    source.camera_raw=None;source.camera_origins=None;source.camera_last_rpc=-float('inf');source.camera_config=CameraConfig(interval_s=1.)
     source.raw=NS(simGetImage=lambda *a,**kw:(_ for _ in ()).throw(AssertionError('shared state client used')))
     assert source.camera()==(b'png',10.)
     clock[0]=10.5;source.camera();assert len(calls)==1
     clock[0]=11.;source.camera();assert len(calls)==2
     source.camera_raw.simGetImage=lambda *a,**kw:(_ for _ in ()).throw(TimeoutError('camera timeout'))
     clock[0]=12.;source.camera()
-    assert source.camera_error=='camera timeout' and source.camera_raw is None
+    assert source.camera_states['first']['error']=='camera timeout' and source.camera_raw is None
 
 
 def test_city_camera_http_active_contract_and_frame(monkeypatch,tmp_path):
@@ -89,10 +101,10 @@ def test_city_camera_http_active_contract_and_frame(monkeypatch,tmp_path):
     class Source:
         def __init__(self,*args):
             self.mission=NS(value={'map_asset':'/Game/CityMaps/ModularLowPolyCity'})
-            self.image_at=0.;self.camera_error=None
-        def camera(self):
-            self.image_at=scene.time.monotonic()
-            return b'\x89PNG\r\n\x1a\n',self.image_at
+            self.camera_views=['first','third'];self.camera_states={v:dict(at=0.,error=None) for v in self.camera_views}
+        def camera(self,view):
+            self.camera_states[view]['at']=scene.time.monotonic()
+            return b'\x89PNG\r\n\x1a\n',self.camera_states[view]['at']
         def close_camera(self):pass
     async def upstream(self):
         self.ready=True
@@ -112,4 +124,16 @@ def test_city_camera_http_active_contract_and_frame(monkeypatch,tmp_path):
             response=await client.get('/api/cameras')
             first=(await response.json())['Drone1']['first']
             assert first['active'] and first['status']=='online' and first['effective_fps_limit']==1
+            response=await client.post('/api/cameras/active',json=dict(cameras=[dict(vehicle='Drone1',view=v) for v in ('first','third')],fps=1))
+            assert response.status==200
+            responses=await asyncio.gather(client.get('/frame/Drone1/first'),client.get('/frame/Drone1/third'))
+            assert all(r.status==200 for r in responses)
+            for r in responses:await r.read()
+            response=await client.get('/api/cameras')
+            assert (await response.json())['Drone1']['third']['active']
+            response=await client.post('/api/cameras/active',json=dict(cameras=[dict(vehicle='Drone1',view='third')],fps=1))
+            assert response.status==200
+            response=await client.get('/frame/Drone1/first');assert response.status==503
+            response=await client.post('/api/cameras/active',json=dict(cameras=[dict(vehicle='Drone2',view='third')],fps=1))
+            assert response.status==400
     asyncio.run(check())

@@ -1,0 +1,255 @@
+{
+  "captures": [
+    {
+      "view": "first",
+      "bytes": 47606,
+      "size": [
+        256,
+        144
+      ],
+      "elapsed_s": 0.159
+    },
+    {
+      "view": "third",
+      "bytes": 96137,
+      "size": [
+        320,
+        240
+      ],
+      "elapsed_s": 0.617
+    }
+  ],
+  "cameras": {
+    "Drone1": {
+      "first": {
+        "active": true,
+        "status": "online",
+        "error": null,
+        "effective_fps_limit": 1,
+        "captured_at_unix_ms": 1796711525883
+      },
+      "third": {
+        "active": true,
+        "status": "online",
+        "error": null,
+        "effective_fps_limit": 1,
+        "captured_at_unix_ms": 1796711526404
+      }
+    },
+    "_meta": {
+      "fps": 1,
+      "max_total_fps": 2
+    }
+  },
+  "mapping": {
+    "type": "mapping.status",
+    "version": 1,
+    "mode": "live",
+    "state": "LIVE",
+    "session_id": "80dbb9d87ee2402aa1f1f88f2e2b1084",
+    "revision": 37,
+    "source_kind": "live",
+    "age_s": 0.5046632000000955,
+    "capture_unix_ms": 1796711525832,
+    "point_count": 3654,
+    "error": "",
+    "recording_scans": 0,
+    "recording_error": "",
+    "processing": {
+      "map_process_ms": 18.93999999992957,
+      "prepare_total_ms": 22.889800000029936,
+      "spool_read_ms": 9.439600000177961,
+      "source_to_read_ms": 55.781494140625,
+      "export_queue_ms": 3,
+      "publish_to_read_ms": 46.781494140625
+    },
+    "spool_reads": 38,
+    "flight_authorized": false
+  },
+  "detection": {
+    "source": "ground_preview",
+    "sector_count": 16,
+    "current_highlight_points": 517,
+    "sectors": [
+      {
+        "name": "front",
+        "distance_m": 0.9066442847251892,
+        "has_return": true,
+        "point_count": 166,
+        "observable": false,
+        "azimuth_min_rad": -0.39269908169872414,
+        "azimuth_max_rad": 0.39269908169872414,
+        "elevation_min_rad": -0.39269908169872414,
+        "elevation_max_rad": 0.39269908169872414
+      },
+      {
+        "name": "back",
+        "distance_m": 0.9066587686538696,
+        "has_return": true,
+        "point_count": 173,
+        "observable": false,
+        "azimuth_min_rad": 2.748893571891069,
+        "azimuth_max_rad": -2.748893571891069,
+        "elevation_min_rad": -0.39269908169872414,
+        "elevation_max_rad": 0.39269908169872414
+      },
+      {
+        "name": "left",
+        "distance_m": 0.9066578149795532,
+        "has_return": true,
+        "point_count": 717,
+        "observable": false,
+        "azimuth_min_rad": -1.9634954084936207,
+        "azimuth_max_rad": -1.1780972450961724,
+        "elevation_min_rad": -0.39269908169872414,
+        "elevation_max_rad": 0.39269908169872414
+      },
+      {
+        "name": "right",
+        "distance_m": 0.9066570997238159,
+        "has_return": true,
+        "point_count": 625,
+        "observable": false,
+        "azimuth_min_rad": 1.1780972450961724,
+        "azimuth_max_rad": 1.9634954084936207,
+        "elevation_min_rad": -0.39269908169872414,
+        "elevation_max_rad": 0.39269908169872414
+      },
+      {
+        "name": "up",
+        "distance_m": 5.206897258758545,
+        "has_return": true,
+        "point_count": 1172,
+        "observable": false,
+        "azimuth_min_rad": -3.141592653589793,
+        "azimuth_max_rad": 3.141592653589793,
+        "elevation_min_rad": 0.3141592653589793,
+        "elevation_max_rad": 0.5235987755982988
+      },
+      {
+        "name": "down",
+        "distance_m": null,
+        "has_return": false,
+        "point_count": 0,
+        "observable": false,
+        "azimuth_min_rad": -3.141592653589793,
+        "azimuth_max_rad": 3.141592653589793,
+        "elevation_min_rad": -0.5235987755982988,
+        "elevation_max_rad": -0.3141592653589793
+      },
+      {
+        "name": "frontLeft",
+        "distance_m": 1.069045066833496,
+        "has_return": true,
+        "point_count": 954,
+        "observable": false,
+        "azimuth_min_rad": -1.1780972450961724,
+        "azimuth_max_rad": -0.39269908169872414,
+        "elevation_min_rad": -0.39269908169872414,
+        "elevation_max_rad": 0.39269908169872414
+      },
+      {
+        "name": "frontRight",
+        "distance_m": 0.9066547155380249,
+        "has_return": true,
+        "point_count": 737,
+        "observable": false,
+        "azimuth_min_rad": 0.39269908169872414,
+        "azimuth_max_rad": 1.1780972450961724,
+        "elevation_min_rad": -0.39269908169872414,
+        "elevation_max_rad": 0.39269908169872414
+      },
+      {
+        "name": "backLeft",
+        "distance_m": 0.9066604375839233,
+        "has_return": true,
+        "point_count": 260,
+        "observable": false,
+        "azimuth_min_rad": -2.748893571891069,
+        "azimuth_max_rad": -1.9634954084936207,
+        "elevation_min_rad": -0.39269908169872414,
+        "elevation_max_rad": 0.39269908169872414
+      },
+      {
+        "name": "backRight",
+        "distance_m": 1.0690553188323975,
+        "has_return": true,
+        "point_count": 145,
+        "observable": false,
+        "azimuth_min_rad": 1.9634954084936207,
+        "azimuth_max_rad": 2.748893571891069,
+        "elevation_min_rad": -0.39269908169872414,
+        "elevation_max_rad": 0.39269908169872414
+      },
+      {
+        "name": "frontUp",
+        "distance_m": 16.573772430419922,
+        "has_return": true,
+        "point_count": 325,
+        "observable": false,
+        "azimuth_min_rad": -0.7853981633974483,
+        "azimuth_max_rad": 0.7853981633974483,
+        "elevation_min_rad": 0.3141592653589793,
+        "elevation_max_rad": 0.5235987755982988
+      },
+      {
+        "name": "frontDown",
+        "distance_m": null,
+        "has_return": false,
+        "point_count": 0,
+        "observable": false,
+        "azimuth_min_rad": -0.7853981633974483,
+        "azimuth_max_rad": 0.7853981633974483,
+        "elevation_min_rad": -0.5235987755982988,
+        "elevation_max_rad": -0.3141592653589793
+      },
+      {
+        "name": "leftUp",
+        "distance_m": 7.5380377769470215,
+        "has_return": true,
+        "point_count": 377,
+        "observable": false,
+        "azimuth_min_rad": -2.356194490192345,
+        "azimuth_max_rad": -0.7853981633974483,
+        "elevation_min_rad": 0.3141592653589793,
+        "elevation_max_rad": 0.5235987755982988
+      },
+      {
+        "name": "rightUp",
+        "distance_m": 5.206897258758545,
+        "has_return": true,
+        "point_count": 470,
+        "observable": false,
+        "azimuth_min_rad": 0.7853981633974483,
+        "azimuth_max_rad": 2.356194490192345,
+        "elevation_min_rad": 0.3141592653589793,
+        "elevation_max_rad": 0.5235987755982988
+      },
+      {
+        "name": "leftDown",
+        "distance_m": null,
+        "has_return": false,
+        "point_count": 0,
+        "observable": false,
+        "azimuth_min_rad": -2.356194490192345,
+        "azimuth_max_rad": -0.7853981633974483,
+        "elevation_min_rad": -0.5235987755982988,
+        "elevation_max_rad": -0.3141592653589793
+      },
+      {
+        "name": "rightDown",
+        "distance_m": null,
+        "has_return": false,
+        "point_count": 0,
+        "observable": false,
+        "azimuth_min_rad": 0.7853981633974483,
+        "azimuth_max_rad": 2.356194490192345,
+        "elevation_min_rad": -0.5235987755982988,
+        "elevation_max_rad": -0.3141592653589793
+      }
+    ],
+    "captured_unix_ms": 1796711525832,
+    "flight_authorized": false
+  },
+  "flight_requested": false
+}

@@ -16,16 +16,25 @@ from telemetry.server import TelemetryGateway,load_config,create_app
 from telemetry.project_adapter import snapshot_to_swarm_frame
 from telemetry.protocol import snapshot_to_telemetry
 from dataclasses import replace
+from scripts.camera_service import CameraConfig, capture_view, _load_vehicle_origins
 
 ROOT=Path(__file__).resolve().parents[1]
 LOG=logging.getLogger('city_display')
+
+def display_health(gateway):
+    age=None if gateway.last_received is None else max(0.,time.monotonic()-gateway.last_received)
+    fresh=gateway.ready and age is not None and age<=2.
+    return fresh,age,gateway.error or (None if fresh else 'No fresh telemetry; simulator may be stopped or disconnected')
 
 class SceneSource:
     def __init__(self,settings,mission,project,spool):
         self.settings=settings;self.mission=SceneMission.load(mission,project,settings)
         self.spool=Path(spool);self.adapter=None;self.export=None
-        self.image=None;self.image_at=0.;self.camera_attempt_at=-float('inf');self.scan_at=-float('inf');self.scan_mode='waiting'
-        self.camera_raw=None;self.camera_error=None
+        self.scan_at=-float('inf');self.scan_mode='waiting'
+        self.camera_raw=None;self.camera_origins=None;self.camera_last_rpc=-float('inf')
+        self.camera_views=['first']+(['third'] if 'Drone1Third' in self.mission.settings.get('ExternalCameras',{}) else [])
+        self.camera_states={view:dict(image=None,at=0.,attempt=-float('inf'),error=None) for view in self.camera_views}
+        self.camera_config=CameraConfig(interval_s=1.,third_distance_m=4.,third_height_m=2.5,max_total_fps=2.)
     def connect(self):
         self.adapter=AirSimClientAdapter(readonly=True);self.adapter.connect()
         self.raw=self.adapter.get_raw_client()
@@ -49,9 +58,14 @@ class SceneSource:
                 self.scan_mode='ground_readonly';self.export.submit(self.lidar.read())
             else:self.scan_mode='ground_not_stable_no_scan'
         return snap
-    def camera(self):
-        if time.monotonic()-self.camera_attempt_at<1.:return self.image,self.image_at
-        self.camera_attempt_at=time.monotonic()
+    def camera(self,view='first'):
+        if view not in self.camera_views:raise ValueError('City camera is not configured')
+        state=self.camera_states[view]
+        if time.monotonic()-state['attempt']<1.:return state['image'],state['at']
+        # Global budget is two captures/second, even when both views are selected.
+        delay=.5-(time.monotonic()-self.camera_last_rpc)
+        if delay>0:time.sleep(delay)
+        state['attempt']=self.camera_last_rpc=time.monotonic()
         try:
             # Image rendering must never occupy the telemetry/state RPC thread.
             # The SDK default timeout is one hour; bound this display-only client.
@@ -59,19 +73,24 @@ class SceneSource:
                 AirSimClientAdapter._ensure_airsim_importable()
                 import airsim
                 self.camera_raw=airsim.MultirotorClient(timeout_value=2)
-            import airsim
-            image=self.camera_raw.simGetImage('0',airsim.ImageType.Scene,vehicle_name='Drone1')
-            if not image:raise ValueError('Camera returned an empty image')
-            self.image=bytes(image);self.image_at=time.monotonic();self.camera_error=None
+            if view=='third' and self.camera_origins is None:
+                runtime=json.loads(self.camera_raw.getSettingsString())
+                if runtime.get('ExternalCameras',{}).get('Drone1Third')!=self.mission.settings['ExternalCameras']['Drone1Third']:
+                    raise ValueError('Restart AirSim with the shared city settings: Drone1Third is missing or changed')
+                self.camera_origins=_load_vehicle_origins(self.camera_raw,['Drone1'])
+            origin=self.camera_origins['Drone1'] if self.camera_origins is not None else (0.,0.,0.,0.)
+            image=capture_view(self.camera_raw,'Drone1',view,self.camera_config,origin)
+            state.update(image=image,at=time.monotonic(),error=None)
         except Exception as exc:
-            self.camera_error=str(exc)
+            state['error']=str(exc)
             self.close_camera()
-        return self.image,self.image_at
+        return state['image'],state['at']
     def close_camera(self):
         if self.camera_raw is not None:
             try:self.camera_raw.client.close()
             except Exception:pass
             self.camera_raw=None
+            self.camera_origins=None
     def close(self):
         if self.export:self.export.close()
         if self.adapter:self.adapter.close()
@@ -112,28 +131,44 @@ def make_app(args):
     source=SceneSource(args.settings_json,args.mission_profile,args.blocks_project,spool)
     gateway=SceneGateway(cfg,source)
     app=create_app(cfg,mapping=MappingHub(spool=spool/'Drone1.scan.json'),gateway=gateway)
-    camera_lock=asyncio.Lock();selection={'active':False}
+    camera_lock=asyncio.Lock();selection=set();pending=set()
     async def status(request):
+        ready,age,error=display_health(gateway)
         return web.json_response(dict(mode='city_readonly',map_asset=source.mission.value['map_asset'],vehicle_names=['Drone1'],
-            ready=gateway.ready,error=gateway.error,scan_mode=source.scan_mode,flight_enabled=False,camera_views=['first'],camera_fps=1))
+            ready=ready,error=error,state_age_s=age,scan_mode=source.scan_mode,flight_enabled=False,camera_views=source.camera_views,camera_fps=1,camera_max_total_fps=2))
     async def cameras(request):
-        return web.json_response({'Drone1':{'first':{'active':selection['active'],
-            'status':'offline' if source.camera_error else ('online' if source.image_at and time.monotonic()-source.image_at<3 else 'waiting'),
-            'error':source.camera_error,'effective_fps_limit':1,
-            'captured_at_unix_ms':int((time.time()-(time.monotonic()-source.image_at))*1000) if source.image_at else 0},
-            'third':{'active':False,'status':'offline','error':'City shared settings do not configure an external third-person camera'}},'_meta':{'fps':1}})
+        views={}
+        for view in ('first','third'):
+            if view not in source.camera_views:
+                views[view]=dict(active=False,status='offline',error='Camera not configured in shared settings')
+                continue
+            item=source.camera_states[view];at=item['at']
+            views[view]=dict(active=view in selection,status='offline' if item['error'] else ('online' if at and time.monotonic()-at<3 else 'waiting'),
+                error=item['error'],effective_fps_limit=1,captured_at_unix_ms=int((time.time()-(time.monotonic()-at))*1000) if at else 0)
+        return web.json_response({'Drone1':views,'_meta':dict(fps=1,max_total_fps=2)})
     async def active(request):
         body=await request.json();cameras=body.get('cameras',[])
-        if body.get('fps',1)!=1 or any(c!={'vehicle':'Drone1','view':'first'} for c in cameras):
-            raise web.HTTPBadRequest(text='City display supports Drone1 first-person only, at 1 FPS')
-        selection['active']=bool(cameras)
+        if (not isinstance(cameras,list) or len(cameras)>2 or type(body.get('fps',1)) is not int or body.get('fps',1)!=1
+            or any(not isinstance(c,dict) or set(c)!={'vehicle','view'} or c['vehicle']!='Drone1' or c['view'] not in source.camera_views for c in cameras)
+            or len({c['view'] for c in cameras})!=len(cameras)):
+            raise web.HTTPBadRequest(text='Select configured Drone1 cameras, at 1 FPS per view')
+        selection.clear();selection.update(c['view'] for c in cameras)
         return web.json_response({'active':{'mode':'custom','cameras':cameras,'fps':1}})
     async def image(request):
-        if request.match_info['vehicle']!='Drone1' or request.match_info['view']!='first':raise web.HTTPNotFound()
-        if not gateway.ready or not selection['active']:raise web.HTTPServiceUnavailable(text='Camera inactive or simulator unavailable')
-        if camera_lock.locked():raise web.HTTPTooManyRequests()
-        async with camera_lock:
-            data,at=await asyncio.get_running_loop().run_in_executor(gateway.camera_executor,source.camera)
+        view=request.match_info['view']
+        if request.match_info['vehicle']!='Drone1' or view not in source.camera_views:raise web.HTTPNotFound()
+        if not gateway.ready or view not in selection:raise web.HTTPServiceUnavailable(text='Camera inactive or simulator unavailable')
+        if view in pending:raise web.HTTPTooManyRequests()
+        pending.add(view)
+        try:
+            async with camera_lock:
+                if view not in selection:raise web.HTTPServiceUnavailable(text='Camera deselected')
+                job=asyncio.get_running_loop().run_in_executor(gateway.camera_executor,source.camera,view)
+                try:data,at=await asyncio.shield(job)
+                except asyncio.CancelledError:
+                    await job
+                    raise
+        finally:pending.discard(view)
         if not data or time.monotonic()-at>3:raise web.HTTPServiceUnavailable(text='Camera stale')
         return web.Response(body=data,content_type='image/png',headers={'Cache-Control':'no-store','X-Captured-At-Unix-Ms':str(int((time.time()-(time.monotonic()-at))*1000))})
     app.router.add_get('/scene/status',status);app.router.add_get('/api/cameras',cameras)

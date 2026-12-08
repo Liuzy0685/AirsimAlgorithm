@@ -58,8 +58,11 @@ class SceneMission:
 
     def verify(self,client):
         if set(client.listVehicles())!={'Drone1'}:raise ValueError('scene_fleet_mismatch: restart with the single-UAV settings')
-        if json.loads(client.getSettingsString())['Vehicles']!=self.settings['Vehicles']:
+        runtime_settings=json.loads(client.getSettingsString())
+        if runtime_settings['Vehicles']!=self.settings['Vehicles']:
             raise ValueError('scene_runtime_settings_mismatch')
+        if runtime_settings.get('ExternalCameras',{})!=self.settings.get('ExternalCameras',{}):
+            raise ValueError('scene_runtime_camera_settings_mismatch: restart AirSim with the shared city settings')
         if client.simIsPause():raise ValueError('scene_paused')
         markers={}
         for name in ('PlayerStart','MissionEnd'):

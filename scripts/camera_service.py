@@ -151,6 +151,31 @@ def _import_airsim() -> Any:
     return airsim
 
 
+def capture_view(client: Any, vehicle: str, view: str, config: CameraConfig,
+                 origin: tuple[float, float, float, float]) -> bytes:
+    """Capture one observer view. Only the external camera pose may be changed."""
+    airsim = _import_airsim()
+    if view == 'first':
+        image = client.simGetImage(config.camera_name, airsim.ImageType.Scene, vehicle_name=vehicle)
+    elif view == 'third':
+        pose = client.simGetVehiclePose(vehicle_name=vehicle)
+        position, yaw = _common_vehicle_pose(airsim, pose, origin)
+        distance, height = config.third_distance_m, config.third_height_m
+        # Negative pitch looks down in AirSim NED. The pose is in World NED,
+        # including the vehicle's configured spawn offset and initial yaw.
+        external_pose = airsim.Pose(airsim.Vector3r(position.x_val-distance*math.cos(yaw),
+            position.y_val-distance*math.sin(yaw), position.z_val-height),
+            airsim.to_quaternion(-math.atan2(height,distance), 0., yaw))
+        camera_name = f'{vehicle}Third'
+        client.simSetCameraPose(camera_name, external_pose, external=True)
+        image = client.simGetImage(camera_name, airsim.ImageType.Scene, external=True)
+    else:
+        raise ValueError(f'unsupported camera view: {view}')
+    if not image:
+        raise RuntimeError(f'AirSim returned no image for {vehicle}/{view}')
+    return bytes(image)
+
+
 class CameraHub:
     """Capture and cache two observer views per configured vehicle."""
 
@@ -206,45 +231,8 @@ class CameraHub:
                 self.next_capture_at=time.monotonic()+max(0.,self.global_capture_period()-elapsed)
 
     def _capture(self, vehicle: str, view: str) -> bytes:
-        airsim = _import_airsim()
         with self.lock:
-            if view == "first":
-                image = self.client.simGetImage(
-                    self.config.camera_name, airsim.ImageType.Scene, vehicle_name=vehicle
-                )
-            elif view == "third":
-                pose = self.client.simGetVehiclePose(vehicle_name=vehicle)
-                common_position, yaw = _common_vehicle_pose(
-                    airsim, pose, self.vehicle_origins[vehicle]
-                )
-                distance = self.config.third_distance_m
-                height = self.config.third_height_m
-                camera_x = common_position.x_val - distance * math.cos(yaw)
-                camera_y = common_position.y_val - distance * math.sin(yaw)
-                camera_z = common_position.z_val - height
-                # AirSim uses NED coordinates: an object above the camera has
-                # a smaller Z value.  AirSim's positive pitch rotates the
-                # optical axis toward smaller NED Z, so the camera must use a
-                # negative pitch to look down at the vehicle.
-                look_pitch = -math.atan2(height, distance)
-                orientation = airsim.to_quaternion(look_pitch, 0.0, yaw)
-                external_pose = airsim.Pose(
-                    airsim.Vector3r(camera_x, camera_y, camera_z), orientation
-                )
-                external_camera_name = f"{vehicle}Third"
-                self.client.simSetCameraPose(
-                    external_camera_name, external_pose, external=True
-                )
-                image = self.client.simGetImage(
-                    external_camera_name,
-                    airsim.ImageType.Scene,
-                    external=True,
-                )
-            else:
-                raise ValueError(f"unsupported camera view: {view}")
-        if not image:
-            raise RuntimeError(f"AirSim returned no image for {vehicle}/{view}")
-        return bytes(image)
+            return capture_view(self.client,vehicle,view,self.config,self.vehicle_origins[vehicle])
 
     async def capture_loop(self, vehicle: str, view: str) -> None:
         while not self.stop_event.is_set():

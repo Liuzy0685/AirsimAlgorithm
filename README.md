@@ -276,3 +276,6 @@ ModularLowPolyCity 的地图、真实预检、启动避障、协同停止和清�
 运行 `scripts/run_city_frontend.ps1` 后，使用本机 `runs/city_operator/operator.token` 连接网页；
 启动服务不会起飞，终点固定为场景 `MissionEnd`。接口、停止与验收范围见
 [城市单机任务 API](docs/城市单机任务API_2026-12-07.md)。
+
+城市单机另支持机载第一视角、外部跟随第三视角，以及由真实感知扇区驱动的三维点云检测显示。
+共享配置重启和验证边界见 [城市双视角与检测扇区](docs/城市双视角与检测扇区_2026-12-08.md)。

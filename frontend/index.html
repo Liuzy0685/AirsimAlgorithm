@@ -51,12 +51,15 @@
           <label><input id="mapping-follow" type="checkbox" /> 跟随扫描位置</label>
           <label><input id="mapping-grid" type="checkbox" checked /> 参考网格</label>
           <label><input id="mapping-reference" type="checkbox" /> 静态地图参考</label>
+          <label><input id="mapping-detection" type="checkbox" checked /> 实测检测扇区</label>
           <label>点大小 <input id="mapping-point-size" type="range" min="3" max="18" value="8" aria-label="三维点大小" /></label>
         </div>
         <div class="mapping-stage" id="mapping-stage"><div id="mapping-empty" class="mapping-empty">等待点云。可先使用离线回放，无需启动仿真。</div><div id="mapping-source-badge" class="mapping-source-badge">未连接</div></div>
         <div class="mapping-metrics"><span id="mapping-count">0 个表面点</span><span id="mapping-age">扫描时间：—</span><span id="mapping-detail">局部范围 20 m · 体素 0.20 m</span><span id="mapping-render">渲染：—</span></div>
         <p id="mapping-message" class="mapping-note">拖动旋转，滚轮缩放，右键平移。点云是已观测表面；空白区域不代表无障碍。</p>
         <p id="mapping-overlays" class="mapping-note">青色为传感器扫描位置与轨迹；无人机和任务图层仅在实时模式叠加。</p>
+        <p id="mapping-detection-status" class="mapping-note" role="status">检测扇区：等待真实扫描。</p>
+        <p class="mapping-note">检测图层：灰色为历史表面，青色为当前回波；橙/红为告警/紧急距离参考色，不代表最终控制指令。扇形是算法扇区的距离投影，不代表整片扇形已确认无障碍；缺测与过期显示灰色。</p>
       </section>
 
       <section class="layout-grid">

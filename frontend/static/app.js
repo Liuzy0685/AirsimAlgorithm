@@ -598,7 +598,7 @@
   function renderCameras(names = []) {
     const list = $("camera-list"); const base = state.cameraBase.replace(/\/+$/, "");
     const vehicleNames = [...new Set(names.length ? names : (state.capabilities?.vehicle_names || state.savedVehicleNames || []))];
-    const available = vehicleNames.flatMap((vehicle) => (state.sceneReadOnly ? ["first"] : ["first", "third"]).map((view) => ({ vehicle, view })));
+    const available = vehicleNames.flatMap((vehicle) => (state.sceneReadOnly ? (state.sceneCameraViews || ["first"]) : ["first", "third"]).map((view) => ({ vehicle, view })));
     const availableKeys = new Set(available.map(({ vehicle, view }) => `${vehicle}:${view}`));
     let selected = (Array.isArray(state.cameraSelection.cameras) ? state.cameraSelection.cameras : [])
       .filter((item) => item && availableKeys.has(`${item.vehicle}:${item.view}`))
@@ -1087,15 +1087,17 @@
       const scene = await response.json();
       if (scene.mode !== 'city_readonly') return;
       state.sceneReadOnly = true;
+      state.sceneCameraViews = (scene.camera_views || ['first']).filter((view) => ['first','third'].includes(view));
       state.cameraBase = window.location.origin;
       state.cameraFps = 1;
-      state.cameraSelection = { cameras: [{ vehicle: 'Drone1', view: 'first' }] };
+      const savedViews = (state.cameraSelection.cameras || []).filter((item) => item.vehicle === 'Drone1' && state.sceneCameraViews.includes(item.view));
+      state.cameraSelection = { cameras: savedViews.length ? savedViews : [{ vehicle: 'Drone1', view: 'first' }] };
       state.savedVehicleNames = ['Drone1'];
       state.cameraNamesKey = '';
       $('camera-base').value = state.cameraBase;
       $('operator-token').placeholder = '读取 runs/city_operator/operator.token';
       const notice = document.createElement('p');
-      notice.textContent = '城市单机：连接任务 API 后可预检、启动和停止避障任务，查看降落与控制权释放结果。令牌位于 runs/city_operator/operator.token；终点固定为 MissionEnd。第一视角 1 FPS。';
+      notice.textContent = '城市单机：连接任务 API 后可预检、启动和停止避障任务，查看降落与控制权释放结果。令牌位于 runs/city_operator/operator.token；终点固定为 MissionEnd。视角按共享配置开放，每路 1 FPS、总预算最多 2 FPS。';
       notice.setAttribute('role', 'status');
       document.querySelector('main')?.prepend(notice);
       $('camera-fps').disabled = true;

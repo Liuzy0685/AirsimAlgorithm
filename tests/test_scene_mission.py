@@ -44,6 +44,14 @@ def test_map_bound_long_mission_passes_readonly_admission(scene,monkeypatch):
     assert checked['goal_xy']==[90,0] and checked['ground_names']==frozenset({'Object_30'})
     assert len(checked['observations'])>=5
 
+
+def test_city_runtime_external_camera_must_match_shared_settings(scene):
+    mission=load(scene)
+    c=client(scene)
+    c.getSettingsString=lambda:json.dumps(dict(scene.settings,ExternalCameras={'Drone1Third':{'X':-4}}))
+    with pytest.raises(ValueError,match='scene_runtime_camera_settings_mismatch'):
+        mission.verify(c)
+
 @pytest.mark.parametrize('mutate',[lambda v:v.update(geofence_radius_m=126),lambda v:v.update(geofence_radius_m=float('nan')),
     lambda v:v['ground_candidates'][0].update(name='Object_*'),lambda v:v['ground_candidates'][0].update(center_cm=[0,0,500]),
     lambda v:v['ground_candidates'][0].update(extent_cm=[100,100,50]),lambda v:v.update(asset_relative_path='../outside.umap')])

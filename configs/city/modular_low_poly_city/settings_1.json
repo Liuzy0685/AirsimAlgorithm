@@ -5,6 +5,19 @@
   "SettingsVersion": 1.2,
   "SimMode": "Multirotor",
   "SubWindows": [],
+  "ExternalCameras": {
+    "Drone1Third": {
+      "X": -4.0,
+      "Y": 0.0,
+      "Z": -2.5,
+      "Pitch": -32.0054,
+      "Roll": 0.0,
+      "Yaw": 0.0,
+      "CaptureSettings": [
+        { "ImageType": 0, "Width": 320, "Height": 240, "FOV_Degrees": 90 }
+      ]
+    }
+  },
   "Vehicles": {
     "Drone1": {
       "AutoCreate": true,
