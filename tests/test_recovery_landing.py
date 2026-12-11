@@ -391,3 +391,26 @@ def test_regressed_collision_timestamp_cannot_be_rebased(recovery):
     result=e.make().run()
     assert 'collision_timestamp_regressed' in result['reason']
     assert not e.c.calls
+
+
+@pytest.mark.parametrize('touchdown',[False,True])
+def test_early_sdk_landed_flag_keeps_historical_floor_but_never_disarms_in_air(recovery,monkeypatch,touchdown):
+    e=recovery;refs=startup_refs(e,monkeypatch)
+    original=e.c.getMultirotorState
+    reads={n:0 for n in e.p.names}
+    def state(vehicle_name):
+        s=original(vehicle_name=vehicle_name);reads[vehicle_name]+=1
+        landing=('land',vehicle_name) in e.c.calls
+        s.landed_state=0 if landing else 1
+        reached=touchdown and reads[vehicle_name]>12
+        s.kinematics_estimated.position=vec(0,0,1.1 if reached else -2.)
+        return s
+    def collision(vehicle_name):
+        return NS(has_collided=False,time_stamp=1,object_name='Ground_5',normal=vec(0,0,-1),penetration_depth=0.)
+    e.c.getMultirotorState=state;e.c.simGetCollisionInfo=collision
+    report=e.make(timeout_s=5.,ground_reference=refs).run()
+    assert report['cleanup_verified']==touchdown,report
+    assert any(r['reported_landed_state']==0 and r['position'][2]<0 and not r['confirmed']
+        for r in report['observation_trace'])
+    if not touchdown:
+        assert not any(c[0]=='arm' or c[0]=='api' and c[2] is False for c in e.c.calls)
