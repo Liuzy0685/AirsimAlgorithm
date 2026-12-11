@@ -105,6 +105,21 @@ class OperatorHandler(BaseHTTPRequestHandler):
             if path.startswith('/api/v1/internal/'):
                 return self._internal(path)
             require(secrets.compare_digest(self._token(),self.server.token), 'unauthorized','Operator credential required',401)
+            if path.startswith('/api/v1/spawn-configurations'):
+                require(callable(getattr(manager,'spawn_current',None)),'spawn_edit_unavailable','This profile does not support editable starts',422)
+                if path=='/api/v1/spawn-configurations/current' and self.command=='GET':
+                    return self._json(200,manager.spawn_current())
+                if path=='/api/v1/spawn-configurations/validate' and self.command=='POST':
+                    return self._json(200,manager.spawn_validate(self._body()))
+                if path=='/api/v1/spawn-configurations' and self.command=='POST':
+                    return self._json(201,manager.spawn_create(self._body()))
+                match=re.fullmatch(r'/api/v1/spawn-configurations/([A-Za-z0-9_-]{1,80})(?:/(apply|verify))?',path)
+                if match:
+                    sid,action=match.groups()
+                    if action is None and self.command=='GET':return self._json(200,manager.spawn_get(sid))
+                    if action in {'apply','verify'} and self.command=='POST':
+                        return self._json(202,getattr(manager,'spawn_'+action)(sid,self._body()))
+                raise OperatorError('route_not_found','Unknown spawn route/method',404)
             if self.command=='GET' and path=='/api/v1/capabilities':
                 p=manager.profile
                 if callable(getattr(p, 'capabilities', None)):

@@ -282,3 +282,8 @@ ModularLowPolyCity 的地图、真实预检、启动避障、协同停止和清�
 
 UE 内部也支持真实三维回波、距离分色、检测扇区和分层路线显示，见
 [UE 扫描与路线显示优化](docs/UE扫描与路线显示优化_2026-12-08.md)。
+
+## 五机可编辑出生点 API
+
+FlyingExampleMap 的五机候选出生区域、逐机起点校验、版本化应用和任务启动绑定见
+[五机出生点与任务接口](docs/editable_five_spawns.md)。运行 `scripts/start_open_five_operator.ps1` 启动端口 8790 的独立服务；应用配置与起飞分别显式请求。城市单机服务保持原配置。

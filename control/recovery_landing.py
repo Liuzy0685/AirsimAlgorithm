@@ -120,6 +120,16 @@ class RecoveryLanding:
                 and type(collision.penetration_depth) in (int,float)
                 and math.isfinite(collision.penetration_depth) and 0<=collision.penetration_depth<=.02)
             fallback=False
+            reference_height_ok=(len(ref_position)==3 and all(type(v) in (int,float) and math.isfinite(v) for v in ref_position)
+                and abs(common[2]-ref_position[2])<=.15)
+            # AirSim can flip landed_state at the start of landAsync, before
+            # descent. An unchanged, A-recorded floor event is still history;
+            # it is neither a new collision nor proof of touchdown.
+            recorded_floor_history=(original_stamp is not None and col.time_stamp==original_stamp==previous
+                and not collision.has_collided and collision.object_name==ref.get('collision_object_name')
+                and math.hypot(*collision.normal_ned[:2])<=.2 and collision.normal_ned[2]<=-.9
+                and type(collision.penetration_depth) in (int,float)
+                and math.isfinite(collision.penetration_depth) and 0<=collision.penetration_depth<=.02)
             if contact_candidate and math.dist(vel,[0,0,0])<=.05:
                 key=(collision.object_name,collision.raw_timestamp)
                 history=self.ground_history.get(name)
@@ -131,7 +141,7 @@ class RecoveryLanding:
             if collision.has_collided or collision.raw_timestamp>0 or collision.raw_timestamp != previous:
                 # Existing wall contact is never a permissible takeover baseline.
                 require(collision.object_name in GROUND_OBJECT_NAMES and (
-                    ground or contact_candidate or (raw.landed_state == 1 and col.time_stamp == previous
+                    ground or contact_candidate or recorded_floor_history or (raw.landed_state == 1 and col.time_stamp == previous
                                and math.hypot(*collision.normal_ned[:2]) <= .2
                                and collision.normal_ned[2] <= -.9
                                and type(collision.penetration_depth) in (int, float)
@@ -143,7 +153,8 @@ class RecoveryLanding:
             states[name] = dict(raw=raw, position=common, velocity=vel, ground=ground, advanced=advanced,
                                reported_landed_state=raw.landed_state,
                                confirmation='sdk_landed_state' if raw.landed_state==0 else 'verified_ground_contact',
-                               landed=(raw.landed_state == 0 or fallback) and math.dist(vel, [0,0,0]) <= .05)
+                               landed=((raw.landed_state == 0 and (not ref_position or reference_height_ok)) or fallback)
+                                   and math.dist(vel, [0,0,0]) <= .05)
             history=self.ground_history.get(name,{})
             self.observation_trace.append(dict(vehicle=name,time=self.clock(),position=common,velocity=vel,
                 reported_landed_state=raw.landed_state,collision_object=collision.object_name,

@@ -244,8 +244,9 @@
       $("formation-shape").disabled = true;
       $("formation-spacing").disabled = true;
     }
-    setButton("validate-mission", Boolean(state.capabilities) && !locked);
-    setButton("create-mission", Boolean(state.capabilities) && !locked);
+    const startsReady = !state.capabilities?.supports?.spawn_edit || state.capabilities.spawn_verified === true;
+    setButton("validate-mission", Boolean(state.capabilities) && !locked && startsReady);
+    setButton("create-mission", Boolean(state.capabilities) && !locked && startsReady);
     const note = $("goal-z-note");
     if (note && state.mission?.mission_id && !locked) {
       note.textContent = "当前任务终点已由后端记录；修改 X/Y 后请点击“创建任务”创建新任务。提交队形修改只修改队形，不修改终点。Z 仍由后端能力接口固定。";
@@ -253,6 +254,7 @@
       note.textContent = "任务执行中，终点已锁定；当前版本不支持飞行中修改终点。";
     }
     if (note && state.capabilities?.supports?.goal_edit === false) note.textContent = "城市单机使用已验证的 PlayerStart → MissionEnd；终点和巡航高度固定。";
+    if (note && !startsReady) note.textContent = "五机起点尚未实际应用并复核。请先通过起点配置接口完成应用/验证，再重新读取后端能力。";
   }
 
   function formValues() {
@@ -278,6 +280,11 @@
       leader_goal_ned_m: [form.x, form.y, form.z],
       formation: { shape: form.shape, spacing_m: form.spacing },
     };
+    if (state.capabilities.supports?.spawn_edit) {
+      if (!state.capabilities.spawn_verified || !state.capabilities.spawn_configuration_id || !Number.isInteger(state.capabilities.spawn_revision)) throw new Error("起点配置尚未实际应用并验证");
+      body.spawn_configuration_id = state.capabilities.spawn_configuration_id;
+      body.spawn_revision = state.capabilities.spawn_revision;
+    }
     return body;
   }
 
@@ -493,7 +500,10 @@
     renderRuntime(mission.runtime);
     renderMap();
     const active = ACTIVE_MISSION_STATES.has(mission.state);
-    setButton("start-mission", mission.state === "READY" && Boolean(state.capabilities?.flight_enabled) && !mission.manual_intervention_required);
+    const spawnMatches = !state.capabilities?.supports?.spawn_edit || (state.capabilities.spawn_verified === true
+      && mission.config?.spawn_configuration_id === state.capabilities.spawn_configuration_id
+      && mission.config?.spawn_revision === state.capabilities.spawn_revision);
+    setButton("start-mission", mission.state === "READY" && Boolean(state.capabilities?.flight_enabled) && !mission.manual_intervention_required && spawnMatches);
     setButton("stop-mission", (active || mission.state === "INTERRUPTED") && mission.recovery?.state !== "RUNNING");
     $("recovery-check").hidden = false;
     setButton("recovery-check", !active);
