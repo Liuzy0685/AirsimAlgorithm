@@ -80,6 +80,18 @@
         </article>
       </section>
 
+      <section id="spawn-panel" class="panel spawn-panel" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">FIVE AIRCRAFT STARTS</p><h2>开放区域出生点</h2></div><span id="spawn-status" class="status-pill offline">等待配置</span></div>
+        <div id="spawn-fields" class="spawn-fields"></div>
+        <div class="button-row">
+          <button id="spawn-reset" class="secondary-button" type="button">恢复已保存位置</button>
+          <button id="spawn-validate" class="secondary-button" type="button">校验起点</button>
+          <button id="spawn-apply" class="primary-button" type="button">创建并应用起点</button>
+          <button id="spawn-verify" class="secondary-button" type="button" hidden>复核外部仿真</button>
+        </div>
+        <p id="spawn-message" class="message" role="status"></p>
+      </section>
+
       <section class="panel mission-panel">
         <div class="panel-heading"><div><p class="eyebrow">MISSION SETUP</p><h2>任务与初始编队</h2></div><span id="preflight-status" class="muted">尚未预检</span></div>
         <div class="mission-form">

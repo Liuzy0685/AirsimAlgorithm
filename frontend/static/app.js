@@ -72,6 +72,13 @@
     lastStream: null,
     selectedVehicle: "",
     selectedGoal: null,
+    spawnCurrent: null,
+    spawnDraft: null,
+    spawnItem: null,
+    spawnConfigurationId: storedValue('uav.operator.spawnConfigurationId'),
+    spawnBusy: false,
+    spawnDragging: null,
+    suppressMapClickUntil: 0,
     formMissionId: "",
     // The map is rendered in the map's World NED bounds.  mapZoom changes the
     // visible projection as well as the click-to-NED conversion; it is not a
@@ -244,9 +251,11 @@
       $("formation-shape").disabled = true;
       $("formation-spacing").disabled = true;
     }
-    const startsReady = !state.capabilities?.supports?.spawn_edit || state.capabilities.spawn_verified === true;
+    const startsReady = !state.capabilities?.supports?.spawn_edit ||
+      (state.capabilities.spawn_verified === true && !spawnDraftChanged() && !state.spawnBusy);
     setButton("validate-mission", Boolean(state.capabilities) && !locked && startsReady);
     setButton("create-mission", Boolean(state.capabilities) && !locked && startsReady);
+    if (!startsReady && state.capabilities?.supports?.spawn_edit) setButton("start-mission", false);
     const note = $("goal-z-note");
     if (note && state.mission?.mission_id && !locked) {
       note.textContent = "当前任务终点已由后端记录；修改 X/Y 后请点击“创建任务”创建新任务。提交队形修改只修改队形，不修改终点。Z 仍由后端能力接口固定。";
@@ -302,6 +311,11 @@
     $("formation-spacing").value = Math.max(caps.spacing_m.min, Math.min(caps.spacing_m.max, Number($("formation-spacing").value) || caps.spacing_m.min));
     const cruiseZ = Number(caps.cruise_z_ned_m);
     $("goal-z").value = Number.isFinite(cruiseZ) ? cruiseZ.toFixed(1) : "";
+    if (caps.supports?.spawn_edit && Array.isArray(caps.default_goal_ned_m) && !state.mission
+        && !$("goal-x").value && !$("goal-y").value) {
+      $("goal-x").value = Number(caps.default_goal_ned_m[0]).toFixed(2);
+      $("goal-y").value = Number(caps.default_goal_ned_m[1]).toFixed(2);
+    }
     const altitudeEditable = Boolean(caps.supports?.speed_altitude_edit);
     $("goal-z").readOnly = !altitudeEditable;
     $("goal-z-note").textContent = altitudeEditable
@@ -333,6 +347,156 @@
     updateMissionEditingState();
   }
 
+  function spawnEditable() {
+    return Boolean(state.capabilities?.supports?.spawn_edit && state.map?.spawn_rules && state.spawnDraft);
+  }
+
+  function spawnLocked() {
+    return state.spawnBusy || ACTIVE_MISSION_STATES.has(state.mission?.state);
+  }
+
+  function spawnDraftChanged() {
+    if (!state.capabilities?.supports?.spawn_edit) return false;
+    const active = state.spawnCurrent?.active?.vehicle_starts;
+    return !active || JSON.stringify(state.spawnDraft) !== JSON.stringify(active);
+  }
+
+  function spawnDraftError() {
+    if (!spawnEditable()) return '出生点接口未连接';
+    const rules = state.map.spawn_rules;
+    const names = state.capabilities.vehicle_names;
+    const margin = Number(rules.takeoff_clearance_m);
+    const points = [];
+    for (const name of names) {
+      const point = state.spawnDraft[name]?.position_ned_m;
+      if (!Array.isArray(point) || point.length !== 3 || !point.every(Number.isFinite)) return `${name} 坐标无效`;
+      if (!rules.regions.some(({ bounds_xy_m: b }) =>
+        point[0] >= b[0] + margin && point[0] <= b[1] - margin &&
+        point[1] >= b[2] + margin && point[1] <= b[3] - margin)) return `${name} 不在可编辑区域内`;
+      if (points.some((other) => Math.hypot(point[0] - other[0], point[1] - other[1]) < rules.minimum_separation_m))
+        return `${name} 与其他起点距离不足 ${rules.minimum_separation_m} m`;
+      points.push(point);
+    }
+    return '';
+  }
+
+  function updateSpawnControls() {
+    if (!spawnEditable()) return;
+    const invalid = spawnDraftError();
+    const locked = spawnLocked();
+    $("spawn-validate").disabled = locked || Boolean(invalid);
+    $("spawn-apply").disabled = locked || Boolean(invalid) ||
+      (state.capabilities.spawn_verified && !spawnDraftChanged());
+    $("spawn-reset").disabled = locked;
+    $("spawn-verify").disabled = locked;
+    updateMissionEditingState();
+    if (invalid) $("spawn-message").textContent = invalid;
+  }
+
+  function renderSpawn() {
+    const enabled = spawnEditable();
+    $("spawn-panel").hidden = !enabled;
+    if (!enabled) return;
+    const active = state.spawnCurrent.active;
+    const item = state.spawnItem || active;
+    const verified = state.capabilities.spawn_verified && active?.state === 'VERIFIED' && !spawnDraftChanged();
+    setPill('spawn-status', verified, verified ? `已实测验证 · v${active.revision}` :
+      (spawnDraftChanged() ? '草稿待应用' : (item?.state || '候选位置')));
+    $("spawn-verify").hidden = !item || !['AWAITING_RESTART', 'NEEDS_RECHECK'].includes(item.state);
+    const fields = $("spawn-fields");
+    fields.innerHTML = state.capabilities.vehicle_names.map((name) => {
+      const point = state.spawnDraft[name]?.position_ned_m || [0, 0, 0];
+      return `<div class="spawn-aircraft"><span class="spawn-name">${escapeHtml(name)}</span><div class="spawn-coordinate-row">` +
+        `<label>X 北<input type="number" step="0.1" data-spawn-name="${escapeHtml(name)}" data-spawn-axis="0" value="${Number(point[0]).toFixed(2)}"></label>` +
+        `<label>Y 东<input type="number" step="0.1" data-spawn-name="${escapeHtml(name)}" data-spawn-axis="1" value="${Number(point[1]).toFixed(2)}"></label>` +
+        `</div></div>`;
+    }).join('');
+    fields.querySelectorAll('input').forEach((input) => { input.disabled = spawnLocked(); });
+    if (!$("spawn-message").textContent || $("spawn-message").dataset.default === 'true') {
+      $("spawn-message").textContent = verified ? '起点已实测验证。改动草稿后需重新应用。' :
+        '拖动地图上的起点或输入坐标；应用会重启受控仿真并复核，不会自动起飞。';
+      $("spawn-message").dataset.default = 'true';
+    }
+    updateSpawnControls();
+  }
+
+  function resetSpawnDraft() {
+    const source = state.spawnCurrent?.active?.vehicle_starts || state.spawnCurrent?.default_vehicle_starts;
+    state.spawnDraft = source ? JSON.parse(JSON.stringify(source)) : null;
+    resetRequest('spawn-validate'); resetRequest('spawn-create');
+    $("spawn-message").dataset.default = 'true';
+    renderSpawn(); renderMap();
+  }
+
+  function spawnBody(kind) {
+    const problem = spawnDraftError();
+    if (problem) throw new Error(problem);
+    return { request_id: newRequestId(kind), map_id: state.map.map_id,
+      map_revision: state.map.map_revision, vehicle_starts: JSON.parse(JSON.stringify(state.spawnDraft)) };
+  }
+
+  async function refreshSpawn(keepDraft = true) {
+    const [caps, map, current] = await Promise.all([
+      api('/capabilities'), api('/maps/current'), api('/spawn-configurations/current')]);
+    state.capabilities = caps; state.map = map; state.spawnCurrent = current;
+    if (!keepDraft || !state.spawnDraft) resetSpawnDraft();
+    else { renderSpawn(); renderMap(); }
+    renderCapabilities();
+  }
+
+  async function pollSpawnOperation(requestId, configurationId) {
+    for (let attempt = 0; attempt < 120; attempt++) {
+      const operation = await api(`/operations/${encodeURIComponent(requestId)}`);
+      if (['COMPLETED', 'FAILED', 'REQUIRES_ACTION'].includes(operation.state)) {
+        state.spawnItem = await api(`/spawn-configurations/${encodeURIComponent(configurationId)}`);
+        await refreshSpawn(operation.state !== 'COMPLETED');
+        state.spawnItem = await api(`/spawn-configurations/${encodeURIComponent(configurationId)}`);
+        renderSpawn();
+        if (operation.state === 'FAILED') throw new Error(operation.reason || state.spawnItem.reason || '起点应用失败');
+        $("spawn-message").dataset.default = 'false';
+        $("spawn-message").textContent = operation.state === 'REQUIRES_ACTION'
+          ? '已有外部仿真。安全重启后点击“复核外部仿真”。' : '五机实际起点已验证，可以预检并创建任务。';
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    $("spawn-message").dataset.default = 'false';
+    $("spawn-message").textContent = '应用仍在进行；稍后重新连接查看状态。';
+  }
+
+  async function runSpawnAction(action) {
+    if (spawnLocked()) return;
+    state.spawnBusy = true; updateSpawnControls();
+    try {
+      if (action === 'validate') {
+        const result = await api('/spawn-configurations/validate', { method: 'POST', body: spawnBody('spawn-validate') });
+        $("spawn-message").dataset.default = 'false';
+        $("spawn-message").textContent = result.valid ? '静态候选校验通过；尚未应用到仿真。' : '静态候选校验未通过。';
+      } else if (action === 'apply') {
+        await api('/spawn-configurations/validate', { method: 'POST', body: spawnBody('spawn-validate') });
+        const created = await api('/spawn-configurations', { method: 'POST', body: spawnBody('spawn-create') });
+        state.spawnItem = created.spawn_configuration;
+        const id = state.spawnItem.spawn_configuration_id;
+        state.spawnConfigurationId = id; setStoredValue('uav.operator.spawnConfigurationId', id);
+        const reply = await api(`/spawn-configurations/${encodeURIComponent(id)}/apply`, {
+          method: 'POST', body: { request_id: newRequestId(`spawn-apply-${id}`), expected_revision: state.spawnItem.revision },
+        });
+        $("spawn-message").dataset.default = 'false';
+        $("spawn-message").textContent = '应用请求已接受；等待实际机位复核。';
+        await pollSpawnOperation(reply.request_id, id);
+      } else if (action === 'verify' && state.spawnItem) {
+        const id = state.spawnItem.spawn_configuration_id;
+        const reply = await api(`/spawn-configurations/${encodeURIComponent(id)}/verify`, {
+          method: 'POST', body: { request_id: newRequestId(`spawn-verify-${id}-${state.spawnItem.revision}`), expected_revision: state.spawnItem.revision },
+        });
+        await pollSpawnOperation(reply.request_id, id);
+      }
+    } catch (error) {
+      $("spawn-message").dataset.default = 'false';
+      $("spawn-message").textContent = `${error.code || '操作失败'}：${error.message}`;
+    } finally { state.spawnBusy = false; renderSpawn(); }
+  }
+
   function renderMap() {
     window.dispatchEvent(new CustomEvent('uav:map-overlays', { detail: {
       map: state.map, missionGoal: state.mission?.config?.leader_goal_ned_m || null,
@@ -359,6 +523,16 @@
     $("map-coverage").textContent = `数据覆盖：X ${dataMinX.toFixed(1)}–${dataMaxX.toFixed(1)} m / Y ${dataMinY.toFixed(1)}–${dataMaxY.toFixed(1)} m · 视图 ${state.mapZoom.toFixed(2)}× · ${state.map.coverage || "partial"}`;
     function point(value) { return [((value[0] - minX) / (maxX - minX)) * 100, ((maxY - value[1]) / (maxY - minY)) * 100]; }
     function place(node, value) { const [left, top] = point(value); node.style.left = `${left}%`; node.style.top = `${top}%`; }
+    if (spawnEditable()) {
+      for (const region of state.map.spawn_rules.regions) {
+        const [x0, x1, y0, y1] = region.bounds_xy_m;
+        const node = document.createElement('div'); node.className = 'map-marker spawn-region';
+        place(node, [(x0 + x1) / 2, (y0 + y1) / 2]);
+        node.style.width = `${(x1 - x0) / viewWidth * 100}%`;
+        node.style.height = `${(y1 - y0) / viewHeight * 100}%`;
+        mapNode.appendChild(node);
+      }
+    }
     for (const obstacle of state.map.obstacles || []) {
       const [loX, loY] = obstacle.min_ned_m; const [hiX, hiY] = obstacle.max_ned_m;
       const node = document.createElement("div"); node.className = "map-marker obstacle-marker";
@@ -366,10 +540,21 @@
       node.style.top = `${(maxY - (loY + hiY) / 2) / viewHeight * 100}%`;
       node.style.width = `${(hiX - loX) / viewWidth * 100}%`; node.style.height = `${(hiY - loY) / viewHeight * 100}%`; node.title = `${obstacle.id || "obstacle"} · measured render mesh AABB`; mapNode.appendChild(node);
     }
-    const starts = state.validation?.actual_start || {};
+    const starts = state.validation?.actual_start || state.spawnCurrent?.active?.actual_start || {};
     for (const [name, item] of Object.entries(starts)) {
       if (!Array.isArray(item.position_ned_m)) continue;
       const node = document.createElement("div"); node.className = "map-marker start-marker"; place(node, item.position_ned_m); node.title = `${name} 实测起点`; mapNode.appendChild(node);
+    }
+    if (spawnEditable()) {
+      const invalid = spawnDraftError();
+      for (const [name, item] of Object.entries(state.spawnDraft)) {
+        const node = document.createElement('button'); node.type = 'button';
+        node.className = `map-marker spawn-draft ${invalid ? 'invalid' : ''}`;
+        node.dataset.spawnMarker = name; node.title = `${name} 候选出生点，拖动修改`;
+        node.setAttribute('aria-label', `${name} 候选出生点`);
+        node.innerHTML = `<span class="marker-label">${escapeHtml(name)}</span>`;
+        place(node, item.position_ned_m); node.disabled = spawnLocked(); mapNode.appendChild(node);
+      }
     }
     const preview = state.validation?.terminal_slots_preview || state.mission?.terminal_slots_preview || {};
     for (const [name, value] of Object.entries(preview)) {
@@ -383,7 +568,7 @@
       const node = document.createElement("div"); node.className = "map-marker slot-marker current-slot"; place(node, value); node.innerHTML = `<span class="marker-label">实际目标 ${escapeHtml(name)}</span>`; node.title = "B/A 当前回报的编队或临时跟随目标"; mapNode.appendChild(node);
     }
     const formGoal = ["goal-x", "goal-y", "goal-z"].map((id) => Number($(id).value));
-    const formGoalIsValid = formGoal.every(Number.isFinite);
+    const formGoalIsValid = formGoal.every(Number.isFinite) && $("goal-x").value !== '' && $("goal-y").value !== '';
     const missionGoal = state.mission?.config?.leader_goal_ned_m;
     const draftGoal = state.selectedGoal || state.validation?.config?.leader_goal_ned_m
       || (formGoalIsValid && !ACTIVE_MISSION_STATES.has(state.mission?.state) ? formGoal : null);
@@ -500,7 +685,7 @@
     renderRuntime(mission.runtime);
     renderMap();
     const active = ACTIVE_MISSION_STATES.has(mission.state);
-    const spawnMatches = !state.capabilities?.supports?.spawn_edit || (state.capabilities.spawn_verified === true
+    const spawnMatches = !state.capabilities?.supports?.spawn_edit || (state.capabilities.spawn_verified === true && !spawnDraftChanged()
       && mission.config?.spawn_configuration_id === state.capabilities.spawn_configuration_id
       && mission.config?.spawn_revision === state.capabilities.spawn_revision);
     setButton("start-mission", mission.state === "READY" && Boolean(state.capabilities?.flight_enabled) && !mission.manual_intervention_required && spawnMatches);
@@ -844,7 +1029,17 @@
       state.telemetryDisconnected = false;
       state.apiBase = normalizeBase($("api-base").value); state.token = $("operator-token").value.trim(); state.cameraBase = $("camera-base").value.trim(); persist();
       const [caps, map] = await Promise.all([api("/capabilities"), api("/maps/current")]);
-      state.capabilities = caps; state.map = map; state.savedVehicleNames = [...(caps.vehicle_names || [])]; persist(); renderCapabilities(); renderMap(); renderCameras();
+      state.capabilities = caps; state.map = map; state.savedVehicleNames = [...(caps.vehicle_names || [])]; persist();
+      if (caps.supports?.spawn_edit) {
+        state.spawnCurrent = await api('/spawn-configurations/current');
+        state.spawnItem = state.spawnCurrent.active;
+        if (!state.spawnItem && state.spawnConfigurationId) {
+          try { state.spawnItem = await api(`/spawn-configurations/${encodeURIComponent(state.spawnConfigurationId)}`); }
+          catch (error) { if (error.status !== 404) throw error; }
+        }
+        resetSpawnDraft();
+      }
+      renderCapabilities(); renderMap(); renderCameras();
       setPill("operator-connection", true, "任务 API 已连接"); message("能力和真实地图已读取。", "success");
       if (state.savedMissionId) {
         try {
@@ -884,6 +1079,8 @@
     }
     state.capabilities = null;
     state.map = null;
+    state.spawnCurrent = null; state.spawnDraft = null; state.spawnItem = null;
+    $("spawn-panel").hidden = true;
     state.mission = null;
     state.selectedGoal = null;
     state.formMissionId = "";
@@ -1057,6 +1254,52 @@
     state.token = $("operator-token").value.trim();
     persist();
   });
+  $("spawn-reset").addEventListener('click', resetSpawnDraft);
+  $("spawn-validate").addEventListener('click', () => { void runSpawnAction('validate'); });
+  $("spawn-apply").addEventListener('click', () => { void runSpawnAction('apply'); });
+  $("spawn-verify").addEventListener('click', () => { void runSpawnAction('verify'); });
+  $("spawn-fields").addEventListener('change', (event) => {
+    const input = event.target.closest('input[data-spawn-name]');
+    if (!input || !spawnEditable() || spawnLocked()) return;
+    const point = state.spawnDraft[input.dataset.spawnName]?.position_ned_m;
+    if (!point) return;
+    point[Number(input.dataset.spawnAxis)] = input.value.trim() === '' ? NaN : Number(input.value);
+    resetRequest('spawn-validate'); resetRequest('spawn-create');
+    resetFormRequests(); updateSpawnControls();
+  });
+  function mapPointFromEvent(event) {
+    const rect = $("map").getBoundingClientRect();
+    const [loX, hiX, loY, hiY] = state.map.bounds_xy_m;
+    const aspect = rect.width / rect.height;
+    const width = Math.max(hiX - loX, (hiY - loY) * aspect) / state.mapZoom;
+    const height = width / aspect;
+    return [(loX + hiX - width) / 2 + (event.clientX - rect.left) / rect.width * width,
+      (loY + hiY + height) / 2 - (event.clientY - rect.top) / rect.height * height];
+  }
+  $("map").addEventListener('pointerdown', (event) => {
+    const marker = event.target.closest('.spawn-draft');
+    if (!marker || !spawnEditable() || spawnLocked()) return;
+    state.spawnDragging = marker.dataset.spawnMarker;
+    event.preventDefault(); event.stopPropagation();
+  });
+  document.addEventListener('pointermove', (event) => {
+    if (!state.spawnDragging || !spawnEditable()) return;
+    const [x, y] = mapPointFromEvent(event);
+    const margin = Number(state.map.spawn_rules.takeoff_clearance_m);
+    const regions = state.map.spawn_rules.regions.map(({ bounds_xy_m: b }) => [
+      Math.max(b[0] + margin, Math.min(b[1] - margin, x)),
+      Math.max(b[2] + margin, Math.min(b[3] - margin, y))]);
+    const nearest = regions.sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y))[0];
+    state.spawnDraft[state.spawnDragging].position_ned_m.splice(0, 2, ...nearest.map((v) => Number(v.toFixed(2))));
+    renderMap();
+    $("map-coordinates").textContent = `${state.spawnDragging} 候选起点：${nearest[0].toFixed(2)}, ${nearest[1].toFixed(2)} NED`;
+  });
+  document.addEventListener('pointerup', () => {
+    if (!state.spawnDragging) return;
+    state.spawnDragging = null; state.suppressMapClickUntil = Date.now() + 250;
+    resetRequest('spawn-validate'); resetRequest('spawn-create');
+    resetFormRequests(); renderSpawn();
+  });
   ["goal-x", "goal-y", "goal-z", "formation-shape", "formation-spacing"].forEach((id) => $(id).addEventListener("input", () => {
     if (["goal-x", "goal-y", "goal-z"].includes(id)) state.selectedGoal = null;
     resetFormRequests();
@@ -1068,7 +1311,7 @@
   $("map").addEventListener("click", (event) => {
     // Vehicle markers are interactive for map定位.  The goal marker is
     // pointer-transparent so clicking it still selects a new endpoint.
-    if (event.target.closest(".drone-marker") || ACTIVE_MISSION_STATES.has(state.mission?.state)) return;
+    if (event.target.closest(".drone-marker, .spawn-draft") || state.spawnBusy || Date.now() < state.suppressMapClickUntil || ACTIVE_MISSION_STATES.has(state.mission?.state)) return;
     if (!state.map) return;
     if (state.capabilities?.supports?.goal_edit === false) {
       $("map-coordinates").textContent = "城市单机终点固定为场景中的 MissionEnd";
