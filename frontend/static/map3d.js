@@ -22,14 +22,14 @@ function start() {
   stage.appendChild(renderer.domElement);
   renderer.domElement.setAttribute('aria-label', '实时三维点云，可拖动旋转与缩放');
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#101e32');
+  scene.background = new THREE.Color('#f1f6f4');
   const camera = new THREE.PerspectiveCamera(48, 1, .1, 500);
   camera.position.set(24, 22, 30);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.maxDistance = 160;
   controls.minDistance = 2;
-  const grid = new THREE.GridHelper(80, 40, '#355270', '#233b56'); scene.add(grid);
+  const grid = new THREE.GridHelper(80, 40, '#9ebfb0', '#d8e4de'); scene.add(grid);
   const geometry = new THREE.BufferGeometry();
   const positions = new Float32Array(MAX_POINTS * 3), colors = new Float32Array(MAX_POINTS * 3);
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
@@ -66,10 +66,15 @@ function start() {
     line.geometry.dispose();
     line.geometry = new THREE.BufferGeometry().setFromPoints(points.map((p) => new THREE.Vector3(...nedToView(p))));
   }
-  function fit() {
-    if (!latest) return;
-    const center = new THREE.Vector3(...nedToView(latest.header.origin_ned_m));
-    controls.target.copy(center); camera.position.copy(center).add(new THREE.Vector3(23, 20, 27)); controls.update();
+  function fit(top = false) {
+    let origin = latest?.header.origin_ned_m;
+    let distance = 35;
+    if (!origin && overlayData?.map?.bounds_xy_m) {
+      const [x0,x1,y0,y1]=overlayData.map.bounds_xy_m;
+      origin=[(x0+x1)/2,(y0+y1)/2,0];distance=Math.max(20,x1-x0,y1-y0);
+    }
+    const center = new THREE.Vector3(...nedToView(origin || [0,0,0]));
+    controls.target.copy(center); camera.position.copy(center).add(top?new THREE.Vector3(.001,distance*1.3,0):new THREE.Vector3(distance*.65,distance*.6,distance*.75)); controls.update();
   }
   function apply(data) {
     const applyStarted=performance.now();
@@ -143,13 +148,16 @@ function start() {
     marker.position.set(...nedToView(point)); group.add(marker);
   }
   function drawOverlays() {
-    overlays.visible = mode === 'live';
+    overlays.visible = mode !== 'replay';
     if (!overlays.visible) { $('mapping-overlays').textContent = '青色为传感器扫描位置与轨迹；回放不叠加当前真实任务，避免混淆场景。'; return; }
     const map = overlayData?.map;
     const mapKey = map ? JSON.stringify(map) : '';
     staticGroup.visible = $('mapping-reference').checked;
+    aircraftGroup.visible = $('mapping-aircraft').checked;
+    taskGroup.visible = $('mapping-goals').checked;
     if (mapKey !== activeMapRevision) {
       disposeGroup(staticGroup); activeMapRevision = mapKey;
+      if (!latest && map) fit();
       for (const box of map?.obstacles || []) {
         try {
           const lo = nedToView(box.min_ned_m), hi = nedToView(box.max_ned_m);
@@ -170,11 +178,12 @@ function start() {
       const color = palette[names.length % palette.length];
       addMarker(aircraftGroup, drone.position_ned_m, color, .35); names.push(name);
       const trail = trails.get(name);
-      if (trail?.length > 1) {
+      if ($('mapping-trails').checked && trail?.length > 1) {
         const line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color }));
         setLine(line, trail); aircraftGroup.add(line);
       }
     }
+    if (!latest && map) {$('mapping-empty').hidden=true;$('mapping-source-badge').textContent='后端地图参考 · 尚无在线 LiDAR';}
     $('mapping-overlays').textContent = `青色：扫描位置/轨迹；橙色：任务终点；紫色：待创建终点；黄色：槽位。实时机群：${names.join('、') || '等待有效遥测'}。参考图层需与扫描来自同一仿真实例。`;
   }
 
@@ -217,7 +226,8 @@ function start() {
     socket.onerror = () => socket.close();
   }
   $('mapping-pause').addEventListener('click', () => { paused = !paused; $('mapping-pause').textContent = paused ? '继续画面' : '暂停画面'; if (!paused && pending) { apply(pending); pending = null; } });
-  $('mapping-fit').addEventListener('click', fit);
+  $('mapping-fit').addEventListener('click', () => fit());
+  $('mapping-top').addEventListener('click', () => fit(true));
   $('mapping-grid').addEventListener('change', () => { grid.visible = $('mapping-grid').checked; });
   $('mapping-point-size').addEventListener('input', () => { cloud.material.size = Number($('mapping-point-size').value) / 100; });
   window.addEventListener('uav:telemetry', (event) => {
@@ -235,7 +245,7 @@ function start() {
   window.addEventListener('uav:map-overlays', (event) => { overlayData = event.detail; });
   window.addEventListener('pagehide', () => { closed = true; socket?.close(); });
   window.addEventListener('pageshow', (event) => { if (event.persisted) { closed = false; connect(); } });
-  new ResizeObserver(() => { camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(stage.clientWidth, stage.clientHeight, false); }).observe(stage);
+  new ResizeObserver(() => { if(!stage.clientWidth||!stage.clientHeight)return;camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(stage.clientWidth, stage.clientHeight, false); }).observe(stage);
   new IntersectionObserver((entries) => { inView = entries[0].intersectionRatio >= .25; }, { threshold: [.25] }).observe(stage);
   setInterval(async () => {
     if (reportBusy || !serviceSession || closed) return;

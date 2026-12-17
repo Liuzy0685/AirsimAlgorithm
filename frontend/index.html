@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>大创无人机 · 任务控制台</title>
-    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/style.css?v=20261216" />
+    <link rel="stylesheet" href="/static/console.css?v=20261216-selected-next" />
   </head>
   <body>
     <header class="topbar">
@@ -47,14 +48,18 @@
         <div class="panel-heading"><div><p class="eyebrow">LIVE 3D MAPPING</p><h2 id="mapping-heading">实时三维局部地图</h2></div><span id="mapping-status" class="status-pill offline">等待地图服务</span></div>
         <div class="mapping-toolbar">
           <button id="mapping-pause" class="secondary-button" type="button">暂停画面</button>
-          <button id="mapping-fit" class="secondary-button" type="button">全景视角</button>
+          <button id="mapping-fit" class="secondary-button" type="button">视角复位</button>
+          <button id="mapping-top" class="secondary-button" type="button">俯视</button>
           <label><input id="mapping-follow" type="checkbox" /> 跟随扫描位置</label>
           <label><input id="mapping-grid" type="checkbox" checked /> 参考网格</label>
-          <label><input id="mapping-reference" type="checkbox" /> 静态地图参考</label>
+          <label><input id="mapping-reference" type="checkbox" checked /> 静态地图参考</label>
           <label><input id="mapping-detection" type="checkbox" checked /> 实测检测扇区</label>
+          <label><input id="mapping-aircraft" type="checkbox" checked /> 实时机位</label>
+          <label><input id="mapping-trails" type="checkbox" checked /> 航迹</label>
+          <label><input id="mapping-goals" type="checkbox" checked /> 任务与槽位</label>
           <label>点大小 <input id="mapping-point-size" type="range" min="3" max="18" value="8" aria-label="三维点大小" /></label>
         </div>
-        <div class="mapping-stage" id="mapping-stage"><div id="mapping-empty" class="mapping-empty">等待点云。可先使用离线回放，无需启动仿真。</div><div id="mapping-source-badge" class="mapping-source-badge">未连接</div></div>
+        <div class="mapping-stage" id="mapping-stage"><div id="mapping-empty" class="mapping-empty">等待真实地图与在线 LiDAR；未接入的数据不会由模拟数据代替。</div><div id="mapping-source-badge" class="mapping-source-badge">未连接</div></div>
         <div class="mapping-metrics"><span id="mapping-count">0 个表面点</span><span id="mapping-age">扫描时间：—</span><span id="mapping-detail">局部范围 20 m · 体素 0.20 m</span><span id="mapping-render">渲染：—</span></div>
         <p id="mapping-message" class="mapping-note">拖动旋转，滚轮缩放，右键平移。点云是已观测表面；空白区域不代表无障碍。</p>
         <p id="mapping-overlays" class="mapping-note">青色为传感器扫描位置与轨迹；无人机和任务图层仅在实时模式叠加。</p>
@@ -66,7 +71,7 @@
         <article class="panel map-panel">
           <div class="panel-heading">
             <div><p class="eyebrow">WORLD NED MAP</p><h2>真实地图与任务选点</h2></div>
-            <div class="map-actions"><button id="zoom-out" type="button">−</button><button id="zoom-reset" type="button">重置</button><button id="zoom-in" type="button">＋</button></div>
+            <div class="map-actions"><label><input id="map-obstacles" type="checkbox" checked /> 障碍参考</label><button id="zoom-out" type="button">−</button><button id="zoom-reset" type="button">重置</button><button id="zoom-in" type="button">＋</button></div>
           </div>
           <div id="map" class="map" aria-label="World NED map"><div class="map-empty">连接任务 API 后读取真实地图</div></div>
           <div class="map-footer"><span id="map-coverage">地图覆盖范围：—</span><span id="map-coordinates">点击地图设置领航机终点</span></div>
@@ -88,8 +93,10 @@
           <button id="spawn-validate" class="secondary-button" type="button">校验起点</button>
           <button id="spawn-apply" class="primary-button" type="button">创建并应用起点</button>
           <button id="spawn-verify" class="secondary-button" type="button" hidden>复核外部仿真</button>
+          <button id="prepare-next-mission" class="secondary-button" type="button" disabled>按已保存起点准备下一轮</button>
         </div>
         <p id="spawn-message" class="message" role="status"></p>
+        <p id="next-mission-hint" class="muted">任务结束且清理确认后，可重启受控仿真让无人机重新生成在已保存起点；不会自动起飞。</p>
       </section>
 
       <section class="panel mission-panel">
@@ -142,7 +149,8 @@
       </div>
     </main>
     <script type="importmap">{"imports":{"three":"/static/vendor/three.module.js"}}</script>
-    <script src="/static/app.js?v=20261129-01" defer></script>
-    <script type="module" src="/static/map3d.js?v=20261129-03"></script>
+    <script src="/static/console-shell.js?v=20261216-selected-next" defer></script>
+    <script src="/static/app.js?v=20261216-connection-health" defer></script>
+    <script type="module" src="/static/map3d.js?v=20261216"></script>
   </body>
 </html>

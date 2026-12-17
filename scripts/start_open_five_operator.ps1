@@ -3,7 +3,8 @@ param(
     [string]$Project=(Join-Path $PSScriptRoot '..\..\Map\CityAirSimSandbox\Blocks.uproject'),
     [string]$EditorExe='D:\30817\UE_4.27\Engine\Binaries\Win64\UE4Editor.exe',
     [string]$PythonExe=(Join-Path $env:LOCALAPPDATA 'Python\pythoncore-3.14-64\python.exe'),
-    [int]$Port=8790
+    [int]$Port=8790,
+    [string]$AirSimPythonClientPath=$env:AIRSIM_PYTHONCLIENT_PATH
 )
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
@@ -12,7 +13,18 @@ if(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyCont
 $env:PYTHONDONTWRITEBYTECODE='1';$env:PYTHONIOENCODING='utf-8'
 $deps=Join-Path $repo '..\AirsimAlgorithm-feature-wang\tmp\c_frontend_integration\runs\c_integration\venv\Lib\site-packages'
 if(Test-Path -LiteralPath $deps){$env:PYTHONPATH=$deps+';'+$env:PYTHONPATH}
-$env:AIRSIM_PYTHONCLIENT_PATH=Join-Path $repo '..\airsim\AirSim-main\PythonClient'
+if ($AirSimPythonClientPath) {
+    if (-not (Test-Path -LiteralPath (Join-Path $AirSimPythonClientPath 'airsim\__init__.py'))) {
+        throw 'AirSimPythonClientPath must contain airsim\__init__.py. Existing environment was not changed.'
+    }
+    $env:AIRSIM_PYTHONCLIENT_PATH=(Resolve-Path -LiteralPath $AirSimPythonClientPath).Path
+} else {
+    $bundledAirSimClient=Join-Path $repo '..\airsim\AirSim-main\PythonClient'
+    if (Test-Path -LiteralPath (Join-Path $bundledAirSimClient 'airsim\__init__.py')) {
+        $env:AIRSIM_PYTHONCLIENT_PATH=(Resolve-Path -LiteralPath $bundledAirSimClient).Path
+    }
+    # Otherwise retain normal import resolution, including a configured virtualenv .pth file.
+}
 New-Item -ItemType Directory -Path $runtime -Force | Out-Null
 $stamp=Get-Date -Format yyyyMMdd_HHmmss
 $stop=Join-Path $runtime ("service_"+$stamp+'.STOP')

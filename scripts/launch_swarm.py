@@ -100,9 +100,13 @@ def _stop_group(processes: list[tuple[str, subprocess.Popen]]) -> None:
                     f"Could not request graceful shutdown for process {proc.pid}: {exc}. "
                     "It was left running.", file=sys.stderr,
                 )
+    # All children receive stop first and share one cleanup grace period.
+    # Waiting 90 seconds per child made five hung controllers look like a
+    # frozen API for up to 7.5 minutes, without adding cleanup evidence.
+    deadline = time.monotonic() + 90.
     for _, proc in processes:
         try:
-            proc.wait(timeout=90)
+            proc.wait(timeout=max(0., deadline-time.monotonic()))
         except subprocess.TimeoutExpired:
             print(
                 f"Process {proc.pid} did not stop in time; leaving it running for safety.",

@@ -77,6 +77,7 @@
     spawnItem: null,
     spawnConfigurationId: storedValue('uav.operator.spawnConfigurationId'),
     spawnBusy: false,
+    spawnWatch: null,
     spawnDragging: null,
     suppressMapClickUntil: 0,
     formMissionId: "",
@@ -86,6 +87,14 @@
     mapZoom: 1,
     eventSequence: Number(storedValue("uav.operator.eventSequence", "0")),
     backendLoading: false,
+    backendOffline: false,
+    healthBusy: false,
+    connectionEpoch: 0,
+    apiControllers: new Set(),
+    operationWatch: null,
+    missionPollBusy: false,
+    preflightBusy: false,
+    currentPage: location.hash.slice(1) || 'overview',
     recoveryNotice: storedJson("uav.operator.recoveryNotice", null),
   };
 
@@ -169,22 +178,67 @@
 
   async function api(path, options = {}) {
     if (!state.token) throw new Error("请先输入操作令牌");
+    const requestId = options.body?.request_id;
+    const method = options.method || 'GET';
+    if(state.backendOffline && method!=='GET' && !state.backendLoading)throw new Error('任务 API 失联，执行结果尚未确认。请重新连接并读取当前状态，不要重复发送操作。');
+    const controller = new AbortController();
+    const epoch=state.connectionEpoch;
+    state.apiControllers.add(controller);
+    const timeout = setTimeout(()=>controller.abort(),method==='GET'?8000:120000);
+    const labels = {'/capabilities':'读取后端能力','/maps/current':'读取地图信息','/spawn-configurations/current':'读取当前出生点','/spawn-configurations/validate':'静态出生点校验','/spawn-configurations':'创建出生点配置','/missions/validate':'任务运行时预检','/missions':'创建任务','/recovery/check':'只读安全恢复检查'};
+    const label = labels[path] || (path.endsWith('/apply')?'应用出生点并复核实际机位':path.endsWith('/verify')?'复核外部仿真':path.endsWith('/recovery-land')?'请求失败任务恢复降落':path.endsWith('/start')?'请求启动任务':path.endsWith('/stop')?'请求停止并降落':path.endsWith('/formation')?'提交队形配置':path.startsWith('/operations/')?'读取操作状态':'读取任务状态');
+    const startedAt = performance.now();
+    const progress = {id:crypto.randomUUID(),path,requestId,label,startedAt,interactive:method!=='GET'||state.backendLoading};
+    window.dispatchEvent(new CustomEvent('uav:request',{detail:{...progress,phase:'start'}}));
     const headers = { Authorization: `Bearer ${state.token}` };
     if (options.body !== undefined) {
       headers["Content-Type"] = "application/json";
       options = { ...options, body: JSON.stringify(options.body) };
     }
-    let response;
     try {
-      response = await fetch(`${state.apiBase}${path}`, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+      let response;
+      try {
+        response = await fetch(`${state.apiBase}${path}`, { ...options, signal:controller.signal, headers: { ...headers, ...(options.headers || {}) } });
+      } catch (error) {
+        if(epoch===state.connectionEpoch)markBackendOffline();
+        throw new Error(error.name==='AbortError'?'任务 API 请求超时，结果未知。请重新连接查询原操作，不要直接重发。':`无法连接任务 API：${error.message}`);
+      }
+      const text = await response.text();
+      if(epoch!==state.connectionEpoch){const cancelled=new Error('连接已切换，已忽略旧请求结果');cancelled.code='connection_changed';throw cancelled;}
+      let body = null;
+      try { body = text ? JSON.parse(text) : null; } catch (_) { body = { message: text || "空响应" }; }
+      if (!response.ok) throw apiError(response.status, body);
+      window.dispatchEvent(new CustomEvent('uav:request',{detail:{...progress,phase:'finish',ok:true,elapsedMs:performance.now()-startedAt}}));
+      return body;
     } catch (error) {
-      throw new Error(`无法连接任务 API：${error.message}`);
-    }
-    const text = await response.text();
-    let body = null;
-    try { body = text ? JSON.parse(text) : null; } catch (_) { body = { message: text || "空响应" }; }
-    if (!response.ok) throw apiError(response.status, body);
-    return body;
+      if(epoch!==state.connectionEpoch){error=new Error('连接已切换，已忽略旧请求结果');error.code='connection_changed';}
+      if(controller.signal.aborted&&epoch===state.connectionEpoch)markBackendOffline();
+      window.dispatchEvent(new CustomEvent('uav:request',{detail:{...progress,phase:'finish',ok:false,error:`${error.code||'请求失败'}：${error.message}`,elapsedMs:performance.now()-startedAt}}));
+      throw error;
+    } finally {clearTimeout(timeout);state.apiControllers.delete(controller);}
+  }
+
+  function invalidateApiRequests(){
+    state.connectionEpoch++;
+    state.operationWatch=null;
+    for(const controller of state.apiControllers)controller.abort();
+    state.apiControllers.clear();
+  }
+
+  function markBackendOffline(){
+    state.backendOffline=true;
+    setPill('operator-connection',false,'任务 API 失联 · 历史状态');
+    $('mission-state').textContent='连接失效 · 最后状态 '+readableState(state.mission?.state);
+    ['validate-mission','create-mission','start-mission','stop-mission','apply-formation','recovery-check','recovery-land','spawn-apply','spawn-validate','spawn-verify','prepare-next-mission'].forEach(id=>setButton(id,false));
+    message('任务 API 无响应。当前任务与清理结果仅为最后记录，不能确认已经停止或释放控制权。请重新连接查询；不会自动重发飞行操作。','error');
+  }
+
+  async function checkBackendHealth(){
+    if(state.healthBusy||state.backendLoading||state.telemetryDisconnected||!state.capabilities||!state.token)return;
+    state.healthBusy=true;
+    const epoch=state.connectionEpoch;
+    try{await api('/capabilities');}catch(_){if(epoch===state.connectionEpoch)markBackendOffline();}
+    finally{state.healthBusy=false;}
   }
 
   function newRequestId(kind) {
@@ -240,10 +294,10 @@
     return ({ READY: "待启动", STARTING: "启动中", TAKING_OFF: "起飞中", RUNNING: "飞行中", STOPPING: "停止中", LANDING: "降落中", COMPLETED: "已完成", STOPPED: "已停止", FAILED: "失败", INTERRUPTED: "已中断" })[value] || value || "未知";
   }
 
-  function setButton(id, enabled) { $(id).disabled = !enabled; }
+  function setButton(id, enabled) { $(id).disabled = !enabled || state.backendOffline; }
 
   function updateMissionEditingState() {
-    const locked = ACTIVE_MISSION_STATES.has(state.mission?.state);
+    const locked = state.backendOffline || ACTIVE_MISSION_STATES.has(state.mission?.state) || state.preflightBusy;
     ["goal-x", "goal-y", "goal-z", "formation-shape", "formation-spacing"].forEach((id) => {
       $(id).disabled = locked;
     });
@@ -251,16 +305,24 @@
       $("formation-shape").disabled = true;
       $("formation-spacing").disabled = true;
     }
+    if (!state.capabilities) ['goal-x','goal-y','goal-z','formation-shape','formation-spacing'].forEach(id=>{$(id).disabled=true;});
     const startsReady = !state.capabilities?.supports?.spawn_edit ||
       (state.capabilities.spawn_verified === true && !spawnDraftChanged() && !state.spawnBusy);
     setButton("validate-mission", Boolean(state.capabilities) && !locked && startsReady);
     setButton("create-mission", Boolean(state.capabilities) && !locked && startsReady);
+    if (state.capabilities?.supports?.initial_formation !== false && !state.capabilities?.shapes?.includes($('formation-shape').value)) {
+      setButton('validate-mission',false);setButton('create-mission',false);
+    }
     if (!startsReady && state.capabilities?.supports?.spawn_edit) setButton("start-mission", false);
     const note = $("goal-z-note");
     if (note && state.mission?.mission_id && !locked) {
       note.textContent = "当前任务终点已由后端记录；修改 X/Y 后请点击“创建任务”创建新任务。提交队形修改只修改队形，不修改终点。Z 仍由后端能力接口固定。";
-    } else if (note && locked) {
+    } else if (note && ACTIVE_MISSION_STATES.has(state.mission?.state)) {
       note.textContent = "任务执行中，终点已锁定；当前版本不支持飞行中修改终点。";
+    } else if (note && state.preflightBusy) {
+      note.textContent = '预检进行中，配置暂时锁定；请查看真实请求耗时与返回结果。';
+    } else if (note) {
+      note.textContent='终点可通过地图或 X/Y 输入修改；巡航 Z 和执行权限以能力接口为准。';
     }
     if (note && state.capabilities?.supports?.goal_edit === false) note.textContent = "城市单机使用已验证的 PlayerStart → MissionEnd；终点和巡航高度固定。";
     if (note && !startsReady) note.textContent = "五机起点尚未实际应用并复核。请先通过起点配置接口完成应用/验证，再重新读取后端能力。";
@@ -274,6 +336,8 @@
     const z = $("goal-z").value === "" ? Number(zDefault) : Number($("goal-z").value);
     const spacing = Number($("formation-spacing").value);
     if (![x, y, z, spacing].every(Number.isFinite)) throw new Error("终点坐标和队形间距必须是有效数字");
+    if ($('goal-x').value.trim()==='' || $('goal-y').value.trim()==='') throw new Error('请先选择或输入终点坐标');
+    if (caps?.supports?.initial_formation !== false && !caps?.shapes?.includes($('formation-shape').value)) throw new Error('当前后端未开放此队形');
     return { x, y, z, spacing, shape: $("formation-shape").value };
   }
 
@@ -281,7 +345,7 @@
     if (!state.capabilities || !state.map) throw new Error("请先读取能力和地图");
     const form = formValues();
     const body = {
-      request_id: newRequestId(kind),
+      request_id: '',
       map_id: state.map.map_id,
       map_revision: state.map.map_revision,
       vehicle_names: state.capabilities.vehicle_names,
@@ -294,6 +358,13 @@
       body.spawn_configuration_id = state.capabilities.spawn_configuration_id;
       body.spawn_revision = state.capabilities.spawn_revision;
     }
+    const signature = bodySignature(body);
+    // Include map/spawn revisions, not just editable fields. Preserve the ID for exact retries.
+    // Legacy stored IDs have no signature and must not be reused for new content.
+    if (state.requestSignatures[kind] !== signature) resetRequest(kind);
+    body.request_id = newRequestId(kind);
+    state.requestSignatures[kind] = signature;
+    persist();
     return body;
   }
 
@@ -326,8 +397,12 @@
     if (supports.initial_formation === false) {
       $("formation-shape").innerHTML = '<option value="single">单机</option>';
       $("formation-spacing").value = "0";
-    } else if (!$("formation-shape").querySelector('option[value="line"]')) {
-      $("formation-shape").innerHTML = '<option value="line">横队 line</option><option value="column">纵队 column</option><option value="vee">V 字 vee</option>';
+    } else {
+      const selected = $('formation-shape').value;
+      const names = {line:'横队',column:'纵队',vee:'V 字队',diamond:'菱形',ring:'环形',circle:'环形'};
+      const choices=[...new Set([...['line','column','vee','diamond','ring'],...(caps.shapes||[])])];
+      $('formation-shape').replaceChildren(...choices.map(shape=>{const option=document.createElement('option');option.value=shape;option.disabled=!caps.shapes?.includes(shape);option.textContent=`${names[shape]||shape}${option.disabled?' · 后端暂不可用':''}`;return option;}));
+      $('formation-shape').value=caps.shapes?.includes(selected)?selected:(caps.shapes?.[0]||'');
     }
     document.querySelector('.formation-block').hidden = supports.initial_formation === false;
     ["goal-x", "goal-y"].forEach((id, i) => {
@@ -345,6 +420,7 @@
     $("recovery-check").hidden = false;
     setButton("recovery-check", !ACTIVE_MISSION_STATES.has(state.mission?.state));
     updateMissionEditingState();
+    window.dispatchEvent(new CustomEvent('uav:capabilities',{detail:caps}));
   }
 
   function spawnEditable() {
@@ -352,7 +428,9 @@
   }
 
   function spawnLocked() {
-    return state.spawnBusy || ACTIVE_MISSION_STATES.has(state.mission?.state);
+    return state.backendOffline || state.spawnBusy || Boolean(state.spawnCurrent?.pending_spawn_configuration_id)
+      || ['APPLYING','VERIFYING'].includes(state.spawnItem?.state)
+      || state.preflightBusy || ACTIVE_MISSION_STATES.has(state.mission?.state);
   }
 
   function spawnDraftChanged() {
@@ -389,6 +467,14 @@
       (state.capabilities.spawn_verified && !spawnDraftChanged());
     $("spawn-reset").disabled = locked;
     $("spawn-verify").disabled = locked;
+    const next=$('prepare-next-mission');
+    const finished=TERMINAL_MISSION_STATES.has(state.mission?.state);
+    if(next)next.disabled=locked||!finished||state.mission?.manual_intervention_required===true||!state.spawnCurrent?.active;
+    const nextHint=$('next-mission-hint');
+    if(nextHint)nextHint.textContent=state.mission?.manual_intervention_required
+      ? '上轮清理尚未确认：请先完成失败任务恢复，不能重启仿真或准备下一轮。'
+      : finished?'上轮已结束。点击“按已保存起点准备下一轮”将重启受控仿真；验证通过后重新预检、创建并手动启动新任务。'
+        :'任务运行时不能重置起点。任务结束且清理确认后，可在此准备下一轮；不会自动起飞。';
     updateMissionEditingState();
     if (invalid) $("spawn-message").textContent = invalid;
   }
@@ -400,9 +486,11 @@
     const active = state.spawnCurrent.active;
     const item = state.spawnItem || active;
     const verified = state.capabilities.spawn_verified && active?.state === 'VERIFIED' && !spawnDraftChanged();
-    setPill('spawn-status', verified, verified ? `已实测验证 · v${active.revision}` :
-      (spawnDraftChanged() ? '草稿待应用' : (item?.state || '候选位置')));
-    $("spawn-verify").hidden = !item || !['AWAITING_RESTART', 'NEEDS_RECHECK'].includes(item.state);
+    const applying = ['APPLYING','VERIFYING'].includes(item?.state) || state.spawnCurrent.pending_spawn_configuration_id;
+    setPill('spawn-status', verified, applying ? `${item?.state==='VERIFYING'?'复核中':'应用中'} · 等待后端确认` : verified ? `已实测验证 · v${active.revision}` :
+      (['FAILED','INTERRUPTED'].includes(item?.state) ? `${item.state==='FAILED'?'应用失败':'应用已中断'} · 尚未验证` : spawnDraftChanged() ? '草稿待应用' : (item?.state || '候选位置')));
+    $("spawn-verify").hidden = !item || !['AWAITING_RESTART', 'NEEDS_RECHECK', 'FAILED','INTERRUPTED'].includes(item.state);
+    $("spawn-verify").textContent = '复核现有仿真';
     const fields = $("spawn-fields");
     fields.innerHTML = state.capabilities.vehicle_names.map((name) => {
       const point = state.spawnDraft[name]?.position_ned_m || [0, 0, 0];
@@ -414,14 +502,17 @@
     fields.querySelectorAll('input').forEach((input) => { input.disabled = spawnLocked(); });
     if (!$("spawn-message").textContent || $("spawn-message").dataset.default === 'true') {
       $("spawn-message").textContent = verified ? '起点已实测验证。改动草稿后需重新应用。' :
-        '拖动地图上的起点或输入坐标；应用会重启受控仿真并复核，不会自动起飞。';
+        ['FAILED','INTERRUPTED'].includes(item?.state) ? `${item.state}：${item.reason || '上次应用未完成'}。当前未允许创建任务；仿真仍存在且匹配时可复核，否则需重新应用。` :
+          '拖动地图上的起点或输入坐标；应用会重启受控仿真并复核，不会自动起飞。';
       $("spawn-message").dataset.default = 'true';
     }
     updateSpawnControls();
   }
 
   function resetSpawnDraft() {
-    const source = state.spawnCurrent?.active?.vehicle_starts || state.spawnCurrent?.default_vehicle_starts;
+    const source = state.spawnCurrent?.active?.vehicle_starts
+      || (['APPLYING','VERIFYING','INTERRUPTED','FAILED','AWAITING_RESTART','NEEDS_RECHECK'].includes(state.spawnItem?.state) ? state.spawnItem.vehicle_starts : null)
+      || state.spawnCurrent?.default_vehicle_starts;
     state.spawnDraft = source ? JSON.parse(JSON.stringify(source)) : null;
     resetRequest('spawn-validate'); resetRequest('spawn-create');
     $("spawn-message").dataset.default = 'true';
@@ -445,27 +536,59 @@
   }
 
   async function pollSpawnOperation(requestId, configurationId) {
-    for (let attempt = 0; attempt < 120; attempt++) {
-      const operation = await api(`/operations/${encodeURIComponent(requestId)}`);
-      if (['COMPLETED', 'FAILED', 'REQUIRES_ACTION'].includes(operation.state)) {
-        state.spawnItem = await api(`/spawn-configurations/${encodeURIComponent(configurationId)}`);
-        await refreshSpawn(operation.state !== 'COMPLETED');
-        state.spawnItem = await api(`/spawn-configurations/${encodeURIComponent(configurationId)}`);
+    if (state.spawnWatch) return;
+    const watch = {id:`spawn-watch-${configurationId}`,requestId,label:'出生点应用与物理复核',startedAt:performance.now(),interactive:true};
+    state.spawnWatch=watch;
+    state.spawnCurrent.pending_spawn_configuration_id=configurationId;
+    window.dispatchEvent(new CustomEvent('uav:request',{detail:{...watch,phase:'start'}}));
+    let completed=false,ended=false;
+    try {
+      // Read-only queries resume across a page refresh; no Apply or Verify is replayed.
+      while (!state.telemetryDisconnected && state.spawnWatch===watch) {
+        const item = await api(`/spawn-configurations/${encodeURIComponent(configurationId)}`);
+        if (state.spawnWatch!==watch || state.telemetryDisconnected) return;
+        state.spawnItem=item;
+        const operation=requestId ? await api(`/operations/${encodeURIComponent(requestId)}`) : null;
+        const terminal=['VERIFIED','FAILED','AWAITING_RESTART','INTERRUPTED','NEEDS_RECHECK'].includes(item.state);
+        if (terminal) {
+          completed=true;
+          await refreshSpawn(item.state!=='VERIFIED');
+          state.spawnItem=item;renderSpawn();
+          if (['FAILED','INTERRUPTED'].includes(item.state)) {
+            const error=new Error(operation?.reason || item.reason || '出生点应用未完成');error.code=item.error || 'spawn_application_failed';throw error;
+          }
+          $('spawn-message').dataset.default='false';
+          $('spawn-message').textContent=item.state==='VERIFIED'
+            ? '五机实际起点已验证，可以预检并创建任务。'
+            : '仿真尚需复核；请查看具体状态，确认实例匹配后使用“复核现有仿真”。';
+          window.dispatchEvent(new CustomEvent('uav:request',{detail:{...watch,phase:'finish',ok:true,elapsedMs:performance.now()-watch.startedAt}}));
+          return;
+        }
         renderSpawn();
-        if (operation.state === 'FAILED') throw new Error(operation.reason || state.spawnItem.reason || '起点应用失败');
-        $("spawn-message").dataset.default = 'false';
-        $("spawn-message").textContent = operation.state === 'REQUIRES_ACTION'
-          ? '已有外部仿真。安全重启后点击“复核外部仿真”。' : '五机实际起点已验证，可以预检并创建任务。';
-        return;
+        const seconds=((performance.now()-watch.startedAt)/1000).toFixed(1);
+        $('spawn-message').dataset.default='false';
+        $('spawn-message').textContent=`后端状态 ${item.state} · 已等待 ${seconds} s。等待实际机位与几何复核；尚未允许创建任务，请勿重复应用。`;
+        await new Promise(resolve=>setTimeout(resolve,1000));
       }
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+    } catch(error) {
+      ended=true;
+      window.dispatchEvent(new CustomEvent('uav:request',{detail:{...watch,phase:'finish',ok:false,error:error.message,elapsedMs:performance.now()-watch.startedAt}}));
+      throw error;
+    } finally {
+      if(!completed&&!ended) window.dispatchEvent(new CustomEvent('uav:request',{detail:{...watch,phase:'finish',ok:false,error:'状态查询已停止，尚未确认应用结果。重新连接只查询原配置，不重发应用。',elapsedMs:performance.now()-watch.startedAt}}));
+      if(state.spawnWatch===watch)state.spawnWatch=null;
     }
-    $("spawn-message").dataset.default = 'false';
-    $("spawn-message").textContent = '应用仍在进行；稍后重新连接查看状态。';
   }
 
   async function runSpawnAction(action) {
     if (spawnLocked()) return;
+    if(action==='next'){
+      if(!TERMINAL_MISSION_STATES.has(state.mission?.state)||state.mission.manual_intervention_required||!state.spawnCurrent?.active)return;
+      if(!window.confirm('将安全重启本服务管理的仿真，使无人机重新生成在已保存起点。不会飞回起点，也不会自动起飞。是否准备下一轮？'))return;
+      state.spawnDraft=JSON.parse(JSON.stringify(state.spawnCurrent.active.vehicle_starts));
+      resetRequest('spawn-validate');resetRequest('spawn-create');
+      action='apply';
+    }
     state.spawnBusy = true; updateSpawnControls();
     try {
       if (action === 'validate') {
@@ -494,6 +617,8 @@
     } catch (error) {
       $("spawn-message").dataset.default = 'false';
       $("spawn-message").textContent = `${error.code || '操作失败'}：${error.message}`;
+      // A failed Apply must not replay an immutable old create/apply receipt on the next explicit retry.
+      if (action === 'apply') { resetRequest('spawn-validate'); resetRequest('spawn-create'); }
     } finally { state.spawnBusy = false; renderSpawn(); }
   }
 
@@ -570,7 +695,7 @@
     const formGoal = ["goal-x", "goal-y", "goal-z"].map((id) => Number($(id).value));
     const formGoalIsValid = formGoal.every(Number.isFinite) && $("goal-x").value !== '' && $("goal-y").value !== '';
     const missionGoal = state.mission?.config?.leader_goal_ned_m;
-    const draftGoal = state.selectedGoal || state.validation?.config?.leader_goal_ned_m
+    const draftGoal = state.selectedGoal
       || (formGoalIsValid && !ACTIVE_MISSION_STATES.has(state.mission?.state) ? formGoal : null);
     const sameGoal = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length >= 3 && b.length >= 3
       && a.every((value, index) => Math.abs(Number(value) - Number(b[index])) < 0.001);
@@ -630,7 +755,13 @@
 
   function renderMission(mission) {
     if (!mission) return;
-    if (state.mission?.mission_id !== mission.mission_id) state.selectedGoal = null;
+    if(state.backendOffline)return;
+    if(state.mission?.mission_id===mission.mission_id && Number(mission.revision)<Number(state.mission.revision))return;
+    if (state.mission?.mission_id !== mission.mission_id) {
+      state.selectedGoal = null;
+      state.validation = null;
+      state.validationSignature = '';
+    }
     state.mission = mission;
     state.savedMissionId = mission.mission_id;
     persist();
@@ -697,8 +828,12 @@
     setButton("recovery-land", Boolean(state.capabilities?.flight_enabled) && !active);
     updateMissionEditingState();
     const supports = state.capabilities?.supports || {};
-    setButton("apply-formation", supports.initial_formation !== false && Boolean(mission.mission_id) && (mission.state === "READY" || (mission.state === "RUNNING" && supports.runtime_formation === "requires_B_heartbeat")));
+    updateSpawnControls();
+    setButton("apply-formation", spawnMatches && supports.initial_formation !== false && Boolean(mission.mission_id) && (mission.state === "READY" || (mission.state === "RUNNING" && supports.runtime_formation === "requires_B_heartbeat")));
+    $('apply-formation').title = spawnMatches ? '只修改当前任务队形，不修改终点' : '当前任务绑定的出生点版本已过期，请重新创建任务';
+    if (!spawnMatches && mission.state==='READY') requestMessage('当前显示的旧任务绑定了过期出生点版本，请在任务规划中重新创建任务。启动与队形提交已禁用。','error');
     $("apply-formation").hidden = supports.initial_formation === false;
+    window.dispatchEvent(new CustomEvent('uav:mission',{detail:mission}));
   }
 
   function renderOperation(operation) {
@@ -829,14 +964,16 @@
       label.append(checkbox, text);
       $("camera-options").appendChild(label);
     }
-    if (!base) { list.innerHTML = '<div class="camera-card unavailable">请配置独立图像服务地址；A 任务 API 不提供视频流。</div>'; $("camera-service-status").textContent = "未配置图像服务"; return; }
     if (!vehicleNames.length) { list.innerHTML = '<div class="camera-card unavailable">能力接口尚未返回无人机列表。</div>'; $("camera-service-status").textContent = "等待无人机列表"; return; }
     list.querySelectorAll("img[data-object-url]").forEach((image) => {
       URL.revokeObjectURL(image.dataset.objectUrl);
     });
-    list.innerHTML = `<article class="camera-pair selected-camera camera-count-${selected.length}"><h3><span>已选 ${selected.length} 个摄像头</span><span class="muted">只采集勾选项</span></h3><div class="camera-views">${selected.map(({ vehicle, view }) => cameraCardMarkup(vehicle, view, base)).join("")}</div></article>`;
+    list.innerHTML = vehicleNames.map(name=>`<article class="monitor-tile" data-vehicle="${escapeHtml(name)}" tabindex="0" role="button" aria-label="切换 ${escapeHtml(name)} 主画面"><h3 data-tile-title>${escapeHtml(name)}</h3>${['first','third'].map(view=>`<div data-display-view="${view}" class="camera-card-slot">${base&&selected.some(item=>item.vehicle===name&&item.view===view)?cameraCardMarkup(name,view,base):`<div class="camera-card unavailable"><span>${!base?'未配置图像服务。请前往系统设置。':`${view==='first'?'第一':'第三'}视角未采集，请在下方勾选；不自动开启五路图像。`}</span></div>`}</div>`).join('')}</article>`).join('');
+    list.style.setProperty('--monitor-rows',String(Math.max(1,vehicleNames.length-1)));
+    window.dispatchEvent(new CustomEvent('uav:camera-rendered',{detail:{selected}}));
     $("camera-refresh-label").textContent = `${selected.length} 路按需采集 · ${state.cameraFps} FPS`;
     $("camera-service-status").textContent = state.cameraSelectionBusy ? "正在切换摄像头…" : `已选择 ${selected.length} 路 · ${state.cameraFps} FPS`;
+    if (!base) {$('camera-service-status').textContent='未配置图像服务';return;}
     void activateCameraSelection();
     void refreshCameraStatus();
     void refreshCameraFrames();
@@ -1004,20 +1141,7 @@
     persist();
     renderCameras(state.capabilities?.vehicle_names || state.savedVehicleNames);
   });
-  $("camera-list").addEventListener("click", (event) => {
-    const image = event.target.closest("img[data-camera-title]");
-    if (!image) return;
-    if (state.cameraFrameAbort) state.cameraFrameAbort.abort();
-    state.cameraLightboxOpen = true;
-    $("camera-lightbox-title").textContent = image.dataset.cameraTitle;
-    const preview = $("camera-lightbox-image");
-    preview.style.display = "none";
-    preview.src = image.src;
-    preview.onload = () => { preview.style.display = "block"; $("camera-lightbox-message").textContent = "单帧预览 · 点击右上角关闭"; };
-    preview.onerror = () => { preview.style.display = "none"; $("camera-lightbox-message").textContent = "图像服务暂时没有可用画面，请确认相机服务正在运行"; };
-    $("camera-lightbox").hidden = false;
-    $("camera-lightbox-close").focus();
-  });
+  // Click/double-click enlargement is owned by console-shell and stays in the live monitor frame.
   $("camera-lightbox-close").addEventListener("click", closeCameraLightbox);
   $("camera-lightbox").addEventListener("click", (event) => { if (event.target === $("camera-lightbox")) closeCameraLightbox(); });
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !$("camera-lightbox").hidden) closeCameraLightbox(); });
@@ -1025,14 +1149,22 @@
   async function loadBackend() {
     if (state.backendLoading) return;
     state.backendLoading = true;
+    invalidateApiRequests();
+    const epoch=state.connectionEpoch;
+    state.eventAbort?.abort();
     try {
       state.telemetryDisconnected = false;
       state.apiBase = normalizeBase($("api-base").value); state.token = $("operator-token").value.trim(); state.cameraBase = $("camera-base").value.trim(); persist();
       const [caps, map] = await Promise.all([api("/capabilities"), api("/maps/current")]);
+      if(epoch!==state.connectionEpoch)return;
       state.capabilities = caps; state.map = map; state.savedVehicleNames = [...(caps.vehicle_names || [])]; persist();
+      state.backendOffline=false;
       if (caps.supports?.spawn_edit) {
         state.spawnCurrent = await api('/spawn-configurations/current');
         state.spawnItem = state.spawnCurrent.active;
+        if (state.spawnCurrent.pending_spawn_configuration_id) {
+          state.spawnItem=await api(`/spawn-configurations/${encodeURIComponent(state.spawnCurrent.pending_spawn_configuration_id)}`);
+        }
         if (!state.spawnItem && state.spawnConfigurationId) {
           try { state.spawnItem = await api(`/spawn-configurations/${encodeURIComponent(state.spawnConfigurationId)}`); }
           catch (error) { if (error.status !== 404) throw error; }
@@ -1041,6 +1173,7 @@
       }
       renderCapabilities(); renderMap(); renderCameras();
       setPill("operator-connection", true, "任务 API 已连接"); message("能力和真实地图已读取。", "success");
+      if (!state.mission) $('mission-state').textContent='待创建任务';
       if (state.savedMissionId) {
         try {
           await loadMission(state.savedMissionId);
@@ -1051,8 +1184,17 @@
           state.savedMissionId = null; state.mission = null; persist();
         }
       }
+      if(epoch!==state.connectionEpoch)return;
       startEventLoop();
+      if (state.spawnCurrent?.pending_spawn_configuration_id && !state.spawnWatch) {
+        const pendingId=state.spawnCurrent.pending_spawn_configuration_id;
+        void pollSpawnOperation(null,pendingId).catch(error=>{$('spawn-message').dataset.default='false';$('spawn-message').textContent=`${error.code||'状态查询失败'}：${error.message}`;});
+      }
+      if (!state.telemetrySocket || state.telemetrySocket.readyState > 1) connectTelemetry();
     } catch (error) {
+      if(epoch!==state.connectionEpoch)return;
+      state.capabilities=null;updateMissionEditingState();['start-mission','apply-formation'].forEach(id=>setButton(id,false));
+      window.dispatchEvent(new CustomEvent('uav:capabilities',{detail:null}));
       setPill("operator-connection", false, "任务 API 连接失败"); message(`${error.code || "连接失败"}：${error.message}`, "error");
     } finally {
       state.backendLoading = false;
@@ -1060,6 +1202,7 @@
   }
 
   function disconnectOperator() {
+    invalidateApiRequests();
     if (state.eventAbort) {
       state.eventAbort.abort();
       state.eventAbort = null;
@@ -1073,6 +1216,7 @@
       state.operationTimer = null;
     }
     state.telemetryDisconnected = true;
+    state.spawnWatch = null;
     if (state.telemetrySocket) {
       state.telemetrySocket.close();
       state.telemetrySocket = null;
@@ -1103,12 +1247,24 @@
     $("vehicle-cleanup").textContent = "尚无各机清理结果。";
     setButton("recovery-check", false);
     updateMissionEditingState();
+    ['start-mission','stop-mission','apply-formation'].forEach(id=>setButton(id,false));
+    renderMap();
+    window.dispatchEvent(new CustomEvent('uav:disconnected'));
     message("已断开网页与任务 API、遥测的连接。令牌仍保留在浏览器中，重新连接时无需再次输入。", "success");
   }
 
   async function loadMission(missionId) {
     if (!missionId) return;
-    try { renderMission(await api(`/missions/${encodeURIComponent(missionId)}`)); } catch (error) { if (error.status === 404) { state.savedMissionId = ""; setStoredValue("uav.operator.missionId", ""); } else message(`查询任务失败：${error.message}`, "error"); }
+    try {
+      const result=await api(`/missions/${encodeURIComponent(missionId)}`);
+      // An old polling request may finish after a new mission has been created.
+      if(state.telemetryDisconnected || state.savedMissionId!==missionId)return;
+      if(state.mission?.mission_id===missionId && Number(result.revision)<Number(state.mission.revision))return;
+      renderMission(result);
+    } catch (error) {
+      if(state.savedMissionId!==missionId)return;
+      if (error.status === 404) { state.savedMissionId = ""; setStoredValue("uav.operator.missionId", ""); } else message(`查询任务失败：${error.message}`, "error");
+    }
   }
 
   async function recoverPendingOperation(missionId) {
@@ -1133,30 +1289,55 @@
 
   function startMissionPolling() {
     if (state.missionTimer) clearInterval(state.missionTimer);
-    state.missionTimer = setInterval(() => { if (state.mission?.mission_id) loadMission(state.mission.mission_id); }, 1000);
+    state.missionTimer = setInterval(async () => {
+      if(state.missionPollBusy||!state.mission?.mission_id||state.backendOffline)return;
+      state.missionPollBusy=true;
+      try{await loadMission(state.mission.mission_id);}finally{state.missionPollBusy=false;}
+    }, 1000);
   }
 
   async function pollOperation(requestId) {
-    if (state.operationTimer) clearInterval(state.operationTimer);
+    if (state.operationTimer) clearTimeout(state.operationTimer);
+    const watch={requestId,epoch:state.connectionEpoch};state.operationWatch=watch;
+    const current=()=>state.operationWatch===watch&&state.connectionEpoch===watch.epoch&&!state.telemetryDisconnected&&!state.backendOffline;
     const poll = async () => {
+      if(!current())return;
       try {
-        const operation = await api(`/operations/${encodeURIComponent(requestId)}`); renderOperation(operation);
-        if (TERMINAL_OPERATION_STATES.has(operation.state)) { clearInterval(state.operationTimer); state.operationTimer = null; if (state.mission?.mission_id) await loadMission(state.mission.mission_id); }
-      } catch (error) { requestMessage(`查询操作结果失败：${error.message}`, "error"); }
+        const operation = await api(`/operations/${encodeURIComponent(requestId)}`);
+        if(!current())return;
+        renderOperation(operation);
+        if (TERMINAL_OPERATION_STATES.has(operation.state)) {
+          state.operationTimer=null;state.operationWatch=null;
+          if(state.mission?.mission_id)await loadMission(state.mission.mission_id);
+          return;
+        }
+      } catch (error) { if(current())requestMessage(`查询操作结果失败：${error.message}`, "error"); }
+      if(current())state.operationTimer=setTimeout(poll,1000);
     };
-    await poll(); state.operationTimer = setInterval(poll, 700);
+    await poll();
   }
 
   async function validateMission() {
+    if (state.preflightBusy) return;
+    state.preflightBusy=true;updateMissionEditingState();renderSpawn();
+    let failure = null;
     try {
-      const body = missionBody("validate"); const result = await api("/missions/validate", { method: "POST", body }); renderPreflight(result); message("后端预检通过，可以创建任务。", "success");
-    } catch (error) { renderPreflightError(error); message(`${error.code || "预检失败"}：${error.message}`, "error"); }
+      const body = missionBody("validate"); const result = await api("/missions/validate", { method: "POST", body }); renderPreflight(result);
+    } catch (error) { failure=error;renderPreflightError(error); }
+    finally {state.preflightBusy=false;updateMissionEditingState();renderSpawn();message(failure?`${failure.code||'预检失败'}：${failure.message}`:'后端预检通过，可以创建任务。',failure?'error':'success');}
   }
 
   async function createMission() {
+    if(state.preflightBusy)return;
+    state.preflightBusy=true;updateMissionEditingState();renderSpawn();
     try {
       const body = missionBody("create"); const result = await api("/missions", { method: "POST", body }); renderMission(result.mission); requestMessage("请求已接受，任务仍处于后端回报的状态。", "success"); message("任务已创建，尚未启动飞行。", "success"); startMissionPolling();
-    } catch (error) { message(`${error.code || "创建失败"}：${error.message}`, "error"); }
+    } catch (error) {
+      if(error.code==='spawn_geometry_changed'){
+        try{await refreshSpawn(true);state.spawnItem=state.spawnCurrent?.active||state.spawnItem;renderSpawn();}catch(_){/* Keep the original rejection visible if the follow-up read fails. */}
+        message('场景几何与上次验证记录不一致，创建任务已被阻止。请在出生点区域点击“复核现有仿真”；复核通过后重新预检、创建任务。','error');
+      }else message(`${error.code || "创建失败"}：${error.message}`, "error");
+    }finally{state.preflightBusy=false;updateMissionEditingState();renderSpawn();}
   }
 
   async function startMission() {
@@ -1186,7 +1367,14 @@
       if (state.savedMissionId) await loadMission(state.savedMissionId);
     } catch (error) {
       const code = error.code || "recovery_check_failed";
-      setRecoveryNotice("error", code, error.message, "请先在 Unreal/AirSim 中确认所有无人机已落地、速度接近 0 且 API 控制已释放；前端不会绕过此安全条件。");
+      const detail = code === 'spawn_not_applied'
+        ? '尚无已应用的出生点配置，未执行物理恢复检查。请先到任务规划完成出生点配置流程；仅查看界面无需运行恢复检查。'
+        : ['invalid_request','invalid_fields'].includes(code)
+          ? '后端未能处理本次请求，不能据此判断无人机是否已落地或释放控制权。请保留错误码并检查接口与服务版本。'
+          : ['simulator_unavailable','simulation_paused','runtime_fleet_mismatch','runtime_settings_mismatch'].includes(code)
+            ? '仿真连接或运行配置未满足检查条件。请先检查仿真服务、地图与机群配置；本次未确认落地或控制权释放。'
+            : '请先在 Unreal/AirSim 中确认所有无人机已落地、速度接近 0 且 API 控制已释放；前端不会绕过此安全条件。';
+      setRecoveryNotice("error", code, error.message, detail);
       requestMessage(`${code}：${error.message}`, "error");
     }
   }
@@ -1213,6 +1401,11 @@
   async function applyFormation() {
     if (!state.mission) return;
     try {
+      if(state.capabilities?.supports?.spawn_edit && (!state.capabilities.spawn_verified || spawnDraftChanged()
+        || state.mission.config?.spawn_configuration_id!==state.capabilities.spawn_configuration_id
+        || state.mission.config?.spawn_revision!==state.capabilities.spawn_revision)) {
+        throw new Error('当前任务绑定的出生点版本已过期，请重新预检并创建任务后再提交队形。');
+      }
       const form = formValues(); const revision = state.mission.revision; const requestId = formationRequestId(state.mission.mission_id, form, revision); const reply = await api(`/missions/${encodeURIComponent(state.mission.mission_id)}/formation`, { method: "PUT", body: { request_id: requestId, expected_revision: revision, formation: { shape: form.shape, spacing_m: form.spacing } } });
       if (reply.operation) renderOperation(reply.operation); requestMessage("请求已接受。B 已采用配置与飞机物理恢复是两个状态。", "success"); if (reply.terminal_slots_preview) { state.validation = { ...(state.validation || {}), terminal_slots_preview: reply.terminal_slots_preview, config: { ...(state.validation?.config || state.mission.config), formation: form } }; renderMap(); }
       await loadMission(state.mission.mission_id); if (reply.operation?.request_id) await pollOperation(reply.operation.request_id);
@@ -1228,21 +1421,38 @@
         if (!response.ok) throw apiError(response.status, await response.json().catch(() => null));
         const reader = response.body.getReader(); const decoder = new TextDecoder(); let buffer = "";
         while (!controller.signal.aborted) {
-          const part = await reader.read(); if (part.done) break; buffer += decoder.decode(part.value, { stream: true });
+          const part = await reader.read(); if(controller.signal.aborted)break;if (part.done) break; buffer += decoder.decode(part.value, { stream: true });
           const blocks = buffer.split("\n\n"); buffer = blocks.pop() || "";
-          for (const block of blocks) { const line = block.split("\n").find((item) => item.startsWith("data: ")); if (!line) continue; const payload = JSON.parse(line.slice(6)); state.eventSequence = payload.sequence || state.eventSequence; persist(); if (payload.reset_required) await loadMission(state.savedMissionId); for (const event of payload.events || []) if (event.mission?.mission_id === state.savedMissionId) renderMission(event.mission); }
+          for (const block of blocks) {
+            if(controller.signal.aborted)break;
+            const line=block.split("\n").find(item=>item.startsWith("data: "));
+            if(!line)continue;
+            const payload=JSON.parse(line.slice(6));
+            state.eventSequence=payload.sequence||state.eventSequence;persist();
+            if(payload.reset_required)await loadMission(state.savedMissionId);
+            if(controller.signal.aborted)break;
+            for(const event of payload.events||[]){
+              if(event.mission?.mission_id!==state.savedMissionId)continue;
+              if(Number(event.mission.revision)<Number(state.mission?.revision))continue;
+              renderMission(event.mission);
+            }
+          }
         }
+        // A proxy may close a successful stream immediately. Bound reconnects on EOF too.
+        if (!controller.signal.aborted) await new Promise((resolve) => setTimeout(resolve, 1000));
       } catch (error) { if (!controller.signal.aborted) await new Promise((resolve) => setTimeout(resolve, 1000)); }
     }
   }
 
   function connectTelemetry() {
+    if(state.telemetryDisconnected)return;
     if (state.telemetrySocket) state.telemetrySocket.close();
     const protocol = location.protocol === "https:" ? "wss" : "ws";
     const socket = new WebSocket(`${protocol}://${location.host}/ws/telemetry`); state.telemetrySocket = socket;
-    socket.onopen = () => setPill("telemetry-connection", true, "遥测已连接");
-    socket.onmessage = (event) => { try { const frame = JSON.parse(event.data); if (frame.source?.includes("demo")) $("demo-badge").classList.remove("hidden"); renderTelemetry(frame); } catch (_) { setPill("telemetry-connection", false, "收到无效遥测"); } };
-    socket.onclose = () => { setPill("telemetry-connection", false, state.telemetryDisconnected ? "遥测未连接" : "遥测重连中"); if (!state.telemetryDisconnected) setTimeout(connectTelemetry, 1000); };
+    const current=()=>state.telemetrySocket===socket&&!state.telemetryDisconnected;
+    socket.onopen = () => {if(current())setPill("telemetry-connection", true, "遥测已连接");};
+    socket.onmessage = (event) => { if(!current())return;try { const frame = JSON.parse(event.data); if (frame.source?.includes("demo")) $("demo-badge").classList.remove("hidden"); renderTelemetry(frame); } catch (_) { setPill("telemetry-connection", false, "收到无效遥测"); } };
+    socket.onclose = () => { if(!current())return;setPill("telemetry-connection", false, "遥测重连中");setTimeout(()=>{if(current())connectTelemetry();},1000); };
     socket.onerror = () => socket.close();
   }
 
@@ -1258,6 +1468,7 @@
   $("spawn-validate").addEventListener('click', () => { void runSpawnAction('validate'); });
   $("spawn-apply").addEventListener('click', () => { void runSpawnAction('apply'); });
   $("spawn-verify").addEventListener('click', () => { void runSpawnAction('verify'); });
+  $('prepare-next-mission').addEventListener('click',()=>{void runSpawnAction('next');});
   $("spawn-fields").addEventListener('change', (event) => {
     const input = event.target.closest('input[data-spawn-name]');
     if (!input || !spawnEditable() || spawnLocked()) return;
@@ -1277,6 +1488,7 @@
       (loY + hiY + height) / 2 - (event.clientY - rect.top) / rect.height * height];
   }
   $("map").addEventListener('pointerdown', (event) => {
+    if (state.currentPage !== 'planning') return;
     const marker = event.target.closest('.spawn-draft');
     if (!marker || !spawnEditable() || spawnLocked()) return;
     state.spawnDragging = marker.dataset.spawnMarker;
@@ -1309,9 +1521,10 @@
   $("clear-trails").addEventListener("click", () => { state.trails.clear(); renderMap(); });
   $("zoom-in").addEventListener("click", () => { state.mapZoom = Math.min(8, state.mapZoom * 1.25); renderMap(); }); $("zoom-out").addEventListener("click", () => { state.mapZoom = Math.max(0.25, state.mapZoom / 1.25); renderMap(); }); $("zoom-reset").addEventListener("click", () => { state.mapZoom = 1; renderMap(); });
   $("map").addEventListener("click", (event) => {
+    if (state.currentPage !== 'planning') return;
     // Vehicle markers are interactive for map定位.  The goal marker is
     // pointer-transparent so clicking it still selects a new endpoint.
-    if (event.target.closest(".drone-marker, .spawn-draft") || state.spawnBusy || Date.now() < state.suppressMapClickUntil || ACTIVE_MISSION_STATES.has(state.mission?.state)) return;
+    if (event.target.closest(".drone-marker, .spawn-draft") || state.preflightBusy || state.spawnBusy || Date.now() < state.suppressMapClickUntil || ACTIVE_MISSION_STATES.has(state.mission?.state)) return;
     if (!state.map) return;
     if (state.capabilities?.supports?.goal_edit === false) {
       $("map-coordinates").textContent = "城市单机终点固定为场景中的 MissionEnd";
@@ -1320,11 +1533,15 @@
     const rect = $("map").getBoundingClientRect(); const [dataMinX, dataMaxX, dataMinY, dataMaxY] = state.map.bounds_xy_m; const centerX = (dataMinX + dataMaxX) / 2; const centerY = (dataMinY + dataMaxY) / 2; const aspect = rect.width / rect.height; const viewWidth = Math.max(dataMaxX - dataMinX, (dataMaxY - dataMinY) * aspect) / state.mapZoom; const viewHeight = viewWidth / aspect; const minX = centerX - viewWidth / 2; const maxY = centerY + viewHeight / 2; const x = minX + ((event.clientX - rect.left) / rect.width) * viewWidth; const y = maxY - ((event.clientY - rect.top) / rect.height) * viewHeight; if (x < dataMinX || x > dataMaxX || y < dataMinY || y > dataMaxY) { $("map-coordinates").textContent = "选点超出地图数据覆盖范围"; return; } const z = Number($("goal-z").value); state.selectedGoal = [x, y, Number.isFinite(z) ? z : Number(state.capabilities?.cruise_z_ned_m ?? -2)]; $("goal-x").value = x.toFixed(2); $("goal-y").value = y.toFixed(2); $("map-coordinates").textContent = `已选择领航机终点：${x.toFixed(2)}, ${y.toFixed(2)} NED`; resetFormRequests();
   });
   window.addEventListener("online", () => { if (state.savedMissionId) loadMission(state.savedMissionId); });
+  window.addEventListener('uav:page',event=>{state.currentPage=event.detail.page;renderMap();});
+  window.addEventListener('resize',()=>{if (state.currentPage==='planning'||state.currentPage==='formation')renderMap();});
   document.addEventListener("visibilitychange", () => { if (!document.hidden && state.savedMissionId) loadMission(state.savedMissionId); });
 
   startMissionPolling();
+  setInterval(checkBackendHealth,3000);
   connectTelemetry();
   renderRecoveryNotice();
+  updateMissionEditingState();
   renderCameras(state.savedVehicleNames);
   // Reconnect only for read-only capability, map, mission, and camera state.
   // No flight operation is sent during page restoration.
