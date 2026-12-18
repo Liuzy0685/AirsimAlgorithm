@@ -8,6 +8,8 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pytest
 
+from common.constants import OPERATOR_FORMATION_SHAPES
+
 from coordination.editable_spawns import (EditableSpawnProfile,EditableSpawnManager,ROOT,
     validate_positions,inspect_spawn_geometry)
 from coordination.operator_common import OperatorError,atomic_json
@@ -102,6 +104,31 @@ def test_create_apply_and_task_binding_are_idempotent_and_keep_public_settings(s
     assert result['mission']['config']['spawn_revision']==item['revision']
     with pytest.raises(OperatorError) as error:m.validate(dict(mission_body(m,item),spawn_revision=1))
     assert error.value.code=='spawn_revision_conflict'
+
+
+
+def test_editable_profile_publishes_operator_shapes_and_rejects_unpublished_ones(setup):
+    m,s,body=setup
+    assert m.profile.capabilities()['shapes']==list(OPERATOR_FORMATION_SHAPES)
+    item=applied(setup)
+    assert m.profile.capabilities()['shapes']==list(OPERATOR_FORMATION_SHAPES)
+    for shape in ('diamond','ring'):
+        with pytest.raises(OperatorError) as error:
+            m.validate(dict(mission_body(m,item,'shape-'+shape),
+                            formation=dict(shape=shape,spacing_m=3.)))
+        assert error.value.code=='invalid_formation'
+    for shape in OPERATOR_FORMATION_SHAPES:
+        checked=m.validate(dict(mission_body(m,item,'allowed-'+shape),
+                                formation=dict(shape=shape,spacing_m=3.)))
+        assert checked['config']['formation']['shape']==shape
+
+
+def test_editable_profile_capabilities_follow_shared_publication(setup, monkeypatch):
+    from common import constants
+    m,_,_=setup
+    monkeypatch.setattr(constants,'OPERATOR_FORMATION_SHAPES',
+                        (*constants.OPERATOR_FORMATION_SHAPES,'diamond'))
+    assert m.profile.capabilities()['shapes']==['line','column','vee','diamond']
 
 
 def test_modified_bundle_is_rejected_before_apply_and_before_start(setup):

@@ -4,6 +4,8 @@
 浏览器不直接发送 AirSim 飞行 API，也不改变原 `/ws/swarm` 中 `c_telemetry` 的只读权限。
 既有 B→A `formation.command`、ACK、双时钟期限、permit、ORCA、CPA、LiDAR 和控制网关继续生效。
 
+队形对外公布范围、预检阶段、任务进度展示和运行时状态语义以 [编队控制台 V2 统一契约](formation_console_v2_contract.md) 为准。
+
 ## 已实现的范围
 
 - 读取能力、实际场景地图与地图版本；校验任务、预览名义槽位。

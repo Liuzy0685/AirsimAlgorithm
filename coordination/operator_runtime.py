@@ -15,6 +15,7 @@ import time
 
 import yaml
 
+from common import constants as common_constants
 from coordination.operator_common import OperatorError, OperatorMap, atomic_json, read_json, require
 from coordination.runtime_config import load_config
 from formation.controller import FormationController, load_formation_config
@@ -89,6 +90,8 @@ class OperatorProfile:
         formation = body['formation']
         require(isinstance(formation, dict) and set(formation) == {'shape', 'spacing_m'},
                 'invalid_formation', 'Need shape and spacing_m')
+        require(isinstance(formation['shape'], str) and formation['shape'] in common_constants.OPERATOR_FORMATION_SHAPES,
+                'invalid_formation', 'Formation shape is not published for operator missions', 422)
         spacing = number(formation['spacing_m'], 'spacing_m', minimum=self.safety_distance + .7, maximum=8.)
         try:
             fc = replace(self.formation, shape=formation['shape'], spacing_m=spacing)

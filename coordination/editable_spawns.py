@@ -9,6 +9,7 @@ import threading
 import time
 import uuid
 
+from common import constants as common_constants
 from coordination.operator_common import OperatorError, atomic_json, canonical, identifier, number, read_json, require
 from coordination.operator_runtime import OperatorProfile, AirSimPreflight, SubprocessMissionBackend
 from coordination.operator_manager import MissionManager, ACTIVE
@@ -35,7 +36,7 @@ class EditableSpawnProfile(OperatorProfile):
 
     def capabilities(self):
         return dict(api_version=1,mission_mode='formation',flight_enabled=self.allow_flight,
-            vehicle_names=list(self.names),leader=self.service.leader,shapes=['line','column','vee'],
+            vehicle_names=list(self.names),leader=self.service.leader,shapes=list(common_constants.OPERATOR_FORMATION_SHAPES),
             spacing_m=dict(min=self.safety_distance+.7,max=8.),safety_distance_m=self.safety_distance,
             cruise_z_ned_m=self.rules['cruise_z_ned_m'],default_goal_ned_m=self.rules['default_goal_ned_m'],
             supports=dict(initial_formation=True,runtime_formation='requires_B_heartbeat',pause_resume=False,

@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from common.constants import OPERATOR_FORMATION_SHAPES
 from coordination.operator_common import OperatorError, RuntimeDirectoryLock, atomic_json, read_json
 from coordination.operator_http import OperatorHTTPServer
 from coordination.operator_manager import MissionManager
@@ -72,6 +73,37 @@ def test_invalid_or_unsupported_task_fails_before_launch(env,patch):
     with pytest.raises(OperatorError):
         env.m.create(dict(env.body,**patch))
     assert not env.backend.calls
+
+
+@pytest.mark.parametrize('shape', ['diamond', 'ring'])
+def test_unpublished_formation_shapes_are_rejected_at_the_operator_boundary(env, shape):
+    with pytest.raises(OperatorError) as error:
+        env.m.validate(dict(env.body, request_id='shape-' + shape,
+                            formation=dict(shape=shape, spacing_m=3.)))
+    assert error.value.code == 'invalid_formation'
+    assert not env.backend.calls
+
+
+@pytest.mark.parametrize('shape', OPERATOR_FORMATION_SHAPES)
+def test_every_advertised_formation_shape_is_accepted(env, shape):
+    checked = env.m.validate(dict(env.body, request_id='allowed-' + shape,
+                                  formation=dict(shape=shape, spacing_m=3.)))
+    assert checked['config']['formation']['shape'] == shape
+
+
+def test_shared_publication_controls_task_validation(env, monkeypatch):
+    from common import constants
+    monkeypatch.setattr(constants, 'OPERATOR_FORMATION_SHAPES',
+                        (*constants.OPERATOR_FORMATION_SHAPES, 'diamond', 'ring'))
+    checked = env.m.validate(dict(env.body, request_id='shared-publication',
+                                  formation=dict(shape='diamond', spacing_m=3.)))
+    assert checked['config']['formation']['shape'] == 'diamond'
+
+
+def test_operator_shape_contract_is_a_unique_subset_of_controller_shapes(env):
+    from formation.controller import FORMATION_SHAPES
+    assert set(OPERATOR_FORMATION_SHAPES) <= FORMATION_SHAPES
+    assert len(set(OPERATOR_FORMATION_SHAPES)) == len(OPERATOR_FORMATION_SHAPES)
 
 
 def test_known_obstacle_endpoint_is_rejected_instead_of_labelled_safe(env):
@@ -494,6 +526,7 @@ def test_real_http_auth_origin_json_validation_and_roundtrip(env):
         auth={'Authorization':'Bearer '+token}
         code,data=request('GET','/capabilities',**auth)
         assert code==200 and data['supports']['pause_resume'] is False
+        assert data['shapes']==list(OPERATOR_FORMATION_SHAPES)
         assert request('GET','/capabilities',Origin='https://untrusted.example',**auth)[0]==403
         assert request('POST','/missions',{'request_id':'bad'},**auth)[0]==400
         code,data=request('POST','/missions',env.body,**auth)

@@ -8,6 +8,7 @@ import secrets
 import time
 from urllib.parse import parse_qs, urlsplit
 
+from common import constants as common_constants
 from coordination.operator_common import OperatorError, canonical, require
 
 
@@ -125,7 +126,7 @@ class OperatorHandler(BaseHTTPRequestHandler):
                 if callable(getattr(p, 'capabilities', None)):
                     return self._json(200, p.capabilities())
                 return self._json(200,dict(api_version=1, flight_enabled=p.allow_flight,
-                    vehicle_names=p.names, leader=p.service.leader, shapes=['line','column','vee'],
+                    vehicle_names=p.names, leader=p.service.leader, shapes=list(common_constants.OPERATOR_FORMATION_SHAPES),
                     spacing_m={'min':p.safety_distance+.7,'max':8.}, safety_distance_m=p.safety_distance,
                     cruise_z_ned_m=p.settings['Vehicles'][p.service.leader].get('Z',0.)+next(
                         d['target_z'] for d in p.swarm['drones'] if d['vehicle_name']==p.service.leader),
