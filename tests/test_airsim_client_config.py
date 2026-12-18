@@ -52,6 +52,22 @@ class TestDefaults:
         assert adapter.readonly is True
 
 
+class TestRpcTimeout:
+    @pytest.mark.parametrize("timeout", [0, -1, True, "45", None, float("nan"), float("inf"), 121])
+    def test_invalid_timeout_rejected(self, timeout):
+        with pytest.raises(ValueError, match="rpc_timeout_s"):
+            AirSimClientAdapter(rpc_timeout_s=timeout)
+
+    @pytest.mark.parametrize("kwargs, expected", [({}, 45.0), ({"rpc_timeout_s": 60}, 60.0)])
+    def test_connect_passes_bounded_timeout_to_transport(self, kwargs, expected):
+        fake = MagicMock()
+        adapter = AirSimClientAdapter(**kwargs)
+        with patch.dict(sys.modules, {"airsim": fake}), patch.object(adapter, "_ensure_airsim_importable"):
+            adapter.connect()
+        fake.MultirotorClient.assert_called_once_with(ip="127.0.0.1", port=41451, timeout_value=expected)
+        assert adapter.connected
+
+
 # ---------------------------------------------------------------------------
 # Tests — YAML loading
 # ---------------------------------------------------------------------------

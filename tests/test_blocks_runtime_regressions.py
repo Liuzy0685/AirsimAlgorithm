@@ -46,6 +46,24 @@ def test_controller_cooperative_stop_never_interrupts_landing(tmp_path):
     _stop_group([('Drone1',Process())])
 
 
+def test_hung_controllers_share_cleanup_deadline_without_force_kill(tmp_path,monkeypatch):
+    import subprocess
+    from scripts import launch_swarm
+    now=[0.];waits=[]
+    monkeypatch.setattr(launch_swarm.time,'monotonic',lambda:now[0])
+    class Process:
+        def __init__(self,index):self.pid=index;self.stop_file=tmp_path/f'{index}.stop'
+        def poll(self):return None
+        def wait(self,timeout):
+            assert all((tmp_path/f'{i}.stop').exists() for i in range(5))
+            waits.append(timeout);now[0]+=timeout
+            raise subprocess.TimeoutExpired('controller',timeout)
+        def kill(self):raise AssertionError('Never force-kill an unverified controller')
+    launch_swarm._stop_group([(f'Drone{i}',Process(i)) for i in range(5)])
+    assert waits==[90.,0.,0.,0.,0.]
+    assert now[0]==90.
+
+
 def test_new_formation_update_does_not_expire_a_still_live_pinned_frame():
     bridge,raw,service=bridge_fixture()
     pinned=bridge.link.command()

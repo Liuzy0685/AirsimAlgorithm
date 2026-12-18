@@ -92,7 +92,7 @@ def validate_positions(profile,body):
     return normalized
 
 
-def inspect_spawn_geometry(profile,meshes,*,camera_poses=None):
+def inspect_spawn_geometry(profile,meshes,*,camera_poses=None,snapshot=None):
     """Reject takeoff columns obstructed by any returned non-ground render mesh.
 
     Indexed UE-centimetre vertices are relative to the common AirSim origin.
@@ -130,7 +130,10 @@ def inspect_spawn_geometry(profile,meshes,*,camera_poses=None):
             spawn=profile.settings['Vehicles'][vehicle_owner]
             require(a[0]>=spawn['X']-1. and b[0]<=spawn['X']+1. and a[1]>=spawn['Y']-1. and b[1]<=spawn['Y']+1.
                 and a[2]>=spawn['Z']-.5 and b[2]<=spawn['Z']+1.5,'spawn_vehicle_geometry_mismatch',f'{vehicle_owner}: render body differs from spawn',409)
-        else:
+        elif name != 'externalcamera':
+            # AirSim's spectator camera moves with the viewing direction and is not static map geometry.
+            # Only omit it from the persistent fingerprint: the takeoff-column checks below still
+            # evaluate every returned camera mesh, so this does not exempt its current bounds.
             rows.append(dict(name=name,min_ned_m=[round(float(x),4) for x in a],max_ned_m=[round(float(x),4) for x in b]))
         if name in floors:
             seen_floors.add(name)
@@ -149,11 +152,13 @@ def inspect_spawn_geometry(profile,meshes,*,camera_poses=None):
             require(distance>=margin,'runtime_takeoff_obstructed',f'{vehicle}: runtime mesh {mesh.name} obstructs takeoff',409)
     require(seen==set(known),'spawn_geometry_incomplete','Some manifest meshes were not returned',409)
     require(seen_floors==set(floors),'spawn_geometry_incomplete','Measured ground support meshes were not returned',409)
-    return hashlib.sha256(canonical(sorted(rows,key=lambda r:(r['name'],r['min_ned_m'],r['max_ned_m']))).encode()).hexdigest()
+    ordered=sorted(rows,key=lambda r:(r['name'],r['min_ned_m'],r['max_ned_m']))
+    if snapshot is not None:snapshot.extend(copy.deepcopy(ordered))
+    return hashlib.sha256(canonical(ordered).encode()).hexdigest()
 
 
 class SpawnPreflight:
-    def __init__(self,profile):self.profile=profile;self.geometry_revision=None
+    def __init__(self,profile):self.profile=profile;self.geometry_revision=None;self.geometry_snapshot=[]
     def __call__(self):
         p=self.profile
         # Reuse every existing normal/depth/new-collision/readiness/freshness gate.
@@ -175,7 +180,7 @@ class SpawnPreflight:
                 for camera in dict.fromkeys(['0','1','2','3','4',*spawn.get('Cameras',{})]):
                     pose=client.simGetCameraInfo(camera,vehicle_name=name).pose.position
                     camera_poses[name].append([pose.x_val+spawn['X'],pose.y_val+spawn['Y'],pose.z_val+spawn['Z']])
-            self.geometry_revision=inspect_spawn_geometry(p,client.simGetMeshPositionVertexBuffers(),camera_poses=camera_poses)
+            self.geometry_revision=inspect_spawn_geometry(p,client.simGetMeshPositionVertexBuffers(),camera_poses=camera_poses,snapshot=self.geometry_snapshot)
             # Recollect through the original bounded preflight after slow mesh
             # RPCs. Never present the earlier observations as newly fresh.
             first=states;states=AirSimPreflight(p)()
@@ -229,10 +234,19 @@ class EditableSpawnManager(MissionManager):
         return p
 
     def _probe(self):
+        require(self.profile.binding_id is not None and self.profile.binding_id in self.data['spawn_configurations'],
+            'spawn_not_applied','No applied spawn configuration is available for physical recovery checks. Apply and verify starts first.',409)
         self._profile(self.data['spawn_configurations'][self.profile.binding_id])
         probe=self.probe_factory(self.profile);states=probe()
         item=self.data['spawn_configurations'][self.profile.binding_id]
-        require(probe.geometry_revision==item.get('geometry_revision'),'spawn_geometry_changed','Runtime geometry changed after spawn verification',409)
+        if probe.geometry_revision!=item.get('geometry_revision'):
+            # Invalidate stale physical evidence. Only a new explicit Verify may establish a new baseline.
+            self.profile.verified=False
+            item.update(state='NEEDS_RECHECK',runtime_verified=False,error='spawn_geometry_changed',
+                reason='Runtime geometry differs from the verified baseline. Explicitly recheck the existing simulator before creating or starting a task.',
+                observed_geometry_revision=probe.geometry_revision)
+            self._save()
+            raise OperatorError('spawn_geometry_changed',item['reason'],409)
         return states
 
     def _idle_for_start(self):
@@ -344,7 +358,10 @@ class EditableSpawnManager(MissionManager):
                     time.sleep(.5)
             with self.lock:
                 item.update(state='VERIFIED',revision=item['revision']+1,runtime_verified=True,reason='',
-                    actual_start=states,geometry_revision=probe.geometry_revision,verified_at_unix_ms=int(time.time()*1000))
+                    actual_start=states,geometry_revision=probe.geometry_revision,geometry_fingerprint_version=2,verified_at_unix_ms=int(time.time()*1000))
+                item.pop('error',None);item.pop('observed_geometry_revision',None)
+                if getattr(probe,'geometry_snapshot',None) is not None:
+                    item['geometry_snapshot']=copy.deepcopy(probe.geometry_snapshot)
                 profile.binding_revision=item['revision'];profile.verified=True
                 self.profile=profile;self.data['active_spawn_configuration_id']=sid
                 self.data['operations'][rid].update(state='COMPLETED',result=self.spawn_public(item))

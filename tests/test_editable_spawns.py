@@ -68,6 +68,17 @@ def test_default_five_starts_are_candidates_until_real_apply(setup):
     assert error.value.code=='spawn_not_verified'
 
 
+def test_recovery_before_spawn_application_reports_state_without_probing(setup):
+    m, simulator, _ = setup
+    with pytest.raises(OperatorError) as error:
+        m.verify_recovery({'request_id': 'recovery_without_applied_spawn'})
+    assert error.value.code == 'spawn_not_applied'
+    assert error.value.status == 409
+    assert simulator.calls == 0
+    assert not m.data['receipts']
+    assert not m.data['spawn_configurations']
+
+
 @pytest.mark.parametrize('kind,code',[
     ('bounds','start_outside_spawn_region'),('separation','initial_separation'),('height','unsupported_spawn_pose'),
     ('yaw','unsupported_spawn_pose'),('nan','invalid_number'),('bool','invalid_number'),('missing','unsupported_fleet'),
@@ -177,6 +188,11 @@ def test_start_rechecks_geometry_and_finishes_with_spawn_operations_present(setu
     m.start(mid,dict(request_id='start1',expected_revision=1))
     assert m.get(mid)['state']=='FAILED' and backend.calls==0
     Probe.geometry='geometry1'
+    # A mismatch invalidates the old evidence even if geometry later returns to its prior value.
+    m.spawn_verify(item['spawn_configuration_id'],dict(request_id='explicit-recheck-after-start-rejection',expected_revision=item['revision']))
+    m.worker.join(5)
+    item=m.spawn_get(item['spawn_configuration_id'])
+    assert item['state']=='VERIFIED'
     mid=m.create(mission_body(m,item,'mission2'))['mission']['mission_id']
     m.start(mid,dict(request_id='start2',expected_revision=1));assert backend.calls==1
     with pytest.raises(OperatorError):m.spawn_create(dict(body,request_id='during_flight'))
@@ -244,6 +260,56 @@ def test_geometry_fingerprint_is_independent_of_duplicate_mesh_return_order(setu
     a=NS(name='distant_parts',vertices=[4000,1200,-400,4100,1200,-400,4000,1300,-500],indices=[0,1,2])
     b=NS(name='distant_parts',vertices=[4000,1200,-400,4200,1200,-400,4000,1300,-500],indices=[0,1,2])
     assert inspect_spawn_geometry(p,[*meshes,a,b])==inspect_spawn_geometry(p,[b,a,*meshes])
+
+
+def test_geometry_mismatch_invalidates_verified_starts_until_explicit_recheck(setup):
+    m, simulator, _ = setup
+    item=applied(setup)
+    Probe.geometry='changed-real-geometry'
+    with pytest.raises(OperatorError) as error:
+        m.create(mission_body(m,item))
+    assert error.value.code=='spawn_geometry_changed'
+    assert m.profile.verified is False
+    current=m.spawn_current()['active']
+    assert current['state']=='NEEDS_RECHECK'
+    assert current['runtime_verified'] is False
+    assert current['observed_geometry_revision']=='changed-real-geometry'
+    assert not m.data['missions']
+    calls=simulator.calls
+    m.spawn_verify(current['spawn_configuration_id'],dict(request_id='explicit-geometry-recheck',expected_revision=current['revision']))
+    m.worker.join(5)
+    checked=m.spawn_current()['active']
+    assert m.profile.verified and checked['state']=='VERIFIED'
+    assert checked['geometry_revision']=='changed-real-geometry'
+    assert simulator.calls==calls
+    assert not m.data['missions']
+
+
+def test_geometry_snapshot_is_diagnostic_and_does_not_change_fingerprint(setup):
+    m,_,_=setup
+    rows=[]
+    expected=inspect_spawn_geometry(m.profile,geometry(m.profile))
+    actual=inspect_spawn_geometry(m.profile,geometry(m.profile),snapshot=rows)
+    assert actual==expected and rows
+    assert all(set(row)=={'name','min_ned_m','max_ned_m'} for row in rows)
+
+
+def test_spectator_camera_motion_does_not_change_static_geometry_fingerprint(setup):
+    m,_,_=setup;p=m.profile;meshes=geometry(p)
+    camera=NS(name='ExternalCamera',vertices=[-400,0,150,-300,0,150,-400,100,100],indices=[0,1,2])
+    before=inspect_spawn_geometry(p,[*meshes,camera])
+    camera.vertices=[-400,0,160,-300,0,160,-400,100,110]
+    assert inspect_spawn_geometry(p,[*meshes,camera])==before
+    camera.name='unregistered_obstacle'
+    assert inspect_spawn_geometry(p,[*meshes,camera])!=before
+
+
+def test_spectator_camera_still_blocks_a_takeoff_column(setup):
+    m,_,_=setup;p=m.profile
+    camera=NS(name='ExternalCamera',vertices=[0,-650,-10,100,-550,-10,0,-550,-50],indices=[0,1,2])
+    with pytest.raises(OperatorError) as error:
+        inspect_spawn_geometry(p,[*geometry(p),camera])
+    assert error.value.code=='runtime_takeoff_obstructed'
 
 
 def test_http_spawn_contract_requires_auth_and_never_autoflies(setup):
