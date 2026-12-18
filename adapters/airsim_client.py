@@ -102,6 +102,9 @@ class AirSimClientAdapter:
     readonly:
         If ``True`` (default), all control methods raise ``RuntimeError``.
         Set to ``False`` only when flight control is explicitly required.
+    rpc_timeout_s:
+        Per-RPC transport timeout, default 45 seconds, maximum 120.
+        A timeout does not confirm that a flight command stopped or cleanup succeeded.
     """
 
     # Hard defaults (used when neither YAML nor kwargs provide a value).
@@ -118,6 +121,7 @@ class AirSimClientAdapter:
         vehicle_name: Optional[str] = None,
         lidar_name: Optional[str] = None,
         readonly: bool = True,
+        rpc_timeout_s: float = 45.0,
     ) -> None:
         # Step 1 — start with hard defaults.
         self._ip: str = self._DEFAULT_IP
@@ -125,6 +129,10 @@ class AirSimClientAdapter:
         self._vehicle_name: str = self._DEFAULT_VEHICLE
         self._lidar_name: str = self._DEFAULT_LIDAR
         self._readonly: bool = readonly
+        # AirSim defaults to 3600 s; an unresponsive renderer must not pin cleanup for an hour.
+        if isinstance(rpc_timeout_s, bool) or not isinstance(rpc_timeout_s, (int, float)) or not 0 < rpc_timeout_s <= 120:
+            raise ValueError('rpc_timeout_s must be a finite number in (0, 120]')
+        self._rpc_timeout_s = float(rpc_timeout_s)
 
         # Step 2 — overlay YAML config if provided.
         if config_path is not None:
@@ -225,7 +233,7 @@ class AirSimClientAdapter:
         )
         try:
             self._client = airsim.MultirotorClient(
-                ip=self._ip, port=self._port
+                ip=self._ip, port=self._port, timeout_value=self._rpc_timeout_s
             )
             self._client.confirmConnection()
             self._connected = True

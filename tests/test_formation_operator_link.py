@@ -76,6 +76,8 @@ def test_deferred_then_atomic_apply_and_recovery():
     ({"mid": "other"}, "task_or_request_id_mismatch"),
     ({"expires": 100}, "expired"),
     ({"shape": "circle"}, "invalid_formation"),
+    ({"shape": "diamond"}, "invalid_formation"),
+    ({"shape": "ring"}, "invalid_formation"),
 ])
 def test_bad_requests_do_not_change_planner(change, reason):
     runtime = link()
@@ -84,6 +86,18 @@ def test_bad_requests_do_not_change_planner(change, reason):
     assert runtime.on_snapshot(gate_state="NORMAL", now=10.1)
     assert runtime._result["reason"] == reason
     assert runtime.planner.config.shape == "column"
+
+
+def test_runtime_switch_follows_shared_publication(monkeypatch):
+    from common import constants
+    monkeypatch.setattr(constants, "OPERATOR_FORMATION_SHAPES",
+                        (*constants.OPERATOR_FORMATION_SHAPES, "diamond"))
+    runtime = link()
+    runtime._online_at = 10
+    runtime._accept_request(request(shape="diamond"))
+    assert not runtime.on_snapshot(gate_state="NORMAL", now=10.1)
+    assert runtime._result["state"] == "APPLIED"
+    assert runtime.planner.config.shape == "diamond"
 
 
 def test_409_rolls_back_and_status_uses_real_targets():

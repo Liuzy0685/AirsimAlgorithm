@@ -121,6 +121,15 @@ input[readonly] { color: #66748b; background: #f1f5fa; cursor: not-allowed; }
 .drone-marker.invalid { background: #df6c62; box-shadow: 0 0 0 1px #c4453d; }
 .marker-label { position: absolute; top: 16px; left: 8px; color: #3c506e; font-size: 11px; white-space: nowrap; font-weight: 700; text-shadow: 0 1px 2px #fff; }
 .start-marker { width: 12px; height: 12px; border: 2px solid #3ea875; border-radius: 50%; background: #e5f7ed; }
+.spawn-region { position: absolute; z-index: 1; border: 1px dashed #3d9b75; background: rgba(66, 162, 116, .06); pointer-events: none; }
+.spawn-draft { width: 18px; height: 18px; border: 2px solid #147d62; border-radius: 50%; background: #fff; cursor: grab; touch-action: none; z-index: 7; }
+.spawn-draft:active { cursor: grabbing; }
+.spawn-draft.invalid { border-color: #bc4b42; background: #ffe9e6; }
+.spawn-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
+.spawn-fields label { display: grid; gap: 4px; font-size: 12px; }
+.spawn-fields input { width: 100%; min-width: 0; }
+.spawn-fields .spawn-name { font-weight: 700; }
+.spawn-coordinate-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .goal-marker { width: 19px; height: 19px; border: 2px solid #d39420; background: #fff2ca; transform: translate(-50%, -50%) rotate(45deg); }
 .draft-goal-marker { width: 17px; height: 17px; border: 2px dashed #d39420; background: #fffaf0; transform: translate(-50%, -50%) rotate(45deg); opacity: .9; }
 .slot-marker { width: 17px; height: 17px; border: 2px dashed #8769c7; border-radius: 50%; background: #f1ebff; }

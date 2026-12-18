@@ -12,6 +12,7 @@ PyYAML>=6.0
 # Install it separately; the airsim package itself is loaded via PYTHONPATH,
 # NOT via pip.
 msgpack-rpc-python>=0.4
+msgpack>=1.0,<2  # Native decoder avoids slow legacy fallback on large mesh responses; adapters.msgpack_compat preserves RPC compatibility.
 
 # C read-only telemetry gateway and low-rate camera service.
 aiohttp>=3.9,<4

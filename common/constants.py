@@ -31,6 +31,12 @@ COORDINATION_STATES = (
     "FORMATION_RECOVERING", "EMERGENCY",
 )
 
+# Formation shapes published through the operator API. FormationController
+# implements the additional diamond and ring geometry internally, but a shape
+# is selectable through the console and accepted by the task/runtime channels
+# only when it is published here. A, B and C tests must guard this contract.
+OPERATOR_FORMATION_SHAPES = ("line", "column", "vee")
+
 # Coordinate-transform validation tolerances (CoordinateTransformer.validate).
 DEFAULT_TRANSFORM_POSITION_TOLERANCE_M = 0.5
 DEFAULT_TRANSFORM_ORIENTATION_TOLERANCE_RAD = 0.05

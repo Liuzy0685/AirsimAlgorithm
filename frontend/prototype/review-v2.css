@@ -1,0 +1,19 @@
+/* V2 review: one formation preview; camera enlargement stays inside the monitor viewport. */
+.formation-controls .field-row { margin-top: 0; }
+.formation-controls select { width: 100%; min-width: 0; background: #fbfcfd; border: 1px solid #dfe7ea; padding: 9px; border-radius: 5px; color: #46625a; }
+.formation-preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 20px; }
+.formation-canvas { height: 300px; }
+.formation-canvas svg { height: 220px; }
+.monitor-grid { height: clamp(376px, 42vw, 500px); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+.monitor-main, .monitor-small { min-height: 0; }
+.monitor-grid.expanded { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.monitor-grid.expanded .monitor-main { grid-column: 1; grid-row: 1; }
+.monitor-grid.expanded .monitor-small { display: none; }
+.monitor-grid.expanded .monitor-main strong { font-size: 17px; }
+.monitor-grid.expanded .monitor-main span { font-size: 11px; }
+@media (max-width: 480px) {
+  .monitor-grid { height: 420px; grid-template-rows: 2fr 1fr 1fr; }
+  .monitor-grid .monitor-main { grid-row: 1; }
+  .monitor-grid.expanded { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .formation-canvas { height: 280px; }
+}
