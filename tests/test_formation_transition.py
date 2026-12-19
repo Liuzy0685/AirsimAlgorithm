@@ -21,7 +21,7 @@ def test_shape_slots_keep_minimum_spacing(shape, count):
                for a, b in itertools.combinations(slots, 2))
 
 
-def test_switch_moves_one_target_per_frame_and_requires_measured_dwell():
+def test_switch_moves_disjoint_targets_together_and_requires_measured_dwell():
     snap = snapshot(3, positions={2: (-3, 3, -2), 3: (-3, -3, -2)})
     planner = FormationController(config(3, 'vee'), task_id='mission')
     transition = FormationTransition(safety_distance_m=2, max_speed_mps=1,
@@ -32,8 +32,8 @@ def test_switch_moves_one_target_per_frame_and_requires_measured_dwell():
     nominal = planner.slot_targets(snap.states['Drone1'])
     first = transition.targets(snap, nominal, shape='line', now=.5)
     moved = [name for name in first if math.dist(old[name], first[name]) > 1e-6]
-    assert len(moved) == 1
-    assert math.dist(old[moved[0]], first[moved[0]]) <= .5 + 1e-8
+    assert len(moved) == 2
+    assert all(math.dist(old[n], first[n]) <= .5 + 1e-8 for n in moved)
     assert transition.phase == 'switching'
     assert first != nominal
     for frame in range(1, 35):
@@ -122,3 +122,66 @@ def test_five_vehicle_moving_vee_line_column_keeps_target_separation():
                 break
         assert transition.phase == 'nominal', (shape, transition.reason,
                                                transition.assignment, transition.offsets)
+
+
+@pytest.mark.parametrize('count', [2, 3, 4, 5])
+@pytest.mark.parametrize('destination', ['diamond', 'ring'])
+def test_unpublished_shapes_replay_safe_transition_and_measured_settlement(count, destination):
+    """The internal shapes must be safe before A publishes either of them."""
+    planner = FormationController(config(count, 'vee'), task_id='mission')
+    snap = snapshot(count)
+    initial = planner.slot_targets(snap.states['Drone1'])
+    for name, point in initial.items():
+        snap.states[name].position_ned_m = list(point)
+    transition = FormationTransition(safety_distance_m=2, max_speed_mps=1,
+                                     tolerance_m=.25, dwell_s=1)
+    previous = transition.targets(snap, initial, shape='vee', now=0)
+    planner.switch_shape(destination)
+    for frame in range(1, 201):
+        now = frame * .5
+        snap.states['Drone1'].position_ned_m[0] += .02
+        nominal = planner.slot_targets(snap.states['Drone1'])
+        targets = transition.targets(snap, nominal, shape=destination, now=now)
+        positions = [snap.states['Drone1'].position_ned_m, *targets.values()]
+        assert all(math.dist(a[:2], b[:2]) >= 2 - 1e-8
+                   for a, b in itertools.combinations(positions, 2))
+        assert all(math.dist(previous[name], targets[name]) <= .55 + 1e-8
+                   for name in targets)
+        for name, point in targets.items():
+            snap.states[name].position_ned_m = list(point)
+        previous = targets
+        if transition.phase == 'nominal':
+            break
+    assert transition.phase == 'nominal', (count, destination, transition.reason)
+
+
+@pytest.mark.parametrize("count", [2, 3, 4, 5])
+def test_compact_all_shapes_sequence_at_production_target_speed(count):
+    """Ideal tracking replay, not AirSim evidence; keep production 0.35 m/s."""
+    from dataclasses import replace
+    planner = FormationController(replace(config(count, 'vee'), spacing_m=2.7), task_id='mission')
+    snap = snapshot(count)
+    targets = planner.slot_targets(snap.states['Drone1'])
+    for name, point in targets.items():
+        snap.states[name].position_ned_m = list(point)
+    transition = FormationTransition(safety_distance_m=2, max_speed_mps=.35,
+                                     tolerance_m=.25, dwell_s=1)
+    transition.targets(snap, targets, shape='vee', now=0)
+    now = 0.
+    for shape in ('line', 'column', 'diamond', 'ring'):
+        planner.switch_shape(shape)
+        for frame in range(1200):
+            now += .2
+            snap.states['Drone1'].position_ned_m[0] += .01
+            nominal = planner.slot_targets(snap.states['Drone1'])
+            previous = targets
+            targets = transition.targets(snap, nominal, shape=shape, now=now)
+            positions = [snap.states['Drone1'].position_ned_m, *targets.values()]
+            assert all(math.dist(a[:2], b[:2]) >= 2-1e-8
+                       for a, b in itertools.combinations(positions, 2))
+            assert all(math.dist(previous[n], targets[n]) <= .08+1e-8 for n in targets)
+            for name, point in targets.items():
+                snap.states[name].position_ned_m = list(point)
+            if transition.phase == 'nominal':
+                break
+        assert transition.phase == 'nominal', (count, shape, transition.reason)

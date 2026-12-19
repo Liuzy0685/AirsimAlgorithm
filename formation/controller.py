@@ -89,6 +89,7 @@ class FormationController:
         self._sequence = 0
         self._last_snapshot: tuple[str, int] | None = None
         self._recovering = False
+        self._target_sample = None
 
     def switch_shape(self, shape: str) -> None:
         if shape not in FORMATION_SHAPES:
@@ -132,6 +133,21 @@ class FormationController:
                     raise ValueError('formation targets must be finite World NED vectors')
             targets={name:tuple(target) for name,target in target_overrides.items()}
         issued_at = max(state.timestamp for state in snapshot.states.values())
+        # Estimate actual commanded slot motion in simulation time. A held
+        # trail/join target therefore has zero feed-forward even if the leader
+        # moves. Do not differentiate across streams, gaps or shape jumps.
+        motion = {name: (0., 0., 0.) for name in targets}
+        previous = self._target_sample
+        if previous is not None:
+            old_stream, old_shape, old_stamp, old_targets = previous
+            dt = (issued_at-old_stamp)/1e9
+            if (old_stream == snapshot_stream_id and old_shape == self.config.shape
+                    and 0 < dt <= self.config.max_sim_skew_s):
+                motion = {name: tuple((targets[name][i]-old_targets[name][i])/dt
+                                     for i in range(3)) for name in targets}
+        elif target_overrides is None:
+            motion = {name: tuple(leader.linear_velocity_ned_mps) for name in targets}
+        self._target_sample = (snapshot_stream_id, self.config.shape, issued_at, dict(targets))
         commands: dict[str, FormationCommand] = {}
         converged = all(
             math.dist(snapshot.states[name].position_ned_m, targets[name])
@@ -141,16 +157,15 @@ class FormationController:
         recovering = self._recovering and not converged
         for index, name in enumerate(self.config.followers):
             target = targets[name]
-            if recovering:
+            moving = math.sqrt(sum(v*v for v in motion[name])) > .01
+            if recovering or moving:
                 position = snapshot.states[name].position_ned_m
                 error = tuple(target[i] - position[i] for i in range(3))
-                distance = math.sqrt(sum(component * component for component in error))
-                if distance <= self.config.recovery_tolerance_m:
-                    velocity = (0.0, 0.0, 0.0)
-                else:
-                    scale = min(self.config.recovery_gain,
-                                self.config.max_recovery_speed_mps / distance)
-                    velocity = tuple(component * scale for component in error)
+                correction = tuple(self.config.recovery_gain*v for v in error)
+                velocity = tuple(motion[name][i]+correction[i] for i in range(3))
+                speed = math.sqrt(sum(v*v for v in velocity))
+                if speed > self.config.max_recovery_speed_mps:
+                    velocity = tuple(v*self.config.max_recovery_speed_mps/speed for v in velocity)
                 mode = "velocity"
             else:
                 velocity = (0.0, 0.0, 0.0)
@@ -167,7 +182,7 @@ class FormationController:
                 vehicle_name=name, mode=mode, target_position_ned_m=target,
                 desired_velocity_ned_mps=velocity, formation_id=self.config.shape,
                 lifecycle=lifecycle,
-                recovery_target_ned_m=target if recovering else None,
+                recovery_target_ned_m=target if mode == "velocity" else None,
             )
         if converged:
             self._recovering = False

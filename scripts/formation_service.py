@@ -157,7 +157,7 @@ async def _run_swarm_loop(cfg, formation, planner, producer, gate, navigator,
                     if operator:
                         mode = ('holding' if not commands else 'trail' if deformed
                                 else 'recovering' if transition is not None and transition.phase in ('switching', 'recovering')
-                                else 'recovering' if any(c.mode == 'velocity' for c in commands.values())
+                                else 'recovering' if planner._recovering
                                 else 'nominal')
                         operator.update_status(snap, targets, mode=mode,
                                                reason=(navigator.passage_reason if mode == 'trail' else
