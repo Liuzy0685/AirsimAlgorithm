@@ -1,0 +1,26 @@
+[
+  {
+    "run": "b_recording_finish_20261219_170230",
+    "passed": true,
+    "failure": null,
+    "trace_sha256": "41daec6cf55bb2d1e22d19b8c2bf8d7b996a1639778a57cb0f0feee79fb7b8ab",
+    "samples": 1410,
+    "trace_gzip_bytes": 1368205
+  },
+  {
+    "run": "b_live_watch_20261219_164954",
+    "passed": false,
+    "failure": "Formation convergence timeout; no subsequent change issued",
+    "trace_sha256": "53ec0af4dda1a49372de9adbcdf89759ef5759f81d68ba9bffe719a02b18c0a8",
+    "samples": 983,
+    "trace_gzip_bytes": 969435
+  },
+  {
+    "run": "b_tracking_budget_20261219_163344",
+    "passed": false,
+    "failure": "Mission ended in FAILED",
+    "trace_sha256": "8bfcd98a5cf6e2932ad5b1cb06d96ca0688c2cb7556ab1225a2777c7b9e17894",
+    "samples": 787,
+    "trace_gzip_bytes": 735791
+  }
+]

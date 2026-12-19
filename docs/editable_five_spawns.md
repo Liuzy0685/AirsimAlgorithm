@@ -66,3 +66,11 @@ apply/verify 请求为 `{"request_id":"spawn-apply-01","expected_revision":1}`�
 C：逐机拖动仅修改本地草稿；地图边界与可编辑区域分别显示。确认编辑后依次校验、创建、应用和轮询，再刷新 capabilities。`spawn_verified=false` 时禁用任务预检/创建/启动；版本变化使旧任务失效。当前前端已增加请求版本绑定和未验证禁用，拖动界面另行实现。
 
 B：使用 A 生成的同一 settings/swarm/formation 和逐机原点转换执行。出生点排列不等于目标队形，起飞后仍需逐机可行路线、汇合协调和编队收敛；不能直接跨建筑拉向名义槽位。后续分别验收五机移动、收敛、到达、降落及释放，再增加前端负载。
+
+## 出生点预检超时排查
+
+按请求 ID 搜索服务的 `service_*.err.log`。先看 `simulator_apply`（旧实例安全退出及新实例启动），再看 `reader_start`、`initial_state`、`camera_poses`、`mesh_read`、`mesh_validation`、`fresh_state`。其中 `mesh_read` 包含 SDK 接收和解码，单凭它无法区分 UE 渲染线程与客户端解码耗时。每个阶段记录开始和耗时。若调用未返回，查看最后一个开始阶段和最终失败原因。
+
+应用完成仿真启动后，运行时预检的所有尝试合计限时 60 秒。外部复核直接进入预检。超时仅终止只读预检子进程，操作和配置均为 `FAILED`，错误码为 `spawn_preflight_timeout`，`runtime_verified=false`。SDK 提前抛出的非业务异常归入 `spawn_probe_failed`，原因包含阶段。重新读取配置版本后使用新的请求 ID 复核。禁止用静态校验结果替代运行时通过。
+
+在仓库根目录运行 `python -m pytest -q tests/test_editable_spawns.py tests/test_spawn_simulator.py tests/test_operator_api.py`。其中 `test_http_stalled_preflight_fails_and_releases_pending` 用 3 秒测试预算模拟永久阻塞，检查 HTTP 状态、清理和重新复核。真实联调按上面的请求顺序执行到应用并轮询操作和配置，确认 `COMPLETED`、`VERIFIED`、`runtime_verified=true`。本项无需创建任务或起飞。

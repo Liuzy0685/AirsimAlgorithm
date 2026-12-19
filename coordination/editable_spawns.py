@@ -3,7 +3,9 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import logging
 import math
+import multiprocessing
 from pathlib import Path
 import threading
 import time
@@ -157,11 +159,84 @@ def inspect_spawn_geometry(profile,meshes,*,camera_poses=None,snapshot=None):
     return hashlib.sha256(canonical(ordered).encode()).hexdigest()
 
 
+LOG = logging.getLogger(__name__)
+SPAWN_PREFLIGHT_TIMEOUT_S = 60.0
+
+
+def _run_probe(probe, output):
+    """Only this disposable reader touches AirSim. Never pass the manager or UE process."""
+    with output:
+        def phase(name):
+            output.send(('phase', name))
+
+        try:
+            phase('probe')
+            if isinstance(probe, SpawnPreflight):
+                probe.phase = phase
+            states = probe()
+            output.send(('result', states, probe.geometry_revision, getattr(probe, 'geometry_snapshot', None)))
+        except OperatorError as exc:
+            output.send(('error', exc.code, str(exc), exc.status))
+        except Exception as exc:
+            output.send(('error', 'spawn_probe_failed', f'{type(exc).__name__}: {exc}', 503))
+
+
+def _bounded_probe(probe, deadline, rid):
+    # SDK timeouts depend on the RPC event loop. Supervise the whole call,
+    # including CPU-bound decoding/validation, from outside that process.
+    ctx = multiprocessing.get_context('spawn')
+    reader, writer = ctx.Pipe(duplex=False)
+    worker = ctx.Process(target=_run_probe, args=(probe, writer), daemon=True)
+    phase = 'reader_start'
+    started = time.monotonic()
+    LOG.info('spawn request=%s phase=%s', rid, phase)
+    try:
+        worker.start()
+        writer.close()
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not reader.poll(remaining):
+                raise OperatorError('spawn_preflight_timeout', f'Preflight deadline exceeded during {phase}', 504)
+            try:
+                message = reader.recv()
+            except (EOFError, OSError) as exc:
+                raise OperatorError('spawn_probe_exited', f'Reader disconnected during {phase}', 503) from exc
+            now = time.monotonic()
+            LOG.info('spawn request=%s phase=%s elapsed=%.3fs', rid, phase, now - started)
+            if now >= deadline:
+                raise OperatorError('spawn_preflight_timeout', f'Preflight deadline exceeded during {phase}', 504)
+            if message[0] == 'error':
+                _, code, reason, status = message
+                if code == 'spawn_probe_failed':
+                    reason = f'{phase}: {reason}'
+                raise OperatorError(code, reason, status)
+            if message[0] == 'result':
+                _, states, revision, snapshot = message
+                return states, revision, snapshot
+            phase, started = message[1], now
+            LOG.info('spawn request=%s phase=%s', rid, phase)
+    finally:
+        reader.close()
+        writer.close()
+        if worker.pid is not None:
+            worker.join(timeout=min(.1, max(0., deadline-time.monotonic())))
+            if worker.is_alive():
+                worker.terminate()
+                worker.join(timeout=1.)
+            if not worker.is_alive():
+                worker.close()
+
+
 class SpawnPreflight:
+    def phase(self, name):
+        # The apply reader overrides this hook to report across the pipe.
+        LOG.info('spawn sid=%s phase=%s', self.profile.binding_id, name)
+
     def __init__(self,profile):self.profile=profile;self.geometry_revision=None;self.geometry_snapshot=[]
     def __call__(self):
         p=self.profile
         # Reuse every existing normal/depth/new-collision/readiness/freshness gate.
+        self.phase('initial_state')
         states=AirSimPreflight(p)()
         from adapters.airsim_client import AirSimClientAdapter
         AirSimClientAdapter._ensure_airsim_importable()
@@ -172,6 +247,7 @@ class SpawnPreflight:
             identity=local_simulator_identity()
             require(identity is not None and all(s['reference_simulator_identity']==identity for s in states.values()),
                 'preflight_simulator_changed','Simulator identity changed',409)
+            self.phase('camera_poses')
             camera_poses={}
             for name in p.names:
                 spawn=p.settings['Vehicles'][name];camera_poses[name]=[]
@@ -180,9 +256,14 @@ class SpawnPreflight:
                 for camera in dict.fromkeys(['0','1','2','3','4',*spawn.get('Cameras',{})]):
                     pose=client.simGetCameraInfo(camera,vehicle_name=name).pose.position
                     camera_poses[name].append([pose.x_val+spawn['X'],pose.y_val+spawn['Y'],pose.z_val+spawn['Z']])
-            self.geometry_revision=inspect_spawn_geometry(p,client.simGetMeshPositionVertexBuffers(),camera_poses=camera_poses,snapshot=self.geometry_snapshot)
+            self.phase('mesh_read')
+            meshes=client.simGetMeshPositionVertexBuffers()
+            self.phase('mesh_validation')
+            self.geometry_revision=inspect_spawn_geometry(p,meshes,camera_poses=camera_poses,snapshot=self.geometry_snapshot)
             # Recollect through the original bounded preflight after slow mesh
             # RPCs. Never present the earlier observations as newly fresh.
+            del meshes
+            self.phase('fresh_state')
             first=states;states=AirSimPreflight(p)()
             for name,state in states.items():
                 expected=p.settings['Vehicles'][name];point=state['position_ned_m']
@@ -344,24 +425,31 @@ class EditableSpawnManager(MissionManager):
 
     def _apply_worker(self,sid,rid,profile,verify_only):
         item=self.data['spawn_configurations'][sid]
+        started=time.monotonic()
         try:
             if not verify_only:
+                LOG.info('spawn request=%s sid=%s phase=simulator_apply',rid,sid)
                 log=self.simulator.apply(profile,self.directory/'spawn_configurations'/sid,self)
                 if log:profile.engine_log=Path(log);item['engine_log']=str(log)
-            deadline=time.monotonic()+60.
+                LOG.info('spawn request=%s phase=simulator_apply elapsed=%.3fs',rid,time.monotonic()-started)
+            deadline=time.monotonic()+SPAWN_PREFLIGHT_TIMEOUT_S
             while True:
                 try:
-                    probe=self.probe_factory(profile);states=probe();break
+                    require(time.monotonic()<deadline,'spawn_preflight_timeout','Preflight retry deadline exceeded',504)
+                    states,revision,snapshot=_bounded_probe(self.probe_factory(profile),deadline,rid)
+                    require(time.monotonic()<deadline,'spawn_preflight_timeout','Late preflight result rejected',504)
+                    break
                 except OperatorError as exc:
                     if verify_only or exc.code not in {'simulator_unavailable','vehicle_not_released','state_not_advancing','preflight_ground_collision',
                         'preflight_new_collision','spawn_changed_during_check'} or time.monotonic()>=deadline:raise
-                    time.sleep(.5)
+                    LOG.info('spawn request=%s retry=%s elapsed=%.3fs',rid,exc.code,time.monotonic()-started)
+                    time.sleep(min(.5,max(0.,deadline-time.monotonic())))
             with self.lock:
                 item.update(state='VERIFIED',revision=item['revision']+1,runtime_verified=True,reason='',
-                    actual_start=states,geometry_revision=probe.geometry_revision,geometry_fingerprint_version=2,verified_at_unix_ms=int(time.time()*1000))
+                    actual_start=states,geometry_revision=revision,geometry_fingerprint_version=2,verified_at_unix_ms=int(time.time()*1000))
                 item.pop('error',None);item.pop('observed_geometry_revision',None)
-                if getattr(probe,'geometry_snapshot',None) is not None:
-                    item['geometry_snapshot']=copy.deepcopy(probe.geometry_snapshot)
+                if snapshot is not None:
+                    item['geometry_snapshot']=snapshot
                 profile.binding_revision=item['revision'];profile.verified=True
                 self.profile=profile;self.data['active_spawn_configuration_id']=sid
                 self.data['operations'][rid].update(state='COMPLETED',result=self.spawn_public(item))
@@ -372,9 +460,11 @@ class EditableSpawnManager(MissionManager):
         except Exception as exc:
             with self.lock:
                 item.update(state='FAILED',reason=str(exc),error='spawn_application_failed')
-                self.data['operations'][rid].update(state='FAILED',reason=str(exc))
+                self.data['operations'][rid].update(state='FAILED',reason=str(exc),error='spawn_application_failed')
         finally:
             with self.lock:
+                LOG.info('spawn request=%s state=%s elapsed=%.3fs error=%s reason=%s',rid,item['state'],
+                         time.monotonic()-started,item.get('error'),item['reason'])
                 self.data['pending_spawn_configuration_id']=None;self._save()
 
     def shutdown(self,timeout=120.):

@@ -8,6 +8,12 @@ from coordination.navigation import validate_navigation_feedback
 from coordination.navigation import segment_clear
 
 
+def _routing_separated(distance, required):
+    # Only account for final-bit arithmetic at the routing buffer boundary.
+    # Actual collision prediction and final flight safety gates are unchanged.
+    return distance >= required or math.isclose(distance, required, rel_tol=0., abs_tol=1e-12)
+
+
 class FormationNavigation:
     def __init__(self,config,*,task_id,vehicle_names,safety_distance_m,spacing_m=3.,
                  max_speed_mps=.35,prediction_horizon_s=3.):
@@ -155,8 +161,8 @@ class FormationNavigation:
         leader_xy=tuple(snapshot.states[leader].position_ned_m[:2])
         def free(xy):return not len(points) or bool(np.all(np.linalg.norm(points-np.asarray(xy),axis=1)>=clearance))
         values=list(nominal.values())
-        if (all(free(p[:2]) and math.dist(p[:2],leader_xy)>=self.separation for p in values)
-                and all(math.dist(a,b)>=self.separation for i,a in enumerate(values) for b in values[i+1:])):
+        if (all(free(p[:2]) and _routing_separated(math.dist(p[:2],leader_xy),self.separation) for p in values)
+                and all(_routing_separated(math.dist(a,b),self.separation) for i,a in enumerate(values) for b in values[i+1:])):
             self.previous=dict(nominal)
             return dict(nominal)
         candidates={}
@@ -171,7 +177,7 @@ class FormationNavigation:
                 for i in range(16):
                     a=i*math.pi/8
                     p=(target[0]+radius*math.cos(a),target[1]+radius*math.sin(a),target[2])
-                    if free(p[:2]) and math.dist(p[:2],leader_xy)>=self.separation:locations.append(p)
+                    if free(p[:2]) and _routing_separated(math.dist(p[:2],leader_xy),self.separation):locations.append(p)
             own=snapshot.states[name].position_ned_m
             previous=self.previous.get(name,target)
             ranked=sorted(locations,key=lambda p:math.dist(p,target)**2+.08*math.dist(p,own)+.15*math.dist(p,previous))
@@ -184,8 +190,8 @@ class FormationNavigation:
             options=[]
             for score,chosen in beam:
                 for p in candidates[name]:
-                    if (math.dist(p[:2],leader_xy)<self.separation or
-                            any(math.dist(p,q)<self.separation for q in chosen.values())):continue
+                    if (not _routing_separated(math.dist(p[:2],leader_xy),self.separation) or
+                            any(not _routing_separated(math.dist(p,q),self.separation) for q in chosen.values())):continue
                     own=snapshot.states[name].position_ned_m
                     previous=self.previous.get(name,target)
                     cost=math.dist(p,target)**2+.08*math.dist(p,own)+.15*math.dist(p,previous)

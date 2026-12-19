@@ -1,0 +1,46 @@
+diff --git a/control/swarm_flight_bridge.py b/control/swarm_flight_bridge.py
+index 36d6c31..06ac12b 100644
+--- a/control/swarm_flight_bridge.py
++++ b/control/swarm_flight_bridge.py
+@@ -415,6 +415,7 @@ class SwarmFlightBridge:
+         if not self.router.path_available or self._navigation_waypoint is None:
+             return 0.,0.,vz,'navigation_blocked'
+         if self.follower and command is None:return 0.,0.,vz,'formation_wait'
++        formation_speed_scale=1.
+         if not self.follower and not self.navigation_cfg.independent_goals:
+             peers=self.link.peer_navigation(self.navigation_cfg.feedback_max_age_s)
+             follower_names=self.link.names-{self.name}
+@@ -424,6 +425,14 @@ class SwarmFlightBridge:
+             if blocked or worst>self.navigation_cfg.leader_wait_error_m:self._leader_waiting=True
+             elif worst<self.navigation_cfg.leader_resume_error_m:self._leader_waiting=False
+             if self.leader_goal_hold or self._leader_waiting:return 0.,0.,vz,'leader_waiting_for_formation'
++            # Followers share the same speed cap; a full-speed leader leaves
++            # no catch-up budget. Slow continuously before the existing wait
++            # threshold, using the existing physical tracking tolerance.
++            # Reserve half the existing tolerance for feedback/actuation lag;
++            # the acceptance tolerance itself is unchanged.
++            tracking_reserve=.5*self.cfg.formation_tolerance_m
++            if worst>tracking_reserve:
++                formation_speed_scale=tracking_reserve/worst
+         own=tuple(p+o for p,o in zip(own_state.position_ned_m,self.mode._swarm_spawn_offsets[self.name]))
+         waypoint=self._navigation_waypoint
+         points=None
+@@ -451,8 +460,16 @@ class SwarmFlightBridge:
+                     waypoint=back
+         self._navigation_waypoint=waypoint
+         dx,dy=(self._navigation_waypoint[i]-own[i] for i in (0,1))
+-        speed=min(self.params.forward_speed_mps,.7*math.hypot(dx,dy))
+-        if command is not None and command.mode=='velocity':speed=min(speed,math.hypot(*command.desired_velocity_ned_mps[:2]))
++        speed=min(self.params.forward_speed_mps,.7*math.hypot(dx,dy))*formation_speed_scale
++        if command is not None and command.mode=='velocity':
++            requested = math.hypot(*command.desired_velocity_ned_mps[:2])
++            distance = math.hypot(dx,dy)
++            # B includes moving-slot feed-forward. Preserve its component
++            # along A's checked route, within both original speed caps.
++            # Obstacle detours still determine direction and all final gates.
++            along = (sum(v*d for v,d in zip(command.desired_velocity_ned_mps[:2],(dx,dy)))
++                     /distance if distance>1e-8 else 0.)
++            speed=min(self.params.forward_speed_mps,requested,max(speed,along))
+         length=math.hypot(dx,dy)
+         wx,wy=(speed*dx/length,speed*dy/length) if length>1e-8 else (0.,0.)
+         source='passage_retreat' if self.hardening.enabled and self.passage.state=='BLOCKED_TIMEOUT' else 'navigation_route'

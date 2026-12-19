@@ -1,4 +1,4 @@
-"""Rate-limited, serialized formation changes using observed fleet positions."""
+"""Rate-limited, conflict-checked formation changes using observed fleet positions."""
 
 from __future__ import annotations
 
@@ -32,6 +32,16 @@ def _point_segment_distance(point, a, b):
     return math.dist(point[:2], (a[0] + t * dx, a[1] + t * dy))
 
 
+def _segment_distance(a, b, c, d):
+    """Conservative separation for independently timed straight slot legs."""
+    def cross(p,q,r):
+        return (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])
+    if cross(a,b,c)*cross(a,b,d)<0 and cross(c,d,a)*cross(c,d,b)<0:
+        return 0.
+    return min(_point_segment_distance(p,u,v) for p,u,v in
+               ((a,c,d),(b,c,d),(c,a,b),(d,a,b)))
+
+
 def _box_clear(a, b, box, margin):
     lo, hi = box['min_ned_m'], box['max_ned_m']
     if not (lo[2] - margin <= a[2] <= hi[2] + margin):
@@ -52,7 +62,7 @@ def _box_clear(a, b, box, margin):
 
 
 class FormationTransition:
-    """Move one slot at a time; completion needs measured dwell, not an ACK."""
+    """Move disjoint safe slot legs together; require measured settlement."""
 
     def __init__(self, *, safety_distance_m, max_speed_mps, tolerance_m,
                  dwell_s=1., min_switch_interval_s=2.):
@@ -67,6 +77,7 @@ class FormationTransition:
         self.shape = None
         self.assignment = {}
         self.offsets = {}
+        self.staging = {}
         self.started_at = None
         self.last_at = None
         self.stable_since = None
@@ -165,6 +176,7 @@ class FormationTransition:
             self.stable_since = None
         if shape != self.shape:
             if now - self.last_switch >= self.interval:
+                self.staging.clear()
                 self._assign(snapshot, nominal, leader)
                 self.shape = shape
                 self.started_at = now
@@ -183,8 +195,14 @@ class FormationTransition:
             return {name: _world(desired[name], leader) for name in names}
         dt = max(0., min(now - self.last_at, .5)) if self.last_at is not None else 0.
         self.last_at = now
-        pending = sorted(names, key=lambda n: math.dist(self.offsets[n], desired[n]))
+        # Fill the longest relocation first.  In a five-aircraft diamond the
+        # centre slot must be occupied before the rear vertex closes the only
+        # safe approach corridor; shortest-first can trap that aircraft.
+        pending = sorted(names, key=lambda n: math.dist(self.offsets[n], desired[n]), reverse=True)
         failure = ""
+        staging = []
+        moved = False
+        reserved = []
         for name in pending:
             old, goal = self.offsets[name], desired[name]
             distance = math.dist(old, goal)
@@ -207,7 +225,17 @@ class FormationTransition:
                     and all(_box_clear(begin, end, box, obstacle_clearance_m)
                             for box in map_obstacles)
                     and all(_point_segment_distance(peer, begin, end) >= self.separation
-                            for peer in peers))
+                            for peer in peers)
+                    and all(_segment_distance(begin, end, a, b) >= self.separation
+                            for a,b in reserved))
+            if name in self.staging:
+                if safe(goal, goal):
+                    self.staging.pop(name)
+                else:
+                    goal = self.staging[name]
+                    distance = math.dist(old, goal)
+                    if distance <= 1e-6:
+                        continue
             goal_world = _world(goal, leader)
             if bounds_xy is not None and not (bounds_xy[0] <= goal_world[0] <= bounds_xy[1]
                                                and bounds_xy[2] <= goal_world[1] <= bounds_xy[3]):
@@ -215,6 +243,40 @@ class FormationTransition:
                 continue
             if not safe(goal, goal):
                 failure = "target_slot_blocked"
+                # A final slot can be occupied by a peer that also needs this
+                # aircraft to move. Seek a temporary checked staging position
+                # that frees at least one other destination; preserve every
+                # path, boundary, obstacle and separation gate.
+                blocked_goals = [_world(desired[n], leader) for n in names
+                                 if n != name and math.dist(current[:2],
+                                     _world(desired[n], leader)[:2]) < self.separation]
+                if blocked_goals and dt > 0:
+                    candidates = []
+                    for dx, dy in itertools.product((-1., 0., 1.), repeat=2):
+                        if dx == dy == 0:
+                            continue
+                        temporary = (old[0] + dx*self.separation*1.5,
+                                     old[1] + dy*self.separation*1.5)
+                        world = _world(temporary, leader)
+                        if (not safe(temporary, temporary) or
+                                not any(math.dist(world[:2], p[:2]) >= self.separation
+                                        for p in blocked_goals)):
+                            continue
+                        route = ([temporary] if safe(old, temporary) else
+                                 self._detour(old, temporary, safe))
+                        if not route:
+                            continue
+                        waypoint = route[0]
+                        length = math.dist(old, waypoint)
+                        if length <= 1e-9:
+                            continue
+                        fraction = min(1., self.speed*dt/length)
+                        candidate = tuple(old[i]+(waypoint[i]-old[i])*fraction for i in range(2))
+                        if safe(old, candidate):
+                            candidates.append((math.dist(old, temporary), candidate, temporary))
+                    if candidates:
+                        best = min(candidates)
+                        staging.append((name, best[1], best[2]))
                 continue
             step = min(distance, self.speed * dt)
             if step <= 0:
@@ -233,10 +295,16 @@ class FormationTransition:
                     failure = "transition_path_unavailable"
                     continue
             self.offsets[name] = candidate
-            break
+            moved = True
+            reserved.append((current, _world(candidate, leader)))
+        if not moved and staging:
+            name, candidate, temporary = staging[0]
+            self.staging[name] = temporary
+            self.offsets[name] = candidate
+            failure = "temporary_slot_staging"
         targets = {name: _world(self.offsets[name], leader) for name in names}
         assigned = {name: _world(desired[name], leader) for name in names}
-        converged = all(math.dist(targets[name], assigned[name]) <= self.tolerance
+        converged = all(math.dist(targets[name], assigned[name]) <= 1e-6
                         and math.dist(snapshot.states[name].position_ned_m, assigned[name]) <= self.tolerance
                         and math.dist(snapshot.states[name].linear_velocity_ned_mps,
                                       leader.linear_velocity_ned_mps) <= .2 for name in names)
