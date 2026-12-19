@@ -46,6 +46,14 @@ def run(args):
         body=dict(request_id=rid(),map_id=geometry['map_id'],map_revision=geometry['map_revision'],
             vehicle_names=caps['vehicle_names'],leader=caps['leader'],leader_goal_ned_m=args.goal,
             formation=dict(shape='line',spacing_m=3.))
+        if caps.get('supports', {}).get('spawn_edit'):
+            if not caps.get('spawn_verified'):
+                raise RuntimeError('Five-aircraft spawn configuration is not runtime verified')
+            body.update(spawn_configuration_id=caps['spawn_configuration_id'],
+                        spawn_revision=caps['spawn_revision'])
+        status,preflight=request('POST','/missions/validate',body)
+        if status!=200 or not preflight.get('valid'):
+            raise RuntimeError('Mission preflight rejected: '+json.dumps(preflight))
         status,created=request('POST','/missions',body)
         if status!=201:raise RuntimeError('Mission rejected: '+json.dumps(created))
         mid=created['mission']['mission_id']
