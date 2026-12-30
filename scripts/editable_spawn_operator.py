@@ -1,5 +1,6 @@
 """FlyingExampleMap five-aircraft task API with versioned editable starts."""
 import argparse
+import logging
 from pathlib import Path
 import secrets
 import sys
@@ -13,6 +14,8 @@ from coordination.operator_http import OperatorHTTPServer
 
 
 def main():
+    logging.basicConfig(format='%(asctime)s %(levelname)s %(name)s %(message)s')
+    logging.getLogger('coordination.editable_spawns').setLevel(logging.INFO)
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--blocks-project',required=True)
     parser.add_argument('--editor-exe',required=True)

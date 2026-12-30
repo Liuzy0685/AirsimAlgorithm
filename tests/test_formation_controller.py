@@ -96,3 +96,32 @@ def test_avoidance_handoff_and_recovery():
 def test_config_file_loads():
     config_file = load_formation_config("configs/formation.yaml")
     assert config_file.vehicle_names == ("Drone1", "Drone2")
+
+
+def test_moving_slot_feedforward_preserves_small_error_tracking_and_speed_cap():
+    cfg = replace(config(), max_recovery_speed_mps=.35)
+    controller = FormationController(cfg, task_id='mission')
+    own_x = -3.1
+    for frame in range(100):
+        t = frame*.1
+        snap = snapshot(positions={1:(.2*t,0.,-2.),2:(own_x,0.,-2.)}, sequence=frame+1)
+        for state in snap.states.values():
+            state.timestamp = 1_000_000_000+int(t*1e9)
+            state.linear_velocity_ned_mps = [.2,0.,0.]
+        cmd = plan(controller,snap)['Drone2']
+        assert cmd.mode == 'velocity'
+        assert math.dist(cmd.desired_velocity_ned_mps,(0,0,0)) <= .35+1e-9
+        own_x += cmd.desired_velocity_ned_mps[0]*.1
+    assert abs(own_x-(.2*10.-3.)) < .03
+
+
+def test_held_override_does_not_inherit_leader_velocity():
+    controller = FormationController(config(),task_id='mission')
+    for frame in range(2):
+        snap = snapshot(positions={2:(-3,0,-2)},sequence=frame+1)
+        for state in snap.states.values():
+            state.timestamp += frame*100_000_000
+        snap.states['Drone1'].linear_velocity_ned_mps=[.3,0,0]
+        cmd = controller.plan(snap,received_at_monotonic_s=10,now_monotonic_s=10.1,
+                              target_overrides={'Drone2':(-3.,0.,-2.)})['Drone2']
+        assert cmd.desired_velocity_ned_mps == (0.,0.,0.)

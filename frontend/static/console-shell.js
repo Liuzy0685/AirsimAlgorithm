@@ -11,12 +11,13 @@
     logs: ['运行日志', 'OPERATION LOG', '保留当前会话的真实请求与后端任务事件。', '≡'],
     settings: ['系统设置', 'SYSTEM SETTINGS', '配置服务地址和操作凭据，查看后端开放能力。', '⚙'],
   };
-  const shapeLabels = { line: '横队', column: '纵队', vee: 'V 字队', diamond: '菱形', ring: '环形', circle: '环形', single: '单机' };
+  const shapeLabels = { line: '横队', column: '纵队', vee: 'V 字队', diamond: '菱形', ring: '环形', single: '单机' };
   let activePage = 'overview', mainVehicle = '', view = 'first', expanded = false, cameraClickTimer;
   let caps = null, telemetry = null, mission = null, mapInfo = null;
   let cameraSelection=[];
   const requests = new Map(), history = [], progressHistory = [];
   let latestRequest = null, lastMissionSignature = '';
+  const missionObservations=new Map();
   const main = document.querySelector('main');
   const legacy = {
     connection: document.querySelector('.connection-panel'), summary: document.querySelector('.summary-grid'),
@@ -46,7 +47,7 @@
   const mappingSlot = document.createElement('div'); mappingSlot.id = 'overview-mapping-slot'; append('page-overview', mappingSlot);
   append('overview-mapping-slot',legacy.mapping);
   const progress = document.createElement('section'); progress.className = 'panel console-progress';
-  progress.innerHTML = '<div class="panel-heading"><h2>任务进展</h2><a href="#planning">前往任务规划 →</a></div><p id="console-task-progress">尚未读取任务状态</p><p class="muted">进展以任务生命周期显示；后端未提供百分比时不估算完成率。</p><div id="console-task-steps" class="console-task-steps"></div><div id="console-overview-slots"></div>';
+  progress.innerHTML = '<div class="panel-heading"><h2>任务进展</h2><a href="#planning">前往任务规划 →</a></div><p id="console-task-progress">尚未读取任务状态</p><p id="console-task-elapsed" class="muted">等待任务时间信息</p><p class="muted">进展按真实任务状态展示，不生成完成百分比。后端尚无完整起止时间时，只记录本页连续观测耗时，不冒充完整飞行耗时。</p><div id="console-task-steps" class="console-task-steps"></div><div id="console-overview-slots"></div>';
   append('page-overview', progress);
   const mapSlot = document.createElement('div'); mapSlot.id = 'planning-map-slot'; append('page-planning', mapSlot, legacy.spawn, legacy.mission);
   append('planning-map-slot',legacy.map);
@@ -138,9 +139,9 @@
   }
   function shapeSVG(shape){
     const ring=Array.from({length:5},(_,i)=>[50+28*Math.cos(-Math.PI/2+i*2*Math.PI/5),35+26*Math.sin(-Math.PI/2+i*2*Math.PI/5)]);
-    const points={line:[[50,36],[20,36],[35,36],[65,36],[80,36]],column:[[50,10],[50,23],[50,36],[50,49],[50,62]],vee:[[50,12],[35,32],[65,32],[20,52],[80,52]],diamond:[[50,10],[76,35],[50,60],[24,35],[50,35]],ring,circle:ring,single:[[50,35]]}[shape];
+    const points={line:[[50,36],[20,36],[35,36],[65,36],[80,36]],column:[[50,10],[50,23],[50,36],[50,49],[50,62]],vee:[[50,12],[35,32],[65,32],[20,52],[80,52]],diamond:[[50,10],[76,35],[50,60],[24,35],[50,35]],ring,single:[[50,35]]}[shape];
     if(!points)return '<p>当前形状尚无示意图；以接口回报为准。</p>';
-    const path=shape==='ring'||shape==='circle'?'<ellipse cx="50" cy="35" rx="28" ry="26"/>':`<path d="${shape==='diamond'?'M50 10 L76 35 L50 60 L24 35 Z':points.slice(1).map(p=>`M${points[0][0]} ${points[0][1]} L${p[0]} ${p[1]}`).join(' ')}"/>`;
+    const path=shape==='ring'?'<ellipse cx="50" cy="35" rx="28" ry="26"/>':`<path d="${shape==='diamond'?'M50 10 L76 35 L50 60 L24 35 Z':points.slice(1).map(p=>`M${points[0][0]} ${points[0][1]} L${p[0]} ${p[1]}`).join(' ')}"/>`;
     return `<svg viewBox="0 0 100 76" role="img" aria-label="队形结构示意"><g fill="none" stroke="#b2d4c5" stroke-width=".6" stroke-dasharray="1.8 1.8">${path}</g>${points.map(([x,y],i)=>`<g><circle cx="${x}" cy="${y}" r="${i?3:4}" fill="${i?'#9abdab':'#21866d'}"/><text x="${x}" y="${y+8}" text-anchor="middle" font-size="3" fill="#6d8e7f">${i?'跟随 '+i:'领航'}</text></g>`).join('')}</svg>`;
   }
   function renderShape(){const shape=$('formation-shape').value;const available=caps?.supports?.initial_formation!==false&&caps?.shapes?.includes(shape);$('console-shape-title').textContent=`${shapeLabels[shape]||shape||'队形'} · 结构示意`;$('console-shape-preview').innerHTML=caps&&shape?shapeSVG(shape):'<p>等待能力接口</p>';$('console-shape-support').textContent=available?'后端已开放；执行仍需预检':caps?.supports?.initial_formation===false?'当前为单机，不适用':'当前后端暂不可用';}
@@ -170,6 +171,23 @@
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&expanded){expanded=false;cameraLayout();$('monitor-expand').focus();}});
   window.addEventListener('uav:camera-rendered',event=>{cameraSelection=event.detail?.selected||[];cameraLayout();});
   window.addEventListener('uav:disconnected',()=>{caps=null;mission=null;telemetry=null;mapInfo=null;renderFleet();renderShape();renderSlots();$('console-task-progress').textContent='已断开，历史任务未作为当前执行状态';});
+  function renderMissionTime(){
+    if(!mission){$('console-task-elapsed').textContent='等待任务时间信息';return;}
+    const entry=missionObservations.get(mission.mission_id);
+    const created=Number(mission.created_at_unix_ms);
+    const origin=Number.isFinite(created)&&created>0?`后端创建时间 ${new Date(created).toLocaleString('zh-CN',{hour12:false})}；`:'';
+    $('console-task-elapsed').textContent=origin+(entry?`本页连续观测 ${((entry.end-entry.start)/1000).toFixed(1)} s${entry.terminal?'（终态已停止计时）':''}；完整执行耗时后端暂未提供。`:'完整执行耗时后端暂未提供。');
+  }
+  window.addEventListener('uav:mission',event=>{
+    const item=event.detail;if(!item)return;
+    let entry=missionObservations.get(item.mission_id);
+    const terminal=['COMPLETED','STOPPED','FAILED','INTERRUPTED'].includes(item.state);
+    if(!entry){entry={start:performance.now(),end:performance.now(),terminal};missionObservations.set(item.mission_id,entry);}
+    if(!entry.terminal){entry.end=performance.now();entry.terminal=terminal;}
+    renderMissionTime();
+  });
+  window.addEventListener('uav:disconnected',()=>{missionObservations.clear();renderMissionTime();});
+  window.addEventListener('uav:capabilities',()=>{missionObservations.clear();renderMissionTime();});
   setInterval(()=>{renderFleet();if(activePage==='formation')renderSlots();renderRequests();},500);
   renderLogs();renderShape();navigate();
 })();

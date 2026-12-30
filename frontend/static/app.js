@@ -92,6 +92,8 @@
     connectionEpoch: 0,
     apiControllers: new Set(),
     operationWatch: null,
+    formationBusy: false,
+    operationSignatures: new Map(),
     missionPollBusy: false,
     preflightBusy: false,
     currentPage: location.hash.slice(1) || 'overview',
@@ -227,6 +229,9 @@
 
   function markBackendOffline(){
     state.backendOffline=true;
+    $('effective-formation').textContent='未知 · API 失联';
+    $('formation-settled').textContent='未知 · 最后结果不能确认当前收敛';
+    $('formation-channel').textContent='B 配置通道未知 · API 失联';
     setPill('operator-connection',false,'任务 API 失联 · 历史状态');
     $('mission-state').textContent='连接失效 · 最后状态 '+readableState(state.mission?.state);
     ['validate-mission','create-mission','start-mission','stop-mission','apply-formation','recovery-check','recovery-land','spawn-apply','spawn-validate','spawn-verify','prepare-next-mission'].forEach(id=>setButton(id,false));
@@ -301,6 +306,10 @@
     ["goal-x", "goal-y", "goal-z", "formation-shape", "formation-spacing"].forEach((id) => {
       $(id).disabled = locked;
     });
+    if (runtimeFormationEditable()) {
+      $('formation-shape').disabled = false;
+      $('formation-spacing').disabled = false;
+    }
     if (state.capabilities?.supports?.initial_formation === false) {
       $("formation-shape").disabled = true;
       $("formation-spacing").disabled = true;
@@ -326,6 +335,14 @@
     }
     if (note && state.capabilities?.supports?.goal_edit === false) note.textContent = "城市单机使用已验证的 PlayerStart → MissionEnd；终点和巡航高度固定。";
     if (note && !startsReady) note.textContent = "五机起点尚未实际应用并复核。请先通过起点配置接口完成应用/验证，再重新读取后端能力。";
+  }
+
+  function runtimeFormationEditable() {
+    return !state.backendOffline && !state.telemetryDisconnected && !state.preflightBusy
+      && !state.formationBusy && state.mission?.state === 'RUNNING'
+      && state.capabilities?.supports?.runtime_formation === 'requires_B_heartbeat'
+      && state.mission.b_control_online === true && !state.mission.pending_formation
+      && !state.mission.manual_intervention_required;
   }
 
   function formValues() {
@@ -790,13 +807,23 @@
     $("mission-revision").textContent = mission.revision ?? "—";
     $("requested-formation").textContent = formatFormation(mission.requested_formation);
     $("applied-formation").textContent = formatFormation(mission.applied_formation);
+    if(mission.applied_revision!=null)$('applied-formation').textContent+=` · revision ${mission.applied_revision}`;
     const runtimeFormation = mission.formation_runtime;
     $("effective-formation").textContent = mission.formation_runtime_stale || !runtimeFormation ? "未知" : (runtimeFormation.effective_mode || "未知");
-    const effectiveMode = runtimeFormation?.effective_mode;
     const convergence = mission.formation_convergence;
-    $("formation-settled").textContent = convergence?.physical_settled ? "已实际收敛" :
+    const currentSettlement=mission.state==='RUNNING'&&mission.b_control_online===true&&mission.formation_runtime_stale===false;
+    $("formation-settled").textContent = convergence?.physical_settled && currentSettlement ? "已实际收敛" :
       (convergence ? `未确认（${convergence.reason || "等待稳定"}）` : "未知");
-    $("formation-status-reason").textContent = runtimeFormation?.reason || (mission.formation_runtime_stale ? "实际编队状态未接入或已过期。" : "等待真实编队状态回报。");
+    $('formation-channel').textContent = mission.b_control_online === true ? 'B 配置通道在线' : mission.b_control_online === false ? 'B 配置通道离线' : 'B 配置通道未知';
+    const bResult=mission.b_status;
+    $('formation-status-reason').textContent = [
+      mission.pending_formation ? `PENDING · 等待请求 revision ${mission.pending_formation.revision}` : '',
+      bResult ? `最近 B 回执 ${bResult.state} · revision ${bResult.revision} · ${bResult.reason||'无附加原因'}` : '',
+      mission.formation_runtime_stale ? '实际编队状态未接入或已过期' : '',
+      runtimeFormation?.reason || '',
+      'APPLIED 仅表示配置已采用；物理收敛以 A 的判定为准。'
+    ].filter(Boolean).join('；');
+    if(bResult)renderOperation({...bResult,kind:'formation',mission_id:mission.mission_id},false);
     if (state.capabilities?.supports?.initial_formation === false) {
       ["requested-formation", "applied-formation", "effective-formation", "formation-settled"].forEach((id) => { $(id).textContent = "单机，不适用"; });
       $("formation-status-reason").textContent = "城市单机由现有轨迹规划与安全网关控制。";
@@ -829,20 +856,26 @@
     updateMissionEditingState();
     const supports = state.capabilities?.supports || {};
     updateSpawnControls();
-    setButton("apply-formation", spawnMatches && supports.initial_formation !== false && Boolean(mission.mission_id) && (mission.state === "READY" || (mission.state === "RUNNING" && supports.runtime_formation === "requires_B_heartbeat")));
+    setButton("apply-formation", spawnMatches && !state.formationBusy && !state.preflightBusy && !mission.pending_formation && !mission.manual_intervention_required && supports.initial_formation !== false && Boolean(mission.mission_id) && (mission.state === "READY" || runtimeFormationEditable()) && state.capabilities?.shapes?.includes($('formation-shape').value));
     $('apply-formation').title = spawnMatches ? '只修改当前任务队形，不修改终点' : '当前任务绑定的出生点版本已过期，请重新创建任务';
     if (!spawnMatches && mission.state==='READY') requestMessage('当前显示的旧任务绑定了过期出生点版本，请在任务规划中重新创建任务。启动与队形提交已禁用。','error');
     $("apply-formation").hidden = supports.initial_formation === false;
     window.dispatchEvent(new CustomEvent('uav:mission',{detail:mission}));
   }
 
-  function renderOperation(operation) {
+  function renderOperation(operation, updateCurrent = true) {
     if (!operation) return;
-    state.operation = operation;
-    $("operation-state").textContent = `${operation.kind || "操作"}：${operation.state || "未知"}`;
+    if(updateCurrent){state.operation = operation;$("operation-state").textContent = `${operation.kind || "操作"}：${operation.state || "未知"}`;}
+    const signature=JSON.stringify([operation.state,operation.reason,operation.revision]);
+    const key=`${operation.mission_id||state.mission?.mission_id}:${operation.request_id||operation.kind}`;
+    if(state.operationSignatures.get(key)===signature)return;
+    state.operationSignatures.set(key,signature);
+    if(state.operationSignatures.size>200)state.operationSignatures.delete(state.operationSignatures.keys().next().value);
     const log = $("operation-log");
-    const item = document.createElement("div"); item.className = "operation-item"; item.innerHTML = `<strong>${escapeHtml(operation.kind || "operation")}</strong><span>${escapeHtml(operation.state || "—")}${operation.reason ? ` · ${escapeHtml(operation.reason)}` : ""}</span>`; log.replaceChildren(item);
-    if (TERMINAL_OPERATION_STATES.has(operation.state)) requestMessage(`后端已回报：${operation.state}${operation.reason ? `（${operation.reason}）` : ""}`, operation.state === "FAILED" || operation.state === "REJECTED" ? "error" : "success");
+    const item = document.createElement("div"); item.className = "operation-item"; item.innerHTML = `<strong>${escapeHtml(operation.kind || "operation")}</strong><span>${escapeHtml(operation.state || "—")}${operation.reason ? ` · ${escapeHtml(operation.reason)}` : ""}${operation.state==='APPLIED'?' · 配置已采用，不代表物理收敛':''}${operation.revision!=null?` · revision ${escapeHtml(operation.revision)}`:''}${operation.request_id?` · ${escapeHtml(operation.request_id)}`:''}</span>`;
+    if(!log.querySelector('.operation-item'))log.replaceChildren();log.prepend(item);
+    while(log.children.length>100)log.lastElementChild.remove();
+    if (updateCurrent && TERMINAL_OPERATION_STATES.has(operation.state)) requestMessage(`后端已回报：${operation.state}${operation.reason ? `（${operation.reason}）` : ""}${operation.state==='APPLIED'?'；配置已采用，不代表物理收敛。':''}`, operation.state === "FAILED" || operation.state === "REJECTED" ? "error" : "success");
   }
 
   function renderRuntime(runtime) {
@@ -1238,6 +1271,9 @@
     $("fleet-summary").textContent = "—";
     $("mission-id").textContent = "—";
     $("mission-revision").textContent = "—";
+    ['requested-formation','applied-formation','effective-formation','formation-settled'].forEach(id=>{$(id).textContent='未知 · 已断开';});
+    $('formation-channel').textContent='B 配置通道未知 · 已断开';
+    $('formation-status-reason').textContent='重新连接后读取真实任务状态。';
     $("data-status").textContent = "等待数据";
     $("drone-list").innerHTML = '<div class="empty-state">已断开，重新连接后读取无人机状态</div>';
     $("camera-list").innerHTML = '<div class="camera-card unavailable">已断开任务连接；相机服务仍可独立运行。</div>';
@@ -1399,7 +1435,9 @@
   }
 
   async function applyFormation() {
-    if (!state.mission) return;
+    if (!state.mission || state.formationBusy) return;
+    if(state.mission.state==='RUNNING'&&!runtimeFormationEditable()){requestMessage('当前不可变队：请检查 B 通道、待处理请求及任务状态。','error');return;}
+    state.formationBusy=true;updateMissionEditingState();setButton('apply-formation',false);
     try {
       if(state.capabilities?.supports?.spawn_edit && (!state.capabilities.spawn_verified || spawnDraftChanged()
         || state.mission.config?.spawn_configuration_id!==state.capabilities.spawn_configuration_id
@@ -1407,9 +1445,10 @@
         throw new Error('当前任务绑定的出生点版本已过期，请重新预检并创建任务后再提交队形。');
       }
       const form = formValues(); const revision = state.mission.revision; const requestId = formationRequestId(state.mission.mission_id, form, revision); const reply = await api(`/missions/${encodeURIComponent(state.mission.mission_id)}/formation`, { method: "PUT", body: { request_id: requestId, expected_revision: revision, formation: { shape: form.shape, spacing_m: form.spacing } } });
-      if (reply.operation) renderOperation(reply.operation); requestMessage("请求已接受。B 已采用配置与飞机物理恢复是两个状态。", "success"); if (reply.terminal_slots_preview) { state.validation = { ...(state.validation || {}), terminal_slots_preview: reply.terminal_slots_preview, config: { ...(state.validation?.config || state.mission.config), formation: form } }; renderMap(); }
+      if (reply.operation) renderOperation(reply.operation); requestMessage("请求已接受，等待 B 回报；配置采用与物理收敛分别确认。", "success"); if (reply.terminal_slots_preview) { state.validation = { ...(state.validation || {}), terminal_slots_preview: reply.terminal_slots_preview, config: { ...(state.validation?.config || state.mission.config), formation: form } }; renderMap(); }
       await loadMission(state.mission.mission_id); if (reply.operation?.request_id) await pollOperation(reply.operation.request_id);
     } catch (error) { requestMessage(`${error.code || "队形请求失败"}：${error.message}`, "error"); }
+    finally {state.formationBusy=false;if(state.mission&&!state.telemetryDisconnected)renderMission(state.mission);else updateMissionEditingState();}
   }
 
   async function startEventLoop() {
@@ -1515,6 +1554,7 @@
   ["goal-x", "goal-y", "goal-z", "formation-shape", "formation-spacing"].forEach((id) => $(id).addEventListener("input", () => {
     if (["goal-x", "goal-y", "goal-z"].includes(id)) state.selectedGoal = null;
     resetFormRequests();
+    if(state.mission)renderMission(state.mission);
   }));
   $("validate-mission").addEventListener("click", validateMission); $("create-mission").addEventListener("click", createMission); $("start-mission").addEventListener("click", startMission); $("stop-mission").addEventListener("click", stopMission); $("recovery-check").addEventListener("click", verifyRecovery); $("recovery-land").addEventListener("click", recoveryLand); $("apply-formation").addEventListener("click", applyFormation);
   $("camera-base").addEventListener("change", () => { state.cameraBase = $("camera-base").value.trim(); state.cameraNamesKey = ""; persist(); renderCameras(Object.keys(state.telemetryFrame?.drones || {})); });

@@ -331,3 +331,82 @@ def test_http_spawn_contract_requires_auth_and_never_autoflies(setup):
         assert request('GET','/spawn-configurations/'+sid)[1]['state']=='CANDIDATE'
         assert s.calls==0 and not m.processes
     finally:server.shutdown();server.server_close()
+
+
+class BlockingProbe(Probe):
+    def __call__(self):
+        # Signal that the reader actually entered the call before hanging.
+        self.p.settings_path.with_suffix('.entered').touch()
+        threading.Event().wait()
+
+
+def test_http_stalled_preflight_fails_and_releases_pending(setup, monkeypatch):
+    import multiprocessing
+    import time
+    from coordination import editable_spawns
+
+    m, simulator, body = setup
+    m.probe_factory = BlockingProbe
+    monkeypatch.setattr(editable_spawns, 'SPAWN_PREFLIGHT_TIMEOUT_S', 3.)
+    item = m.spawn_create(body)['spawn_configuration']
+    sid = item['spawn_configuration_id']
+    marker = Path(item['bundle']['settings_json']).with_suffix('.entered')
+    before = {p.pid for p in multiprocessing.active_children()}
+    server = OperatorHTTPServer(('127.0.0.1', 0), m, 'x'*40, ['http://127.0.0.1:8000'])
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def request(path, data=None):
+        conn = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=2)
+        try:
+            conn.request('POST' if data else 'GET', '/api/v1/'+path, json.dumps(data) if data else None,
+                         {'Authorization': 'Bearer '+'x'*40, 'Content-Type': 'application/json'})
+            response = conn.getresponse()
+            assert response.status == (202 if data else 200)
+            return json.loads(response.read())
+        finally:
+            conn.close()
+
+    try:
+        path = 'spawn-configurations/'+sid
+        started = time.monotonic()
+        request(path+'/apply', dict(request_id='stuck', expected_revision=1))
+        assert request(path)['state'] == 'APPLYING'
+        assert request('operations/stuck')['state'] == 'RUNNING'
+        m.worker.join(6)
+        assert marker.is_file() and not m.worker.is_alive()
+        assert time.monotonic()-started < 6
+        operation, item = request('operations/stuck'), request(path)
+        assert operation['state'] == item['state'] == 'FAILED'
+        assert operation['error'] == item['error'] == 'spawn_preflight_timeout'
+        assert 'during probe' in operation['reason']
+        assert not item['runtime_verified'] and not m.profile.verified
+        current = request('spawn-configurations/current')
+        assert current['pending_spawn_configuration_id'] is None and current['active'] is None
+        assert not m.data['missions'] and simulator.calls == 1
+        assert {p.pid for p in multiprocessing.active_children()} <= before
+        m.probe_factory = Probe
+        request(path+'/verify', dict(request_id='retry', expected_revision=item['revision']))
+        m.worker.join(5)
+        assert request(path)['state'] == 'VERIFIED'
+        assert request('operations/stuck') == operation
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+class FailedReader(Probe):
+    def __call__(self):
+        raise TimeoutError('Request timed out')
+
+
+def test_rpc_error_has_phase_and_never_verifies(setup):
+    m, _, body = setup
+    m.probe_factory = FailedReader
+    sid = m.spawn_create(body)['spawn_configuration']['spawn_configuration_id']
+    m.spawn_apply(sid, dict(request_id='rpc_timeout', expected_revision=1))
+    m.worker.join(5)
+    op = m.operation('rpc_timeout')
+    assert op['state'] == 'FAILED' and op['error'] == 'spawn_probe_failed'
+    assert 'probe: TimeoutError: Request timed out' in op['reason']
+    assert not m.spawn_get(sid)['runtime_verified']
+    assert m.spawn_current()['pending_spawn_configuration_id'] is None

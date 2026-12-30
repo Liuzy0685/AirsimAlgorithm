@@ -73,6 +73,33 @@ def test_adaptive_slots_avoid_pillar_keep_separation_and_restore_nominal():
     assert nav.targets(snap,nominal,leader='Drone1',now=9.1)==nominal
 
 
+@pytest.mark.parametrize('count', [2, 3, 4, 5])
+@pytest.mark.parametrize('shape', ['diamond', 'ring'])
+def test_unpublished_shape_deforms_around_reported_pillar_then_recovers(count, shape):
+    from formation.controller import FormationController
+    cfg=NavigationConfig(enabled=True,adaptive_slots=True,trail_fallback=False)
+    snap=snapshot(count)
+    planner=FormationController(config(count,shape),task_id='mission')
+    nominal=planner.slot_targets(snap.states['Drone1'])
+    pillar=nominal['Drone2'][:2]
+    nav=FormationNavigation(cfg,task_id='mission',vehicle_names=planner.config.vehicle_names,
+                            safety_distance_m=2.)
+    for name in nav.names:
+        assert nav.ingest(dict(vehicle_name=name,task_id='mission',
+            navigation=feedback([pillar])),received_at=0.)
+    shifted=nav.targets(snap,nominal,leader='Drone1',now=.1)
+    assert shifted is not None and shifted['Drone2']!=nominal['Drone2']
+    points=[snap.states['Drone1'].position_ned_m,*shifted.values()]
+    assert all(math.dist(a[:2],b[:2])>=2.7-1e-8
+               for i,a in enumerate(points) for b in points[i+1:])
+    assert all(math.dist(p[:2],pillar)>=cfg.clearance_m+.6/math.sqrt(2.)-1e-8
+               for p in shifted.values())
+    for name in nav.names:
+        assert nav.ingest(dict(vehicle_name=name,task_id='mission',
+            navigation=feedback(observation_id=1_100_000_000)),received_at=9.)
+    assert nav.targets(snap,nominal,leader='Drone1',now=9.1)==nominal
+
+
 def test_repeated_or_reconnected_old_scan_never_refreshes_navigation_freshness():
     snap=snapshot(2);cfg=NavigationConfig(enabled=True,adaptive_slots=True)
     nav=FormationNavigation(cfg,task_id='mission',vehicle_names=config().vehicle_names,safety_distance_m=2.)
@@ -400,3 +427,85 @@ def test_B_logs_holding_before_skipping_unavailable_navigation(monkeypatch,capsy
     asyncio.run(formation_service._run_swarm_loop(NS(url='unused',heartbeat_s=100.),
         None,planner,'b',gate,nav,None,lambda:stopped[0]))
     assert 'formation_passage phase=HOLDING reason=navigation_feedback_unavailable' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("leader_xy", [(0.5, -6.), (6., -6.), (15., -6.)])
+def test_compact_line_translation_does_not_deform_from_float_roundoff(leader_xy):
+    from formation.controller import FormationController
+    planner = FormationController(replace(config(5, 'line'), spacing_m=2.7), task_id='mission')
+    snap = snapshot(5)
+    snap.states['Drone1'].position_ned_m = [*leader_xy, -2.]
+    nominal = planner.slot_targets(snap.states['Drone1'])
+    for name, point in nominal.items():
+        snap.states[name].position_ned_m = list(point)
+    nav = FormationNavigation(NavigationConfig(enabled=True, adaptive_slots=True),
+        task_id='mission', vehicle_names=planner.config.vehicle_names,
+        safety_distance_m=2., spacing_m=2.7)
+    for name in nav.names:
+        nav.ingest(dict(vehicle_name=name, task_id='mission', navigation=feedback()), received_at=0.)
+    assert nav.targets(snap, nominal, leader='Drone1', now=.1) == nominal
+    assert nav.mode == 'nominal'
+
+
+def test_real_routing_buffer_shortfall_still_deforms_compact_line():
+    from formation.controller import FormationController
+    planner = FormationController(replace(config(5, 'line'), spacing_m=2.7-1e-6), task_id='mission')
+    snap = snapshot(5)
+    snap.states['Drone1'].position_ned_m = [.5, -6., -2.]
+    nominal = planner.slot_targets(snap.states['Drone1'])
+    for name, point in nominal.items():
+        snap.states[name].position_ned_m = list(point)
+    nav = FormationNavigation(NavigationConfig(enabled=True, adaptive_slots=True),
+        task_id='mission', vehicle_names=planner.config.vehicle_names,
+        safety_distance_m=2., spacing_m=2.7)
+    for name in nav.names:
+        nav.ingest(dict(vehicle_name=name, task_id='mission', navigation=feedback()), received_at=0.)
+    adjusted = nav.targets(snap, nominal, leader='Drone1', now=.1)
+    assert adjusted is None or adjusted != nominal
+
+
+@pytest.mark.parametrize("preferred,available,expected", [((.3,0.,0.),True,.3),
+    ((0.,0.,0.),True,0.), ((.3,0.,0.),False,0.), ((1.,0.,0.),True,.35)])
+def test_A_preserves_B_moving_slot_speed_on_checked_route(preferred,available,expected):
+    from test_swarm_wiring import bridge_fixture,command
+    bridge,_,_=bridge_fixture()
+    bridge.navigation_cfg=NavigationConfig(enabled=True)
+    bridge.router=CommittedGridRouter(bridge.navigation_cfg)
+    bridge.router.path_available=available
+    bridge.params.forward_speed_mps=.35
+    own=bridge.link.snapshot().states['Drone2']
+    offset=bridge.mode._swarm_spawn_offsets['Drone2']
+    position=[p+o for p,o in zip(own.position_ned_m,offset)]
+    bridge._navigation_waypoint=(position[0]+.1,position[1],position[2])
+    cmd=replace(command(mode='velocity'),desired_velocity_ned_mps=preferred)
+    vx,vy,_,_=bridge._navigation_velocity(own,0.,'navigation_route',cmd)
+    assert math.hypot(vx,vy)==pytest.approx(expected)
+
+
+def test_leader_slows_before_existing_wait_threshold_for_lagging_followers():
+    from test_swarm_wiring import bridge_fixture
+    from types import SimpleNamespace as NS
+    bridge,_,_=bridge_fixture()
+    bridge.cfg=replace(bridge.cfg,leader=bridge.name)
+    bridge.navigation_cfg=NavigationConfig(enabled=True)
+    bridge.router=CommittedGridRouter(bridge.navigation_cfg)
+    bridge.router.path_available=True
+    bridge.params.forward_speed_mps=.35
+    bridge._leader_waiting=False
+    bridge.leader_goal_hold=False
+    own=bridge.link.snapshot().states['Drone2']
+    offset=bridge.mode._swarm_spawn_offsets['Drone2']
+    bridge._navigation_waypoint=(own.position_ned_m[0]+offset[0]+5.,own.position_ned_m[1]+offset[1],-1.)
+    bridge.link.names={'Drone1','Drone2'}
+    reports={'Drone1':dict(path_available=True,tracking_error_m=.9)}
+    bridge.link.peer_navigation=lambda age:reports
+    vx,vy,_,_=bridge._navigation_velocity(own,0.,'navigation_route')
+    assert 0<math.hypot(vx,vy)<.35
+    reports['Drone1']['tracking_error_m']=bridge.cfg.formation_tolerance_m
+    vx,vy,_,_=bridge._navigation_velocity(own,0.,'navigation_route')
+    assert math.hypot(vx,vy)==pytest.approx(.175)
+    reports['Drone1']['tracking_error_m']=0.
+    vx,vy,_,_=bridge._navigation_velocity(own,0.,'navigation_route')
+    assert math.hypot(vx,vy)==pytest.approx(.35)
+    reports['Drone1']['path_available']=False
+    assert bridge._navigation_velocity(own,0.,'navigation_route')[3]=='leader_waiting_for_formation'
